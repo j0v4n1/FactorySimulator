@@ -72,14 +72,17 @@ public class Warehouse
     Items.Add(new ResourceAmount(resource, amount));
   }
 
-  public void CheckAvailableCapacity(int amount)
-  {
-    AvailableCapacity = Capacity - Items.Sum(item => item.Amount);
-    IsAvailableAdding = AvailableCapacity >= amount;
-  }
-
   public int TotalRemainingCapacity()
   {
     return Capacity - Items.Sum(item => item.Amount);
+  }
+
+  public void DeductStock(Resource resource, int amount)
+  {
+    foreach (var item in Items)
+      if (item.Resource.Id == resource.Id)
+        if (item.Amount >= amount)
+          item.Amount -= amount;
+    // функция которая скажет игре что остатков нет
   }
 }

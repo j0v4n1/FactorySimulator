@@ -58,7 +58,7 @@ public class LogisticsSystem
       }
 
       var freeSpace = warehouseTarget.TotalRemainingCapacity();
-      
+
       var requestedAmount = Math.Min(mathFlooredTotalResourceProduction, freeSpace);
 
       if (requestedAmount <= 0) continue;
@@ -93,10 +93,53 @@ public class LogisticsSystem
     foreach (var warehouse in Corporation.Warehouses)
     {
       var logisticsRoute = Corporation.WarehouseToEnterpriseRoutes.FirstOrDefault(lr => lr.Source.Id == warehouse.Id);
-      
+
       if (logisticsRoute is null) continue;
+
+      var warehouseSource = logisticsRoute.Source;
+
+      var enterpriseTarget = logisticsRoute.Target;
+
+      var requiredResources = enterpriseTarget.Recipe.Inputs.Select(input =>
+      {
+        return new ResourceAmount(input.Resource, input.Amount * enterpriseTarget.EquipmentCount);
+      }).ToList();
       
+     
       
+      foreach (var requiredResource in requiredResources)
+      {
+        foreach (var warehouseResource in warehouseSource.Items)
+        {
+        if (warehouseResource.Resource.Id == requiredResource.Resource.Id)
+        {
+          if (warehouseResource.Amount >= requiredResource.Amount)
+          {
+            continue;
+          }
+          enterpriseTarget.Status = EnterpriseStatus.NoResources;
+          break;
+        }
+       
+        }
+      }
+
+      if (enterpriseTarget.Status == EnterpriseStatus.NoResources)
+      {
+        continue;
+      }
+      
+      foreach (var resourceAmount in requiredResources)
+      {
+        warehouseSource.DeductStock(resourceAmount.Resource, resourceAmount.Amount);
+      }
+      
+      Console.WriteLine($"Склад: {warehouseSource.Name}");
+
+      foreach (var item in warehouseSource.Items)
+      {
+        Console.WriteLine($"  {item.Resource.Name}: {item.Amount} ед.");
+      }
     }
   }
 }

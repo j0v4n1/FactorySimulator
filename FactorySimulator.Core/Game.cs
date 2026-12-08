@@ -28,6 +28,6 @@ public class Game
 
   public void Tick()
   {
-    LogisticsSystem.RouteFromEnterpriseToWarehouse();
+    LogisticsSystem.RouteFromWarehouseToEnterprise();
   }
 }

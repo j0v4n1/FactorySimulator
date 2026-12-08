@@ -28,7 +28,7 @@ builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<Game>();
 builder.Services.AddScoped<GameInitializer>();
-// builder.Services.AddHostedService<GameLoop>();
+builder.Services.AddHostedService<GameLoop>();
 
 var app = builder.Build();
 
