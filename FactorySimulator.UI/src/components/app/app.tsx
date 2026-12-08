@@ -1,24 +1,49 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createConnection } from "../../services/signalR";
-import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
+import { useAppDispatch } from "../../store/hook.ts";
 import Header from "../header/header.tsx";
 import Main from "../main/main.tsx";
 import { fetchConstructions } from "../../store/slices/constructions-slice.ts";
-import { fetchEquipments } from "../../store/slices/equipments-slice.ts";
 import {
   fetchCorporationData,
   updateBalance,
+  updateEnterpriseStatus,
 } from "../../store/slices/corporation-slice.ts";
 import { fetchGameData } from "../../store/slices/game-slice.ts";
+import type { EnterpriseStatus } from "../../store/types.ts";
+import {
+  fetchLogisticsPositions,
+  fetchLogisticsRoutes,
+} from "../../store/slices/logistics-slice.ts";
 
 function App() {
   const dispatch = useAppDispatch();
 
+  const [startupStatus, setStartupStatus] = useState<
+    "loading" | "ready" | "failed"
+  >("loading");
+
   useEffect(() => {
-    dispatch(fetchConstructions());
-    dispatch(fetchEquipments());
-    dispatch(fetchCorporationData());
-    dispatch(fetchGameData());
+    let active = true;
+
+    Promise.all([
+      dispatch(fetchConstructions()).unwrap(),
+      dispatch(fetchCorporationData()).unwrap(),
+      dispatch(fetchGameData()).unwrap(),
+      dispatch(fetchLogisticsRoutes()).unwrap(),
+      dispatch(fetchLogisticsPositions()).unwrap(),
+    ])
+      .then(() => {
+        if (active) setStartupStatus("ready");
+      })
+      .catch((error) => {
+        console.error("Не удалось загрузить данные игры", error);
+        if (active) setStartupStatus("failed");
+      });
+
+    return () => {
+      active = false;
+    };
   }, [dispatch]);
 
   useEffect(() => {
@@ -41,6 +66,13 @@ function App() {
       dispatch(updateBalance(balance));
     });
 
+    connection.on(
+      "EnterpriseStatusUpdated",
+      (payload: { id: string; status: EnterpriseStatus }) => {
+        dispatch(updateEnterpriseStatus(payload));
+      },
+    );
+
     connection
       .start()
       .then(() => console.log("SignalR connected"))
@@ -50,50 +82,21 @@ function App() {
       connection.off("BalanceUpdated");
       void connection.stop();
     };
-  }, []);
+  }, [dispatch]);
 
-  const constructionsStatus = useAppSelector(
-    (state) => state.constructionsSlice.status,
-  );
-  const equipmentStatus = useAppSelector(
-    (state) => state.equipmentsSlice.status,
-  );
-  const gameStatus = useAppSelector((state) => state.gameSlice.status);
-
-  const completedRequests = [
-    equipmentStatus,
-    constructionsStatus,
-    gameStatus,
-  ].filter((status) => status === "succeeded").length;
-
-  const progress = (completedRequests / 2) * 100;
-
-  if (
-    equipmentStatus !== "succeeded" ||
-    constructionsStatus !== "succeeded" ||
-    gameStatus !== "succeeded"
-  ) {
+  if (startupStatus === "loading") {
     return (
       <div className="d-flex justify-content-center align-items-center vh-100">
-        <div className="w-100" style={{ maxWidth: "350px" }}>
-          <div
-            className="progress"
-            role="progressbar"
-            aria-label="Загрузка данных"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            style={{ height: "10px" }}
-          >
-            <div
-              className="progress-bar progress-bar-striped progress-bar-animated"
-              style={{ width: `${progress}%`, transition: "width 0.5s ease" }}
-            />
-          </div>
-          <div className="text-center mt-2 text-secondary">
-            Загрузка данных... {progress}%
-          </div>
+        <div className="spinner-border" role="status">
+          <span className="visually-hidden">Загрузка данных игры</span>
         </div>
+      </div>
+    );
+  }
+  if (startupStatus === "failed") {
+    return (
+      <div className="alert alert-danger m-3" role="alert">
+        Не удалось загрузить данные игры. Обнови страницу, чтобы повторить.
       </div>
     );
   }

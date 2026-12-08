@@ -3,6 +3,7 @@
   padding-right: 20px;
   height: calc(100vh - 70px);
   overflow-y: auto;
+    scrollbar-gutter: stable;
 }
 
 .top {
@@ -19,7 +20,7 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  row-gap: 20px;
+  gap: 20px;
 }
 
 .constructions {

@@ -388,24 +388,24 @@
           }
         }
       },
-      "Npgsql/10.0.3": {
+      "Npgsql/10.0.4": {
         "runtime": {
           "lib/net10.0/Npgsql.dll": {
-            "assemblyVersion": "10.0.3.0",
-            "fileVersion": "10.0.3.0"
+            "assemblyVersion": "10.0.4.0",
+            "fileVersion": "10.0.4.0"
           }
         }
       },
-      "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.3": {
+      "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4": {
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "10.0.15",
           "Microsoft.EntityFrameworkCore.Relational": "10.0.15",
-          "Npgsql": "10.0.3"
+          "Npgsql": "10.0.4"
         },
         "runtime": {
           "lib/net10.0/Npgsql.EntityFrameworkCore.PostgreSQL.dll": {
-            "assemblyVersion": "10.0.3.0",
-            "fileVersion": "10.0.3.0"
+            "assemblyVersion": "10.0.4.0",
+            "fileVersion": "10.0.4.0"
           }
         }
       },
@@ -488,7 +488,7 @@
       "FactorySimulator.Infrastructure/1.0.0": {
         "dependencies": {
           "FactorySimulator.Core": "1.0.0",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.3"
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.4"
         },
         "runtime": {
           "FactorySimulator.Infrastructure.dll": {
@@ -610,19 +610,19 @@
       "path": "newtonsoft.json/13.0.4",
       "hashPath": "newtonsoft.json.13.0.4.nupkg.sha512"
     },
-    "Npgsql/10.0.3": {
+    "Npgsql/10.0.4": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-7nb5YzXuvWWJxB0J8DiyL3we+X4FOctZrt0fIBnucOIaIevFEEwGQVZKtiu9olXdlNAK1eNgqSral6r/jlhI4w==",
-      "path": "npgsql/10.0.3",
-      "hashPath": "npgsql.10.0.3.nupkg.sha512"
+      "sha512": "sha512-m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw==",
+      "path": "npgsql/10.0.4",
+      "hashPath": "npgsql.10.0.4.nupkg.sha512"
     },
-    "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.3": {
+    "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4": {
       "type": "package",
       "serviceable": true,
-      "sha512": "sha512-IPGrrZnRkuW7OlHDhUESZz4G5DLkW7Nej/O3Cx+0iTsgyU5XJxBgpsvTHLloo3WWuAKKbDHXBvWPVkX1deRh1Q==",
-      "path": "npgsql.entityframeworkcore.postgresql/10.0.3",
-      "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.3.nupkg.sha512"
+      "sha512": "sha512-KRFbmHOn260bgSSQTKZsKtvEFW1k1AaZUtb/IPmW31M47qMkzAOglP7FHQgMeqpZeMJ2rjRwczfEUP5lyWUAdA==",
+      "path": "npgsql.entityframeworkcore.postgresql/10.0.4",
+      "hashPath": "npgsql.entityframeworkcore.postgresql.10.0.4.nupkg.sha512"
     },
     "System.CodeDom/6.0.0": {
       "type": "package",

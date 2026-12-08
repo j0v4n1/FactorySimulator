@@ -1,45 +1,82 @@
-﻿namespace FactorySimulator.Core.Entities;
+﻿using FactorySimulator.Core.Enum;
+
+namespace FactorySimulator.Core.Entities;
 
 public class Enterprise
 {
-    public Enterprise(string name, string constructionCode, int equipmentCount, int employees,
-        decimal totalConstructionCost, Recipe recipe, string equipmentCode, Guid depositId)
-    {
-        Id = Guid.NewGuid();
-        Name = name;
-        ConstructionCode = constructionCode;
-        EquipmentCount = equipmentCount;
-        Employees = employees;
-        TotalConstructionCost = totalConstructionCost;
-        Status = EnterpriseStatus.UnderConstruction;
-        Recipe = recipe;
-        EquipmentCode = equipmentCode;
-        DepositId = depositId;
-    }
+  public Enterprise(string name, int equipmentCount, int employees,
+    decimal totalConstructionCost, Construction construction, Enterprise? energyStation, bool isConnect,
+    ConstructionCategory category, Recipe recipe, Equipment equipment,
+    Deposit? deposit, Warehouse? warehouse, List<Enterprise>? connectedEnterprises)
+  {
+    Id = Guid.NewGuid();
+    Name = name;
+    EquipmentCount = equipmentCount;
+    Employees = employees;
+    TotalConstructionCost = totalConstructionCost;
+    Construction = construction;
+    PowerSupplyStation = energyStation;
+    IsConnect = isConnect;
+    Category = category;
+    Status = EnterpriseStatus.UnderConstruction;
+    Recipe = recipe;
+    Equipment = equipment;
+    Deposit = deposit;
+    Warehouse = warehouse;
+    ConnectedEnterprises = connectedEnterprises;
+  }
 
-    public Enterprise(Guid id, string name, string constructionCode, int equipmentCount, int employees,
-        decimal totalConstructionCost, EnterpriseStatus status, Recipe recipe, string equipmentCode, Guid depositId)
-    {
-        Id = id;
-        Name = name;
-        ConstructionCode = constructionCode;
-        EquipmentCount = equipmentCount;
-        Employees = employees;
-        TotalConstructionCost = totalConstructionCost;
-        Status = status;
-        Recipe = recipe;
-        EquipmentCode = equipmentCode;
-        DepositId = depositId;
-    }
+  public Enterprise(Guid id, string name, int equipmentCount, int employees,
+    decimal totalConstructionCost, Construction construction, Enterprise? energyStation, bool isConnect,
+    ConstructionCategory category, EnterpriseStatus status, Recipe recipe, Equipment equipment,
+    Deposit? deposit, Warehouse? warehouse, List<Enterprise>? connectedEnterprises)
+  {
+    Id = id;
+    Name = name;
+    EquipmentCount = equipmentCount;
+    Employees = employees;
+    TotalConstructionCost = totalConstructionCost;
+    Construction = construction;
+    PowerSupplyStation = energyStation;
+    IsConnect = isConnect;
+    Category = category;
+    Status = status;
+    Recipe = recipe;
+    Equipment = equipment;
+    Deposit = deposit;
+    Warehouse = warehouse;
+    ConnectedEnterprises = connectedEnterprises;
+  }
 
-    public Guid Id { get; private set; }
-    public string Name { get; private set; }
-    public string ConstructionCode { get; private set; }
-    public int EquipmentCount { get; private set; }
-    public int Employees { get; private set; }
-    public decimal TotalConstructionCost { get; private set; }
-    public EnterpriseStatus Status { get; private set; }
-    public Recipe Recipe { get; private set; }
-    public string EquipmentCode { get; private set; }
-    public Guid DepositId { get; set; }
+  public Guid Id { get; private set; }
+  public string Name { get; private set; }
+  public int EquipmentCount { get; }
+  public int Employees { get; private set; }
+  public decimal TotalConstructionCost { get; private set; }
+  public ConstructionCategory Category { get; private set; }
+  public Construction Construction { get; private set; }
+  public Enterprise? PowerSupplyStation { get; set; }
+  public bool IsConnect { get; set; }
+  public EnterpriseStatus Status { get; set; }
+  public Recipe Recipe { get; private set; }
+  public Equipment Equipment { get; }
+  public Deposit? Deposit { get; private set; }
+  public Warehouse? Warehouse { get; set; }
+  public List<Enterprise>? ConnectedEnterprises { get; set; }
+
+  public void ChangeStatus(EnterpriseStatus status)
+  {
+    Status = status;
+  }
+
+  public int Extract(Deposit deposit, int requestedAmount)
+  {
+    if (Status != EnterpriseStatus.Operational || requestedAmount <= 0)
+      return 0;
+
+    var amount = (int)Math.Min(requestedAmount, deposit.RemainingReserves);
+    deposit.Extract(amount);
+
+    return amount;
+  }
 }

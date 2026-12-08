@@ -10,3 +10,9 @@ C:\projects\FactorySimulator\FactorySimulator.Core\obj\Debug\net10.0\refint\Fact
 C:\projects\FactorySimulator\FactorySimulator.Core\obj\Debug\net10.0\FactorySimulator.Core.pdb
 C:\projects\FactorySimulator\FactorySimulator.Core\obj\Debug\net10.0\ref\FactorySimulator.Core.dll
 C:\projects\FactorySimulator\FactorySimulator.Core\obj\Debug\net10.0\FactorySimulator.Core.sourcelink.json
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-96f6-c5a81f169567\FactorySimulator.Core.deps.json
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-96f6-c5a81f169567\FactorySimulator.Core.dll
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-96f6-c5a81f169567\FactorySimulator.Core.pdb
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Core.deps.json
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Core.dll
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Core.pdb

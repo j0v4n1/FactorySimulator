@@ -3,7 +3,14 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import type { Deposit, GameData, Recipe, WarehouseType } from "../types.ts";
+import type {
+  Deposit,
+  Equipment,
+  GameData,
+  Recipe,
+  Resource,
+  WarehouseType,
+} from "../types.ts";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
 
@@ -13,6 +20,7 @@ export const fetchGameData = createAsyncThunk(
     const response: AxiosResponse<GameData> = await api.get(
       "http://localhost:5188/api/game",
     );
+    console.log(response.data);
     return response.data;
   },
 );
@@ -23,6 +31,8 @@ type GameState = {
   recipes: Recipe[];
   warehouses: WarehouseType[];
   deposits: Deposit[];
+  resources: Resource[];
+  equipments: Equipment[];
   status: GameStatus;
 };
 
@@ -30,6 +40,8 @@ const initialState: GameState = {
   recipes: [],
   warehouses: [],
   deposits: [],
+  resources: [],
+  equipments: [],
   status: "idle",
 };
 
@@ -48,6 +60,8 @@ const gameSlice = createSlice({
         state.recipes = action.payload.recipes;
         state.warehouses = action.payload.warehouses;
         state.deposits = action.payload.deposits;
+        state.resources = action.payload.resources;
+        state.equipments = action.payload.equipments;
       },
     );
 
@@ -57,19 +71,24 @@ const gameSlice = createSlice({
   },
 
   reducers: {
-    rentDepositAction: (
+    updateDepositStatus: (
       state,
-      action: PayloadAction<{ id: string; isLeased: boolean }>,
+      action: PayloadAction<{
+        id: string;
+        field: "isOwned" | "isLeased";
+        value: boolean;
+      }>,
     ) => {
-      let index = 0;
-      state.deposits.forEach((el, indexEl) => {
-        if (el.id === action.payload.id) {
-          index = indexEl;
-          return;
-        }
-      });
-      state.deposits[index].isLeased = action.payload.isLeased;
+      const deposit = state.deposits.find((d) => d.id === action.payload.id);
+      if (!deposit) return;
+      if (action.payload.field === "isLeased") {
+        deposit.isLeased = action.payload.value;
+      }
+      if (action.payload.field === "isOwned") {
+        deposit.isOwned = action.payload.value;
+      }
     },
+
     addDepositEnterpriseId: (
       state,
       action: PayloadAction<{ depositId: string; enterpriseId: string }>,
@@ -83,5 +102,6 @@ const gameSlice = createSlice({
     },
   },
 });
-export const { rentDepositAction, addDepositEnterpriseId } = gameSlice.actions;
+export const { updateDepositStatus, addDepositEnterpriseId } =
+  gameSlice.actions;
 export default gameSlice.reducer;

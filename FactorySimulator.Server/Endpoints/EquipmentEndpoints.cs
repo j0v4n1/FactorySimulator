@@ -1,29 +1,16 @@
-﻿using FactorySimulator.Infrastructure.Persistence.PostgreSql;
-using Microsoft.EntityFrameworkCore;
+﻿using FactorySimulator.Core;
 
 namespace FactorySimulator.Server.Endpoints;
 
 public static class EquipmentEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
+  public static void MapEndpoints(WebApplication app)
+  {
+    app.MapGet("/api/equipments", (Game game) =>
     {
-        app.MapGet("/api/equipments", async (AppDbContext db) =>
-        {
-            var equipments = await db.Equipments.ToListAsync();
+      var equipments = game.GameData.Equipments;
 
-            var result = equipments.Select(x => new
-            {
-                Id = x.Id.ToString(),
-                x.Code,
-                x.Name,
-                x.Description,
-                x.PowerConsumption,
-                x.UnitCost,
-                x.ProductionPerSecond,
-                x.ReducedProductionPerSecond
-            });
-
-            return Results.Ok(result);
-        });
-    }
+      return Results.Ok(new { equipments });
+    });
+  }
 }

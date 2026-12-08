@@ -1,50 +1,85 @@
-﻿namespace FactorySimulator.Core.Entities;
+﻿using FactorySimulator.Core.Enum;
+
+namespace FactorySimulator.Core.Entities;
 
 public class Warehouse
 {
-    public Warehouse(string name, string code, string size, string warehouseTypeCode, Guid? enterpriseId, int capacity,
-        string distance, decimal? rentPrice,
-        decimal? buildPrice
-    )
+  public Warehouse(string name, WarehouseSize size, WarehouseTypeEnum warehouseTypeEnum, Enterprise? enterprise,
+    int capacity,
+    Distance distance, decimal? rentPrice,
+    decimal? buildPrice
+  )
+  {
+    Id = Guid.NewGuid();
+    Name = name;
+    Size = size;
+    TypeEnum = warehouseTypeEnum;
+    Enterprise = enterprise;
+    Capacity = capacity;
+    Distance = distance;
+    RentPrice = rentPrice;
+    BuildPrice = buildPrice;
+  }
+
+  public Warehouse(Guid id, string name, WarehouseSize size, WarehouseTypeEnum typeEnum, Enterprise? enterprise,
+    int capacity,
+    Distance distance, decimal? rentPrice, decimal? buildPrice, List<ResourceAmount> items
+  )
+  {
+    Id = id;
+    Name = name;
+    Size = size;
+    TypeEnum = typeEnum;
+    Enterprise = enterprise;
+    Capacity = capacity;
+    Distance = distance;
+    RentPrice = rentPrice;
+    BuildPrice = buildPrice;
+    Items = items;
+    AvailableCapacity = Capacity - Items.Sum(item => item.Amount);
+  }
+
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+  public WarehouseTypeEnum TypeEnum { get; set; }
+  public WarehouseSize Size { get; set; }
+  public Enterprise? Enterprise { get; set; }
+  public int Capacity { get; set; }
+  public Distance Distance { get; set; }
+  public decimal? RentPrice { get; set; }
+  public decimal? BuildPrice { get; set; }
+  public List<ResourceAmount> Items { get; set; } = [];
+  private int AvailableCapacity { get; set; }
+  public bool IsAvailableAdding { get; set; } = true;
+
+  public void AddResource(Resource resource, int amount)
+  {
+    AvailableCapacity = Capacity - Items.Sum(item => item.Amount);
+
+    if (AvailableCapacity < amount)
     {
-        Id = Guid.NewGuid();
-        Name = name;
-        Code = code;
-        Size = size;
-        Type = warehouseTypeCode;
-        EnterpriseId = enterpriseId;
-        Capacity = capacity;
-        Distance = distance;
-        RentPrice = rentPrice;
-        BuildPrice = buildPrice;
+      IsAvailableAdding = false;
+      return;
     }
 
-    public Warehouse(Guid id, string name, string code, string size, string type, Guid? enterpriseId, int capacity,
-        string distance, decimal? rentPrice, decimal? buildPrice, List<ResourceAmount> items
-    )
-    {
-        Id = id;
-        Name = name;
-        Code = code;
-        Size = size;
-        Type = type;
-        EnterpriseId = enterpriseId;
-        Capacity = capacity;
-        Distance = distance;
-        RentPrice = rentPrice;
-        BuildPrice = buildPrice;
-        Items = items;
-    }
+    foreach (var item in Items)
+      if (item.Resource.Id == resource.Id)
+      {
+        item.Amount += amount;
+        return;
+      }
 
-    public Guid Id { get; set; }
-    public string Name { get; set; }
-    public string Code { get; set; }
-    public string Type { get; set; }
-    public string Size { get; set; }
-    public Guid? EnterpriseId { get; set; }
-    public int Capacity { get; set; }
-    public string Distance { get; set; }
-    public decimal? RentPrice { get; set; }
-    public decimal? BuildPrice { get; set; }
-    public List<ResourceAmount> Items { get; set; } = [];
+    Items.Add(new ResourceAmount(resource, amount));
+  }
+
+  public void CheckAvailableCapacity(int amount)
+  {
+    AvailableCapacity = Capacity - Items.Sum(item => item.Amount);
+    IsAvailableAdding = AvailableCapacity >= amount;
+  }
+
+  public int TotalRemainingCapacity()
+  {
+    return Capacity - Items.Sum(item => item.Amount);
+  }
 }

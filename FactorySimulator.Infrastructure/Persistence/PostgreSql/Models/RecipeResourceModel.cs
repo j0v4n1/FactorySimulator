@@ -2,6 +2,6 @@
 
 public class RecipeResourceModel
 {
-    public string ResourceCode { get; set; } = string.Empty;
-    public int Amount { get; set; }
+  public Guid ResourceId { get; set; }
+  public int Amount { get; set; }
 }

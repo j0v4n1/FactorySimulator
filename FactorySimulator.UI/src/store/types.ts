@@ -1,46 +1,87 @@
-﻿export type EnterpriseStatus =
-  "UnderConstruction" | "Operational" | "Paused" | "NoResources";
+﻿export enum NodeType {
+  Enterprise,
+  Warehouse,
+}
+
+export enum EnterpriseStatus {
+  UnderConstruction,
+  Operational,
+  Paused,
+  NoResources,
+}
+
+export enum ConstructionCategory {
+  Extraction,
+  Production,
+  Energy,
+  Melting,
+}
+
+export enum Distance {
+  Near,
+  Medium,
+  Far,
+}
+
+export enum WarehouseSize {
+  Small,
+  Medium,
+  Large,
+}
+
+export enum WarehouseTypeEnum {
+  Rent,
+  Owned,
+}
 
 export type Enterprise = {
   id: string;
   name: string;
+  totalConstructionCost: number;
+  category: ConstructionCategory;
   status: EnterpriseStatus;
+  construction: Construction;
+  energyStationId: string | null;
+  isConnect: boolean;
   equipmentCount: number;
   employees: number;
   recipe: Recipe;
   equipment: Equipment;
-  depositId: string;
+  depositId: string | null;
+  ConnectedEnterpriseIds: string[];
 };
 
-type Resource = {
+export type EnergyStation = Enterprise;
+
+export type Resource = {
   id: string;
   name: string;
+  imageKey: string;
   description: string;
   basePrice: number;
 };
 
-type RecipeResourceDocument = {
-  resource: Resource | null;
+type RecipeResourceInput = {
+  resource: Resource;
   amount: number;
 };
 
 export type Recipe = {
   id: string;
-  code: string;
   name: string;
-  inputs: RecipeResourceDocument[];
-  outputResourceCode: Resource;
+  inputs: RecipeResourceInput[];
+  outputResource: Resource;
 };
 
 export type Construction = {
   id: string;
-  code: string;
   name: string;
   description: string;
-  constructionCost: number;
+  category: ConstructionCategory;
+  cost: number;
   imageKey: string;
   allowedEquipment: {
-    equipmentCode: string;
+    equipment: Equipment;
     minCount: number;
     maxCount: number;
   };
@@ -58,26 +99,23 @@ export type CorporationData = {
 interface BaseWarehouseType {
   id: string;
   name: string;
-  size: string;
-  code: string;
+  size: WarehouseSize;
   benefit: string;
-  distance: string;
+  distance: Distance;
   capacity: number;
 }
 
 export interface RentWarehouseType extends BaseWarehouseType {
-  type: "rent";
+  type: WarehouseTypeEnum.Rent;
   rentPrice: number;
   buildPrice: null;
 }
 
 export interface OwnedWarehouseType extends BaseWarehouseType {
-  type: "owned";
+  type: WarehouseTypeEnum.Owned;
   rentPrice: null;
   buildPrice: number;
 }
-
-export type Distance = "near" | "medium" | "far";
 
 export type WarehouseType = RentWarehouseType | OwnedWarehouseType;
 
@@ -86,10 +124,10 @@ export type Item = {
   amount: number;
 };
 
-interface BaseWarehouse {
+export interface BaseWarehouse {
   id: string;
   name: string;
-  size: string;
+  size: WarehouseSize;
   enterpriseId: string | null;
   code: string;
   distance: Distance;
@@ -98,13 +136,13 @@ interface BaseWarehouse {
 }
 
 export interface RentWarehouse extends BaseWarehouse {
-  type: "rent";
+  type: WarehouseTypeEnum.Rent;
   rentPrice: number;
   buildPrice: null;
 }
 
 export interface OwnedWarehouse extends BaseWarehouse {
-  type: "owned";
+  type: WarehouseTypeEnum.Owned;
   rentPrice: null;
   buildPrice: number;
 }
@@ -113,7 +151,6 @@ export type Warehouse = RentWarehouse | OwnedWarehouse;
 
 export type Equipment = {
   id: string;
-  code: string;
   name: string;
   description: string;
   powerConsumption: number;
@@ -148,4 +185,22 @@ export type GameData = {
   recipes: Recipe[];
   warehouses: WarehouseType[];
   deposits: Deposit[];
+  resources: Resource[];
+  equipments: Equipment[];
+};
+
+export type LogisticsRoute = {
+  id: string;
+  sourceId: string;
+  sourceType: NodeType;
+  targetId: string;
+  targetType: NodeType;
+  resourceIds: string[];
+};
+
+export type LogisticsNodePosition = {
+  nodeId: string;
+  nodeType: NodeType;
+  x: number;
+  y: number;
 };

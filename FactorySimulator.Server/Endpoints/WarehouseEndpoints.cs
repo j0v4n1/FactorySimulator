@@ -1,91 +1,77 @@
 ﻿using FactorySimulator.Core;
+using FactorySimulator.Core.Enum;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql.Models;
 using FactorySimulator.Server.Contracts;
 using FactorySimulator.Server.Hubs;
 using Microsoft.AspNetCore.SignalR;
-using Microsoft.EntityFrameworkCore;
 
 namespace FactorySimulator.Server.Endpoints;
 
 public static class WarehouseEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
+  public static void MapEndpoints(WebApplication app)
+  {
+    app.MapPost("api/warehouses/build", async (AppDbContext db, BuildWarehouseRequest buildWarehouseRequest,
+      Game game,
+      IHubContext<GameHub> hubContext) =>
     {
-        app.MapPost("api/warehouses/build", async (AppDbContext db, BuildWarehouseRequest buildWarehouseRequest,
-            Game game,
-            IHubContext<GameHub> hubContext) =>
-        {
-            Console.WriteLine($"ID: [{buildWarehouseRequest.Id}]");
-            Console.WriteLine($"Length: {buildWarehouseRequest.Id.Length}");
-            if (!Guid.TryParse(buildWarehouseRequest.Id, out var warehouseGuid))
-                return Results.BadRequest("Некорректный ID");
-            var result =
-                await db.WarehouseTypes.FirstOrDefaultAsync(warehouse =>
-                    warehouse.Id == warehouseGuid);
+      var warehouseTypes = game.GameData.WarehouseTypes;
 
-            if (result == null) return Results.BadRequest("Не найден склад по ID");
+      var warehouse = warehouseTypes.FirstOrDefault(wm => wm.Id == buildWarehouseRequest.Id);
 
-            if (buildWarehouseRequest.Name != result.Name)
-                return Results.BadRequest("Не прошла проверка имени с UI и БД");
+      if (warehouse is null) return Results.BadRequest();
 
-            var multiplier = buildWarehouseRequest.Distance switch
-            {
-                "near" => 1m,
-                "medium" => 0.7m,
-                "far" => 0.5m,
-                _ => 1m
-            };
+      var multiplier = buildWarehouseRequest.Distance switch
+      {
+        Distance.Near => 1m,
+        Distance.Medium => 0.7m,
+        Distance.Far => 0.5m,
+        _ => 1m
+      };
 
-            switch (buildWarehouseRequest.Type)
-            {
-                case "rent" when result.RentPrice * multiplier != buildWarehouseRequest.RentPrice:
-                    return Results.BadRequest("Не прошла проверка стоимости аренды с UI и БД");
-                case "owned" when buildWarehouseRequest.BuildPrice != result.BuildPrice:
-                    return Results.BadRequest("Не прошла проверка стоимости склада с UI и БД");
-            }
+      var total = warehouse.RentPrice * multiplier;
 
-            Guid? enterpriseGuid = buildWarehouseRequest.EnterpriseId == null
-                ? null
-                : Guid.Parse(buildWarehouseRequest.EnterpriseId);
+      var canBuild =
+        game.WarehouseSystem.TryBuildWarehouse(buildWarehouseRequest.Distance, total ?? 0m);
 
-            var warehouse = game.WarehouseSystem.TryBuildWarehouse(buildWarehouseRequest.Name,
-                buildWarehouseRequest.Code,
-                buildWarehouseRequest.Type,
-                buildWarehouseRequest.Size,
-                enterpriseGuid, result.Capacity, buildWarehouseRequest.Distance,
-                buildWarehouseRequest.RentPrice,
-                buildWarehouseRequest.BuildPrice);
+      if (!canBuild) return Results.BadRequest();
 
-            if (warehouse is null)
-                return Results.BadRequest(
-                    "Не удалось создать склад");
+      game.Corporation.Spend(total ?? 0m);
 
-            var warehouseModel = new WarehousesModel
-            {
-                Id = warehouse.Id,
-                Name = warehouse.Name,
-                Type = warehouse.Type,
-                Code = warehouse.Code,
-                Size = warehouse.Size,
-                EnterpriseId = warehouse.EnterpriseId,
-                Capacity = warehouse.Capacity,
-                RentPrice = warehouse.RentPrice,
-                BuildPrice = warehouse.BuildPrice,
-                Distance = warehouse.Distance
-            };
+      var enterprise = buildWarehouseRequest.EnterpriseId == null
+        ? null
+        : game.Corporation.Enterprises.First(e => e.Id == buildWarehouseRequest.EnterpriseId);
 
-            await db.Warehouses.AddAsync(warehouseModel);
-            await db.SaveChangesAsync();
+      var newWarehouse = game.WarehouseSystem.BuildWarehouse(warehouse.Name,
+        warehouse.Type,
+        warehouse.Size,
+        enterprise, warehouse.Capacity, buildWarehouseRequest.Distance,
+        warehouse.RentPrice,
+        warehouse.BuildPrice);
 
-            await hubContext.Clients.All.SendAsync(
-                "BalanceUpdated",
-                game.Corporation.Balance
-            );
+      var warehouseDbModel = new WarehouseModel
+      {
+        Id = newWarehouse.Id,
+        Name = newWarehouse.Name,
+        Type = newWarehouse.TypeEnum,
+        Size = newWarehouse.Size,
+        EnterpriseId = newWarehouse.Enterprise?.Id,
+        Capacity = newWarehouse.Capacity,
+        RentPrice = newWarehouse.RentPrice,
+        BuildPrice = newWarehouse.BuildPrice,
+        Distance = newWarehouse.Distance
+      };
 
-            return Results.Ok(warehouse);
-        });
+      await db.Warehouses.AddAsync(warehouseDbModel);
+      await db.SaveChangesAsync();
 
-        app.MapGet("/api/warehouses", async (AppDbContext db) => { });
-    }
+      await hubContext.Clients.All.SendAsync(
+        "BalanceUpdated",
+        game.Corporation.Balance
+      );
+
+      return Results.Ok(newWarehouse);
+    });
+  }
 }

@@ -2,9 +2,8 @@
 
 public enum ConstructionCategory
 {
-    Extraction,    // Добыча
-    Production,    // Производство
-    Energy,        // Энергетика
-    Logistics,     // Логистика
-    Infrastructure // Инфраструктура
+  Extraction,
+  Production,
+  Energy,
+  Melting
 }

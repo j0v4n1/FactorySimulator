@@ -13,26 +13,13 @@ export const capitalizeFirst = (str: string): string => {
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
-export const convertDistance = (distance: string): string => {
+export const convertDistance = (distance: number): string => {
   switch (distance) {
-    case "Близко":
-      return "near";
-    case "Средняя удалённость":
-      return "medium";
-    case "Далеко":
-      return "far";
-    default:
-      throw new Error("Неизвестная удалённость");
-  }
-};
-
-export const convertReverseDistance = (distance: string): string => {
-  switch (distance) {
-    case "near":
+    case 0:
       return "Близко";
-    case "medium":
+    case 1:
       return "Средняя удалённость";
-    case "far":
+    case 2:
       return "Далеко";
     default:
       throw new Error("Неизвестная удалённость");

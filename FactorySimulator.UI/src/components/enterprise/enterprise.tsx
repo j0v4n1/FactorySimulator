@@ -1,7 +1,7 @@
-import { useNavigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import { useAppSelector } from "../../store/hook";
 import Card from "react-bootstrap/Card";
-import { Badge, Button } from "react-bootstrap";
+import { Badge } from "react-bootstrap";
 import { statusBadge, statusLabel } from "../../types/types.ts";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
@@ -9,21 +9,31 @@ import Col from "react-bootstrap/Col";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import EnterpriseViewTab from "../enterprise-view-tab/enterprise-view-tab.tsx";
-import WarehouseListTab from "../warehouse-list-tab/warehouse-list-tab.tsx";
+import WarehouseCard from "../warehouse-card/warehouse-card.tsx";
 
 export default function Enterprise() {
   const { id } = useParams();
+
   const { enterprises, warehouses } = useAppSelector((state) => {
     return state.corporationSlice;
   });
+
+  const logisticsRoutes = useAppSelector(
+    (state) => state.logisticsSlice.routes,
+  );
+
+  const logisticRoute = logisticsRoutes.find(
+    (logistic) => logistic.sourceId === id,
+  );
+
+  const warehouseRoute = warehouses.filter(
+    (warehouse) => warehouse.id === logisticRoute?.targetId,
+  );
+
   const enterprise = enterprises.find((item) => {
     return item.id === id;
   });
-  const warehouseEnterprise = warehouses.find((warehouse) => {
-    return warehouse.enterpriseId === id;
-  });
 
-  const navigate = useNavigate();
   if (!enterprise) {
     return <p>Ошибка поиска предприятия или оборудования</p>;
   }
@@ -61,7 +71,11 @@ export default function Enterprise() {
             <Col className="fs-5 text-muted">Состояние</Col>
           </Row>
           <Row>
-            <Col className="fs-2">{enterprise.employees} / 100 чел.</Col>
+            <Col className="fs-2">
+              {enterprise.employees} / {enterprise.construction.maxEmployees}{" "}
+              чел.
+            </Col>
+            //требует правки
             <Col className="fs-2 ">100%</Col>
           </Row>
         </Container>
@@ -81,25 +95,11 @@ export default function Enterprise() {
             Tab content for Loooonger Tab
           </Tab>
           <Tab eventKey="warehouse" title="Склад">
-            {warehouses.length === 0 || warehouseEnterprise === undefined ? (
-              <div>
-                <div className="mt-3 mb-3">У предприятия нет складов</div>
-                <Button
-                  onClick={() => {
-                    navigate(`/warehouses/add?enterpriseId=${id}`);
-                  }}
-                  className="w-100 mb-3"
-                  size="lg"
-                  variant="primary"
-                >
-                  Добавить склад
-                </Button>
-              </div>
-            ) : (
-              warehouseEnterprise && (
-                <WarehouseListTab warehouse={warehouseEnterprise} />
-              )
-            )}
+            {warehouseRoute.length === 0
+              ? "Подключенных складов нет"
+              : warehouseRoute.map((warehouse) => {
+                  return <WarehouseCard warehouse={warehouse} />;
+                })}
           </Tab>
           <Tab eventKey="employees" title="Персонал">
             Tab content for Contact

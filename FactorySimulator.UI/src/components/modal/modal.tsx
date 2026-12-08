@@ -1,20 +1,25 @@
 import "./modal.css";
 import api from "../../utils/api.ts";
+import * as React from "react";
 import { useRef } from "react";
 import { useAppDispatch } from "../../store/hook.ts";
-import { addEnterprise } from "../../store/slices/corporation-slice.ts";
-import type {
-  Deposit,
-  Enterprise,
-  Equipment,
-  Recipe,
+import {
+  addEnergyStation,
+  addEnterprise,
+} from "../../store/slices/corporation-slice.ts";
+import {
+  ConstructionCategory,
+  type Deposit,
+  type Enterprise,
+  type Equipment,
+  type Recipe,
 } from "../../store/types.ts";
 import { formatNumber } from "../../utils/common-fn.ts";
 import type { AxiosResponse } from "axios";
 import { addDepositEnterpriseId } from "../../store/slices/game-slice.ts";
-import * as React from "react";
 
 type ModalProps = {
+  category: ConstructionCategory;
   employees: number;
   equipmentCount: number;
   equipment: Equipment;
@@ -24,12 +29,13 @@ type ModalProps = {
   totalCost: number;
   constructionId: string;
   recipe: Recipe;
-  depositId: string;
+  depositId: string | null;
   setRecipe: React.Dispatch<React.SetStateAction<Recipe | null>>;
   setDeposit: React.Dispatch<React.SetStateAction<Deposit | null>>;
 };
 
 export default function Modal({
+  category,
   employees,
   equipment,
   equipmentCount,
@@ -49,40 +55,33 @@ export default function Modal({
 
   const buildEnterprise = () => {
     if (typeof recipe !== "string") {
-      const updatedRecipe = {
-        id: recipe.id,
-        name: recipe.name,
-        code: recipe.code,
-        inputs: recipe.inputs,
-        outputResourceCode: recipe.outputResourceCode.id,
-      };
-      console.log({
-        constructionId,
-        equipmentCount,
-        employees,
-        recipe: updatedRecipe,
-        equipment,
-        depositId,
-      });
       api
         .post("/api/constructions/build", {
           constructionId,
           equipmentCount,
           employees,
-          recipe: updatedRecipe,
-          equipment,
+          recipeId: recipe.id,
+          equipmentId: equipment.id,
           depositId,
+          warehouseId: null,
         })
         .then((response: AxiosResponse<Enterprise>) => {
-          dispatch(addEnterprise(response.data));
-          dispatch(
-            addDepositEnterpriseId({
-              depositId,
-              enterpriseId: response.data.id,
-            }),
-          );
+          if (category === ConstructionCategory.Energy) {
+            dispatch(addEnergyStation(response.data));
+          } else {
+            dispatch(addEnterprise(response.data));
+          }
+          if (depositId !== null) {
+            dispatch(
+              addDepositEnterpriseId({
+                depositId,
+                enterpriseId: response.data.id,
+              }),
+            );
+          }
           setRecipe(null);
           setDeposit(null);
+
           if (modalRef.current) {
             modalRef.current
               .querySelector<HTMLButtonElement>('[data-bs-dismiss="modal"]')

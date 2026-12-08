@@ -1,26 +1,41 @@
 ﻿using FactorySimulator.Core.Entities;
-using FactorySimulator.Core.Enum;
 
 namespace FactorySimulator.Core.Systems;
 
 public class DepositSystem(Corporation corporation)
 {
-    public bool TryRentDeposit(decimal rentPrice)
+  public bool TryRentDeposit(decimal rentPrice, Deposit deposit)
+  {
+    if (deposit.IsLeased || deposit.IsOwned) return false;
+    return corporation.TrySpend(rentPrice);
+  }
+
+  public void RentDeposit(Deposit deposit)
+  {
+    deposit.IsLeased = true;
+
+    corporation.AddDeposit(deposit);
+  }
+
+  public bool TryPurchaseDeposit(decimal purchasePrice, Deposit deposit)
+  {
+    if (deposit.IsOwned) return false;
+    return corporation.TrySpend(purchasePrice);
+  }
+
+  public void PurchaseDeposit(Deposit deposit)
+  {
+    deposit.IsOwned = true;
+
+    if (!corporation.Deposits.Contains(deposit))
     {
-        return corporation.TrySpend(rentPrice);
+      corporation.AddDeposit(deposit);
     }
+  }
 
-    public Deposit? RentDeposit(Guid id, string name, string description, Guid resourceId, long totalReserves,
-        long remainingReserves, Distance distance, decimal rentPrice, decimal purchasePrice, bool isOwned,
-        bool isLeased, Guid? enterpriseId)
-    {
-        if (!corporation.TrySpend(rentPrice)) return null;
-
-        var deposit = new Deposit(id, name, description, resourceId, totalReserves, remainingReserves, distance,
-            rentPrice, purchasePrice, isOwned, isLeased, enterpriseId);
-
-        corporation.AddDeposit(deposit);
-
-        return deposit;
-    }
+  public void Extract(int amount, Guid id)
+  {
+    var deposit = corporation.Deposits.FirstOrDefault(d => d.Id == id);
+    if (deposit?.RemainingReserves >= amount) deposit.RemainingReserves -= amount;
+  }
 }

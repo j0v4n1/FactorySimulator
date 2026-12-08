@@ -2,8 +2,9 @@
 import { useParams } from "react-router";
 import { useAppSelector } from "../../store/hook.ts";
 import { Badge, Table } from "react-bootstrap";
-import type { Distance } from "../../store/types.ts";
+import { type Distance, WarehouseTypeEnum } from "../../store/types.ts";
 import { formatNumber } from "../../utils/common-fn.ts";
+import { resourceImages } from "../../data/resourcesImages.ts";
 
 export default function Warehouse() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ export default function Warehouse() {
     (state) => state.corporationSlice.warehouses,
   );
   const warehouse = warehouses.find((w) => w.id === id);
+
   if (warehouse === undefined) {
     return <h1> СКЛАДА НЕТ</h1>;
   }
@@ -19,9 +21,9 @@ export default function Warehouse() {
   }, 0);
 
   const DISTANCE_LABELS: Record<Distance, string> = {
-    near: "близко",
-    medium: "на средней удаленности",
-    far: "далеко",
+    0: "близко",
+    1: "на средней удаленности",
+    2: "далеко",
   };
   function getWarehouseDistanceText(distance: Distance): string {
     return `Склад находится ${DISTANCE_LABELS[distance]} от предприятия`;
@@ -30,7 +32,19 @@ export default function Warehouse() {
     return (
       <tr>
         <td>{index + 1}</td>
-        <td>{item.resource.name}</td>
+        <td>
+          {" "}
+          <div className="d-flex align-items-center gap-2">
+            <img
+              src={resourceImages[item.resource.imageKey]}
+              alt={item.resource.name}
+              width={24}
+              height={24}
+              className="flex-shrink-0 object-fit-contain"
+            />
+            <span>{item.resource.name}</span>
+          </div>
+        </td>
         <td>{item.amount}</td>
         <td>Изменений нет</td>
       </tr>
@@ -57,7 +71,7 @@ export default function Warehouse() {
             <div className="w-100 d-flex justify-content-between mb-1 mt-3">
               <span>Свободно</span> <span>Содержание</span>
             </div>
-            {warehouse.type === "rent" ? (
+            {warehouse.type === WarehouseTypeEnum.Rent ? (
               <div className="w-100 d-flex justify-content-between mb-3 fs-4">
                 <span>
                   {formatNumber(warehouse.capacity - totalOccupied)} ед.

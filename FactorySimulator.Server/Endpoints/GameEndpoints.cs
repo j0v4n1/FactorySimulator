@@ -1,39 +1,41 @@
-using FactorySimulator.Infrastructure.Persistence.PostgreSql;
-using Microsoft.EntityFrameworkCore;
+using FactorySimulator.Core;
 
 namespace FactorySimulator.Server.Endpoints;
 
 public class GameEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
+  public static void MapEndpoints(WebApplication app)
+  {
+    app.MapGet("/api/game", (Game game) =>
     {
-        app.MapGet("/api/game", async (AppDbContext db) =>
-        {
-            var dbRecipes = await db.Recipes.ToListAsync();
-            var dbResources = await db.Resources.ToListAsync();
-            var dbWarehousesTypes = await db.WarehouseTypes.ToListAsync();
-            var dbDeposits = await db.Deposits.ToListAsync();
+      var recipes = game.GameData.Recipes;
+      var resources = game.GameData.Resources;
+      var warehouses = game.GameData.WarehouseTypes;
+      var depositsGameData = game.GameData.Deposits;
+      var equipments = game.GameData.Equipments;
 
-            return Results.Ok(new
-            {
-                recipes = dbRecipes,
-                warehouses = dbWarehousesTypes,
-                deposits = dbDeposits.Select(d => new
-                {
-                    id = d.Id,
-                    name = d.Name,
-                    description = d.Description,
-                    resource = dbResources.FirstOrDefault(resource => d.ResourceId == resource.Id),
-                    totalReserves = d.TotalReserves,
-                    remainingReserves = d.RemainingReserves,
-                    distance = d.Distance.ToString().ToLower(),
-                    rentPrice = d.RentPrice,
-                    purchasePrice = d.PurchasePrice,
-                    isOwned = d.IsOwned,
-                    isLeased = d.IsLeased,
-                    enterpriseId = d.EnterpriseId
-                }).ToList()
-            });
-        });
-    }
+      var deposits = depositsGameData.Select(d =>
+      {
+        return new
+        {
+          d.Id,
+          d.Name,
+          d.Description,
+          d.Resource,
+          d.TotalReserves,
+          d.RemainingReserves,
+          d.Distance,
+          d.RentPrice,
+          d.PurchasePrice,
+          d.IsOwned,
+          d.IsLeased,
+          EnterpriseId = d.Enterprise?.Id
+        };
+      });
+      return Results.Ok(new
+      {
+        recipes, resources, warehouses, deposits, equipments
+      });
+    });
+  }
 }

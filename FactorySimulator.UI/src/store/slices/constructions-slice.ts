@@ -41,6 +41,7 @@ const constructionSlice = createSlice({
       fetchConstructions.fulfilled,
       (state, action: PayloadAction<Construction[]>) => {
         state.status = "succeeded";
+        state.constructions = [];
         state.constructions = action.payload;
       },
     );

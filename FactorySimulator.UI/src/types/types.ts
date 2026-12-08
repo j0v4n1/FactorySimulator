@@ -1,17 +1,17 @@
 import type { EnterpriseStatus } from "../store/types";
 
 export const statusLabel: Record<EnterpriseStatus, string> = {
-  UnderConstruction: "Строится",
-  Operational: "Работает",
-  Paused: "Остановлено",
-  NoResources: "Нет ресурсов",
+  0: "Строится",
+  1: "Работает",
+  2: "Остановлено",
+  3: "Нет ресурсов",
 };
 
 export const statusBadge: Record<EnterpriseStatus, string> = {
-  UnderConstruction: "info",
-  Operational: "success",
-  Paused: "warning",
-  NoResources: "danger",
+  0: "info",
+  1: "success",
+  2: "warning",
+  3: "danger",
 };
 
 export type WarehousePost = {
@@ -24,3 +24,7 @@ export type WarehousePost = {
   name: string;
   distance: string;
 };
+
+export interface ConstructionLocationState {
+  tabId?: string;
+}

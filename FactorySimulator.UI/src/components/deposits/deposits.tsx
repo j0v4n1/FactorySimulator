@@ -7,6 +7,7 @@ import { useAppSelector } from "../../store/hook.ts";
 import { formatNumber } from "../../utils/common-fn.ts";
 import { useNavigate } from "react-router";
 import Badge from "react-bootstrap/Badge";
+import { resourceImages } from "../../data/resourcesImages.ts";
 
 export default function Deposits() {
   const deposits = useAppSelector((state) => state.gameSlice.deposits);
@@ -29,14 +30,25 @@ export default function Deposits() {
       }}
     >
       <td>{i + 1}</td>
-      <td>{d.resource.name}</td>
+      <td>
+        <div className="d-flex align-items-center gap-2">
+          <img
+            src={resourceImages[d.resource.imageKey]}
+            alt=""
+            width={24}
+            height={24}
+            className="flex-shrink-0 object-fit-contain"
+          />
+          <span>{d.resource.name}</span>
+        </div>
+      </td>
       <th>
         {`${formatNumber(d.remainingReserves)} / ${formatNumber(d.remainingReserves)}`}{" "}
         ед.
       </th>
       <th>
-        <Badge bg={d.isLeased ? "success" : "warning"}>
-          {d.isLeased ? "куплено" : "доступно"}
+        <Badge bg={d.isOwned || d.isLeased ? "success" : "warning"}>
+          {d.isOwned ? "Куплено" : d.isLeased ? "Арендовано" : "Доступно"}
         </Badge>
       </th>
     </tr>

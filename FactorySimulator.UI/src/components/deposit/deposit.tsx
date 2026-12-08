@@ -5,11 +5,11 @@ import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import { convertReverseDistance, formatNumber } from "../../utils/common-fn.ts";
+import { convertDistance, formatNumber } from "../../utils/common-fn.ts";
 import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
-import { rentDepositAction } from "../../store/slices/game-slice.ts";
+import { updateDepositStatus } from "../../store/slices/game-slice.ts";
 import AppModal from "../app-modal/app-modal.tsx";
 import ConfirmAddDeposit from "../confirm-add-deposit/confirm-add-deposit.tsx";
 import {
@@ -27,31 +27,51 @@ export default function Deposit() {
   const [transactionType, setTransactionType] = useState<"rent" | "purchase">(
     "rent",
   );
+
   const rentDeposit = async () => {
     if (!id) return;
     dispatch(changeStatusIsLoading(true));
     try {
       const res: AxiosResponse<{ isLeased: boolean }> = await api.post(
-        "/api/deposits",
+        "/api/deposits/rent",
         { id },
       );
-      dispatch(rentDepositAction({ id, isLeased: res.data.isLeased }));
+      dispatch(
+        updateDepositStatus({
+          id,
+          field: "isLeased",
+          value: res.data.isLeased,
+        }),
+      );
     } catch (error) {
       console.error("Ошибка при аренде месторождения:", error);
     } finally {
       dispatch(closeModal());
     }
   };
+
   const purchaseDeposit = async () => {
     if (!id) return;
     dispatch(changeStatusIsLoading(true));
     try {
+      const res: AxiosResponse<{ isOwned: boolean }> = await api.post(
+        "/api/deposits/purchase",
+        { id },
+      );
+      dispatch(
+        updateDepositStatus({
+          id,
+          field: "isOwned",
+          value: res.data.isOwned,
+        }),
+      );
     } catch (error) {
       console.error("Ошибка при покупке месторождения:", error);
     } finally {
       dispatch(closeModal());
     }
   };
+
   return (
     deposit && (
       <>
@@ -60,8 +80,14 @@ export default function Deposit() {
             className={"d-flex justify-content-between align-items-center"}
           >
             {deposit.name}
-            <Badge bg={deposit.isLeased ? "success" : "warning"}>
-              {deposit.isLeased ? "куплено" : "доступно"}
+            <Badge
+              bg={deposit.isOwned || deposit.isLeased ? "success" : "warning"}
+            >
+              {deposit.isOwned
+                ? "Куплено"
+                : deposit.isLeased
+                  ? "Арендовано"
+                  : "Доступно"}
             </Badge>
           </Card.Header>
           <Card.Body>
@@ -72,7 +98,7 @@ export default function Deposit() {
               </Row>
               <Row className="mb-5 fs-4">
                 <Col>{deposit.resource.name}</Col>
-                <Col>{convertReverseDistance(deposit.distance)}</Col>
+                <Col>{convertDistance(deposit.distance)}</Col>
               </Row>
               <Row className="text-muted">
                 <Col>Общие запасы</Col>
@@ -91,8 +117,8 @@ export default function Deposit() {
                 <Col>{formatNumber(deposit.purchasePrice)} ₽</Col>
               </Row>
             </Container>
-            {deposit.isLeased ? null : (
-              <div className="d-flex w-100 ">
+            <div className="d-flex w-100 ">
+              {deposit.isLeased || deposit.isOwned ? null : (
                 <Button
                   onClick={() => {
                     setTransactionType("rent");
@@ -107,6 +133,8 @@ export default function Deposit() {
                 >
                   Арендовать
                 </Button>
+              )}
+              {deposit.isOwned ? null : (
                 <Button
                   onClick={() => {
                     setTransactionType("purchase");
@@ -121,8 +149,8 @@ export default function Deposit() {
                 >
                   Выкупить
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </Card.Body>
         </Card>
         {transactionType === "rent" ? (

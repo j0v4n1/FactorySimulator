@@ -1,5 +1,4 @@
 ﻿import "./construction.css";
-import { constructionImages } from "../../data/constructionImages.ts";
 import { useParams } from "react-router";
 import { useAppSelector } from "../../store/hook.ts";
 import { useMemo, useState } from "react";
@@ -7,7 +6,13 @@ import Modal from "../modal/modal.tsx";
 import Popover from "react-bootstrap/Popover";
 import Button from "react-bootstrap/Button";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
-import type { Deposit, Recipe } from "../../store/types.ts";
+import {
+  type Construction,
+  ConstructionCategory,
+  type Deposit,
+  type Recipe,
+} from "../../store/types.ts";
+import { resourceImages } from "../../data/resourcesImages.ts";
 
 export default function Construction() {
   const { id } = useParams();
@@ -39,7 +44,7 @@ export default function Construction() {
           <Button variant="primary">Построить</Button>
         </OverlayTrigger>
       );
-    } else if (deposit === null) {
+    } else if (deposit === null && isDepositRequired(construction!)) {
       return (
         <OverlayTrigger
           trigger="click"
@@ -75,25 +80,33 @@ export default function Construction() {
   const constructions = useAppSelector(
     (state) => state.constructionsSlice.constructions,
   );
-  const equipments = useAppSelector(
-    (state) => state.equipmentsSlice.equipments,
-  );
+
+  const equipments = useAppSelector((state) => state.gameSlice.equipments);
+
   const construction = constructions.find((item) => {
     return item.id === id;
   });
+
   const currentEquipment = equipments.find(
-    (item) => item.code === construction?.allowedEquipment.equipmentCode,
+    (eq) => eq.id === construction?.allowedEquipment.equipment.id,
   );
+
   const deposits = useAppSelector((state) => state.gameSlice.deposits);
+
+  const outputResourceId = recipe?.outputResource.id;
+
   const filteredDeposits = useMemo(() => {
-    if (!recipe) return [];
+    if (!outputResourceId) return [];
     return deposits.filter(
       (d) =>
-        d.isLeased &&
-        !d.enterpriseId &&
-        d.resource.id === recipe.outputResourceCode.id,
+        d.isLeased && !d.enterpriseId && d.resource.id === outputResourceId,
     );
-  }, [recipe, deposits]);
+  }, [outputResourceId, deposits]);
+
+  const isDepositRequired = (construction: Construction) => {
+    return construction.category === ConstructionCategory.Extraction;
+  };
+
   const noAvailableDeposits = (
     <li>
       <button type="button" className="dropdown-item">
@@ -107,15 +120,22 @@ export default function Construction() {
   }
   const allowedRecipes = construction.allowedRecipes.map((recipe) => {
     return (
-      <li key={recipe.code}>
+      <li key={recipe.id}>
         <button
           onClick={() => {
             setRecipe(recipe);
             setDeposit(null);
           }}
           type="button"
-          className="dropdown-item"
+          className="dropdown-item d-flex align-items-center gap-2"
         >
+          <img
+            src={resourceImages[recipe.outputResource.imageKey]}
+            alt=""
+            width={24}
+            height={24}
+            className="flex-shrink-0 object-fit-contain"
+          />
           {recipe.name}
         </button>
       </li>
@@ -128,16 +148,7 @@ export default function Construction() {
         {construction.name}
         <span className="badge text-bg-success">Доступен</span>
       </div>
-      <img
-        style={{
-          height: "calc(100vh - 286px)",
-          objectFit: "cover",
-          objectPosition: "50% 40%",
-        }}
-        src={constructionImages[construction.imageKey]}
-        className="card-img-top"
-        alt="..."
-      />
+
       <div className="card-body">
         <p className="card-text">{construction.description}</p>
 
@@ -177,32 +188,34 @@ export default function Construction() {
           </button>
           <ul className="dropdown-menu">{allowedRecipes}</ul>
         </div>
-        <div className="dropdown mt-3 mb-3 dropend">
-          <button
-            disabled={recipe === null}
-            className="btn btn-secondary dropdown-toggle"
-            type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
-          >
-            {deposit ? deposit.name : "Выберите месторождение"}
-          </button>
-          <ul className="dropdown-menu">
-            {filteredDeposits.length > 0
-              ? filteredDeposits.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      onClick={() => setDeposit(item)}
-                      type="button"
-                      className="dropdown-item"
-                    >
-                      {item.name}
-                    </button>
-                  </li>
-                ))
-              : noAvailableDeposits}
-          </ul>
-        </div>
+        {isDepositRequired(construction) ? (
+          <div className="dropdown mt-3 mb-3 dropend">
+            <button
+              disabled={recipe === null}
+              className="btn btn-secondary dropdown-toggle"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              {deposit ? deposit.name : "Выберите месторождение"}
+            </button>
+            <ul className="dropdown-menu">
+              {filteredDeposits.length > 0
+                ? filteredDeposits.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        onClick={() => setDeposit(item)}
+                        type="button"
+                        className="dropdown-item"
+                      >
+                        {item.name}
+                      </button>
+                    </li>
+                  ))
+                : noAvailableDeposits}
+            </ul>
+          </div>
+        ) : null}
         <ul className="list-group list-group-flush">
           <li className="list-group-item d-flex justify-content-between">
             <span className="fw-bold">Показатель</span>{" "}
@@ -216,15 +229,19 @@ export default function Construction() {
           <li className="list-group-item d-flex justify-content-between">
             <span>Производительность</span>{" "}
             <span>
-              {currentEquipment.productionPerSecond * equipmentCount} шт/ч
+              {construction.category === ConstructionCategory.Energy
+                ? `${currentEquipment.productionPerSecond * equipmentCount * 1000} кВт/час.`
+                : `${currentEquipment.productionPerSecond * equipmentCount} шт/ч`}
             </span>
           </li>
-          <li className="list-group-item d-flex justify-content-between">
-            <span>Энергопотребление</span>{" "}
-            <span>
-              {currentEquipment.powerConsumption * equipmentCount} кВт
-            </span>
-          </li>
+          {construction.category === ConstructionCategory.Energy ? null : (
+            <li className="list-group-item d-flex justify-content-between">
+              <span>Энергопотребление</span>{" "}
+              <span>
+                {currentEquipment.powerConsumption * equipmentCount} кВт
+              </span>
+            </li>
+          )}
           <li className="list-group-item d-flex justify-content-between">
             <span>Содержание</span>{" "}
             <span>{formatNumber(35000 * employees)} ₽/месяц</span>
@@ -234,14 +251,14 @@ export default function Construction() {
           <span>
             Итоговая стоимость{" "}
             {formatNumber(
-              construction.constructionCost +
-                equipmentCount * currentEquipment.unitCost,
+              construction.cost + equipmentCount * currentEquipment.unitCost,
             )}{" "}
             ₽
           </span>
           {buildButton()}
           {recipe && (
             <Modal
+              category={construction.category}
               employees={employees}
               equipment={currentEquipment}
               equipmentCount={equipmentCount}
@@ -251,12 +268,11 @@ export default function Construction() {
               }
               production={currentEquipment.productionPerSecond * equipmentCount}
               totalCost={
-                construction.constructionCost +
-                equipmentCount * currentEquipment.unitCost
+                construction.cost + equipmentCount * currentEquipment.unitCost
               }
               constructionId={construction.id}
               recipe={recipe}
-              depositId={deposit !== null ? deposit.id : ""}
+              depositId={deposit === null ? null : deposit.id}
               setDeposit={setDeposit}
               setRecipe={setRecipe}
             />

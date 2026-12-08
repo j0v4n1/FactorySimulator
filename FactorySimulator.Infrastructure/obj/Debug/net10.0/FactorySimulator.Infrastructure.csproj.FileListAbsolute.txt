@@ -14,3 +14,9 @@ C:\projects\FactorySimulator\FactorySimulator.Infrastructure\obj\Debug\net10.0\r
 C:\projects\FactorySimulator\FactorySimulator.Infrastructure\obj\Debug\net10.0\FactorySimulator.Infrastructure.pdb
 C:\projects\FactorySimulator\FactorySimulator.Infrastructure\obj\Debug\net10.0\ref\FactorySimulator.Infrastructure.dll
 C:\projects\FactorySimulator\FactorySimulator.Infrastructure\obj\Debug\net10.0\FactorySimulator.Infrastructure.sourcelink.json
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-96f6-c5a81f169567\FactorySimulator.Infrastructure.deps.json
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-96f6-c5a81f169567\FactorySimulator.Infrastructure.dll
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-96f6-c5a81f169567\FactorySimulator.Infrastructure.pdb
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Infrastructure.deps.json
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Infrastructure.dll
+C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Infrastructure.pdb

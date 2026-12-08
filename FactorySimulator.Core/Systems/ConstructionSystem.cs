@@ -1,32 +1,35 @@
 ﻿using FactorySimulator.Core.Entities;
+using FactorySimulator.Core.Enum;
 
 namespace FactorySimulator.Core.Systems;
 
 public class ConstructionSystem(Corporation corporation)
 {
-    public bool TryBuildEnterprise(int equipmentCount, int employees,
-        decimal constructionCost)
-    {
-        if (equipmentCount <= 0 || employees <= 0) return false;
+  public bool TryBuildEnterprise(int equipmentCount, int employees,
+    decimal constructionCost)
+  {
+    if (equipmentCount <= 0 || employees <= 0) return false;
 
-        return corporation.TrySpend(constructionCost);
-    }
+    return corporation.TrySpend(constructionCost);
+  }
 
-    public Enterprise? BuildEnterprise(string name, string constructionCode, int equipmentCount, int employees,
-        decimal constructionCost, Recipe recipe, string equipmentCode, Guid depositId)
-    {
-        var enterpriseCount = corporation.Enterprises.Count;
+  public Enterprise BuildEnterprise(string name, int equipmentCount, int employees,
+    decimal constructionCost, ConstructionCategory category, Construction construction, Enterprise? energyStation,
+    bool isConnect,
+    Recipe recipe, Equipment equipment,
+    Deposit? deposit, Warehouse? warehouse)
+  {
+    var enterpriseCount = corporation.Enterprises.Count;
 
-        var fullName = $"{name} №{enterpriseCount + 1}";
+    var fullName = $"{name} №{enterpriseCount + 1}";
 
-        var enterprise = new Enterprise(fullName,
-            constructionCode,
-            equipmentCount,
-            employees,
-            constructionCost, recipe, equipmentCode, depositId);
+    var enterprise = new Enterprise(fullName,
+      equipmentCount,
+      employees,
+      constructionCost, construction, energyStation, isConnect, category, recipe, equipment, deposit, warehouse, null);
 
-        corporation.AddEnterprise(enterprise);
+    corporation.AddEnterprise(enterprise);
 
-        return enterprise;
-    }
+    return enterprise;
+  }
 }

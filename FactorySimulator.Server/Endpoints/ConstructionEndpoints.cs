@@ -1,5 +1,5 @@
 ﻿using FactorySimulator.Core;
-using FactorySimulator.Core.Entities;
+using FactorySimulator.Core.Enum;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql.Models;
 using FactorySimulator.Server.Contracts;
@@ -7,168 +7,164 @@ using FactorySimulator.Server.Hubs;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
+// using FactorySimulator.Core.Entities;
+
 namespace FactorySimulator.Server.Endpoints;
 
 public static class ConstructionEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
-    {
-        app.MapPost("/api/constructions/build",
-            async (AppDbContext db, BuildEnterpriseRequest buildEnterpriseRequest, Game game,
-                IHubContext<GameHub> hubContext) =>
-            {
-                var resultConstruction = await db.Constructions
-                    .FirstOrDefaultAsync(x => x.Id == buildEnterpriseRequest.ConstructionId);
+  public static void MapEndpoints(WebApplication app)
+  {
+    app.MapPost("/api/constructions/build",
+      async (AppDbContext db, BuildEnterpriseRequest buildEnterpriseRequest, Game game,
+        IHubContext<GameHub> hubContext, IServiceScopeFactory scopeFactory) =>
+      {
+        var recipes = game.GameData.Recipes;
+        var equipments = game.GameData.Equipments;
+        var deposits = game.GameData.Deposits;
+        var сonstructions = game.GameData.Constructions;
+        var warehouses = game.Corporation.Warehouses;
 
-                if (resultConstruction is null)
-                    return Results.NotFound("Не найден документ на постройку, строка 21 в файле ConstructionEndpoints");
+        var recipe = recipes.First(r => r.Id == buildEnterpriseRequest.RecipeId);
+        var equipment = equipments.First(e => e.Id == buildEnterpriseRequest.EquipmentId);
+        var deposit = deposits.FirstOrDefault(d => d.Id == buildEnterpriseRequest.DepositId);
+        var сonstruction = сonstructions.First(c => c.Id == buildEnterpriseRequest.ConstructionId);
+        var warehouse = warehouses.FirstOrDefault(w => w.Id == buildEnterpriseRequest.WarehouseId);
 
-                if (buildEnterpriseRequest.Employees < resultConstruction.MinEmployees ||
-                    buildEnterpriseRequest.Employees > resultConstruction.MaxEmployees)
-                    return Results.BadRequest(
-                        "Ошибка в количестве сотрудников, строка 26 в файле ConstructionEndpoints");
+        if (deposit == null && buildEnterpriseRequest.DepositId != null)
+          return Results.BadRequest("Некорректный ID с клиента");
 
-                var resultEquipment = await db.Equipments
-                    .FirstOrDefaultAsync(x => x.Code == resultConstruction.AllowedEquipment.EquipmentCode);
+        var construction =
+          game.GameData.Constructions.FirstOrDefault(c => c.Id == buildEnterpriseRequest.ConstructionId);
 
-                if (resultEquipment is null)
-                    return Results.NotFound(
-                        "Не найден документ на оборудование, строка 33 в файле ConstructionEndpoints");
+        if (construction is null)
+          return Results.NotFound("Не найден документ на постройку, строка 21 в файле ConstructionEndpoints");
 
-                if (buildEnterpriseRequest.EquipmentCount < resultConstruction.AllowedEquipment.MinCount ||
-                    buildEnterpriseRequest.EquipmentCount > resultConstruction.AllowedEquipment.MaxCount)
-                    return Results.BadRequest(
-                        "Ошибка в количестве оборудования, строка 38 в файле ConstructionEndpoints");
+        if (buildEnterpriseRequest.Employees < construction.MinEmployees ||
+            buildEnterpriseRequest.Employees > construction.MaxEmployees)
+          return Results.BadRequest(
+            "Ошибка в количестве сотрудников, строка 26 в файле ConstructionEndpoints");
 
-                var isAllowedRecipe =
-                    resultConstruction.AllowedRecipes.Contains(buildEnterpriseRequest.Recipe.Code);
+        var equipmentObj =
+          game.GameData.Equipments.FirstOrDefault(x => x.Id == construction.AllowedEquipment.Equipment.Id);
 
-                if (!isAllowedRecipe)
-                    return Results.BadRequest("Ошибка рецепта, строка 43 в файле ConstructionEndpoints");
+        if (equipmentObj is null)
+          return Results.NotFound(
+            "Не найден документ на оборудование, строка 33 в файле ConstructionEndpoints");
 
-                var totalCost = resultConstruction.ConstructionCost +
-                                resultEquipment.UnitCost * buildEnterpriseRequest.EquipmentCount;
+        if (buildEnterpriseRequest.EquipmentCount < construction.AllowedEquipment.MinCount ||
+            buildEnterpriseRequest.EquipmentCount > construction.AllowedEquipment.MaxCount)
+          return Results.BadRequest(
+            "Ошибка в количестве оборудования, строка 38 в файле ConstructionEndpoints");
 
-                if (buildEnterpriseRequest.DepositId == Guid.Empty)
-                    return Results.BadRequest("Некорректный ID пришёл с клиента");
+        var isAllowedRecipe =
+          construction.AllowedRecipes.Contains(recipe);
 
-                var resultDeposit =
-                    await db.Deposits.FirstOrDefaultAsync(d => d.Id == buildEnterpriseRequest.DepositId);
+        if (!isAllowedRecipe)
+          return Results.BadRequest("Ошибка рецепта, строка 43 в файле ConstructionEndpoints");
 
-                if (resultDeposit is null)
-                    return Results.BadRequest("Не прошла сверка ID месторождения с клиента и в БД");
+        var totalCost = construction.Cost +
+                        equipmentObj.UnitCost * buildEnterpriseRequest.EquipmentCount;
 
-                if (!game.ConstructionSystem.TryBuildEnterprise(buildEnterpriseRequest.EquipmentCount,
-                        buildEnterpriseRequest.Employees, totalCost))
-                    return Results.BadRequest(
-                        "Не удалось создать предприятие, строка 50 в файле ConstructionEndpoints");
+        if (buildEnterpriseRequest.DepositId == Guid.Empty)
+          return Results.BadRequest("Некорректный ID пришёл с клиента");
 
-                var enterprise = game.ConstructionSystem.BuildEnterprise(resultConstruction.Name,
-                    resultConstruction.Code,
-                    buildEnterpriseRequest.EquipmentCount,
-                    buildEnterpriseRequest.Employees, totalCost, buildEnterpriseRequest.Recipe,
-                    buildEnterpriseRequest.Equipment.Code, buildEnterpriseRequest.DepositId);
+        if (!game.ConstructionSystem.TryBuildEnterprise(buildEnterpriseRequest.EquipmentCount,
+              buildEnterpriseRequest.Employees, totalCost))
+          return Results.BadRequest(
+            "Не удалось создать предприятие, строка 50 в файле ConstructionEndpoints");
 
+        game.Corporation.Spend(totalCost);
 
-                if (enterprise is null)
-                    return Results.BadRequest(
-                        "Не удалось создать предприятие, строка 50 в файле ConstructionEndpoints");
+        var enterprise = game.ConstructionSystem.BuildEnterprise(construction.Name,
+          buildEnterpriseRequest.EquipmentCount,
+          buildEnterpriseRequest.Employees, totalCost, construction.Category,
+          сonstruction, null, false,
+          recipe,
+          equipment,
+          deposit, warehouse);
 
-                resultDeposit.EnterpriseId = enterprise.Id;
-                await db.SaveChangesAsync();
+        var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == buildEnterpriseRequest.DepositId);
 
-                var enterpriseModel = new EnterpriseModel
-                {
-                    Id = enterprise.Id,
-                    Name = enterprise.Name,
-                    ConstructionCode = enterprise.ConstructionCode,
-                    TotalConstructionCost = enterprise.TotalConstructionCost,
-                    EquipmentCount = enterprise.EquipmentCount,
-                    Employees = enterprise.Employees,
-                    Status = enterprise.Status.ToString(),
-                    RecipeCode = buildEnterpriseRequest.Recipe.Code,
-                    EquipmentCode = buildEnterpriseRequest.Equipment.Code,
-                    DepositId = buildEnterpriseRequest.DepositId
-                };
-
-                await db.Enterprises.AddAsync(enterpriseModel);
-                await db.SaveChangesAsync();
-
-                await hubContext.Clients.All.SendAsync(
-                    "BalanceUpdated",
-                    game.Corporation.Balance
-                );
-
-                var dbResources = await db.Resources.ToListAsync();
-                var recipes = await db.Recipes.ToListAsync();
-                var equipments = await db.Equipments.ToListAsync();
-                var recipeModel = recipes.FirstOrDefault(r => r.Code == enterpriseModel.RecipeCode);
-                var equipment = equipments.FirstOrDefault(e => e.Code == enterpriseModel.EquipmentCode);
-                var resources = dbResources.Select(resource => new Resource(
-                    resource.Id,
-                    resource.Code,
-                    resource.Name,
-                    resource.Description,
-                    resource.BasePrice
-                )).ToList();
-                if (recipeModel is null || equipment is null)
-                    return Results.BadRequest(
-                        "recipe is null || equipment is null");
-
-                var inputs = recipeModel.Inputs.Select(el => new ResourceAmount(
-                    resources.First(resource => resource.Code == el.ResourceCode),
-                    el.Amount)).ToList();
-
-                var resource = resources.FirstOrDefault(r => r.Code == recipeModel.OutputResourceCode);
-
-                if (resource is null)
-                    throw new InvalidOperationException(
-                        "Ресурс не найден)."
-                    );
-
-                var recipe = new Recipe(recipeModel.Id, recipeModel.Code, recipeModel.Name, inputs,
-                    resource);
-
-                var response = new EnterpriseResponseDto(enterprise.Id.ToString(), enterprise.Name,
-                    enterprise.EquipmentCount,
-                    enterprise.Employees, enterprise.Status.ToString(), recipe, equipment,
-                    buildEnterpriseRequest.DepositId);
-
-                return Results.Ok(response);
-            });
-
-        app.MapGet("/api/constructions", async (AppDbContext db) =>
+        if (deposit != null && depositModel != null)
         {
-            var constructions = await db.Constructions.ToListAsync();
-            var recipes = await db.Recipes.ToListAsync();
-            var resources = await db.Resources.ToListAsync();
+          depositModel.EnterpriseId = enterprise.Id;
+          await db.SaveChangesAsync();
+        }
 
-            var result = constructions.Select(construction => new
+        var enterpriseModel = new EnterpriseModel
+        {
+          Id = enterprise.Id,
+          Name = enterprise.Name,
+          TotalConstructionCost = enterprise.TotalConstructionCost,
+          Category = enterprise.Category,
+          ConstructionId = enterprise.Construction.Id,
+          PowerSupplyStationId = null,
+          IsConnect = false,
+          EquipmentCount = enterprise.EquipmentCount,
+          Employees = enterprise.Employees,
+          Status = enterprise.Status,
+          RecipeId = buildEnterpriseRequest.RecipeId,
+          EquipmentId = buildEnterpriseRequest.EquipmentId,
+          DepositId = buildEnterpriseRequest.DepositId,
+          WarehouseId = buildEnterpriseRequest.WarehouseId
+        };
+
+        await db.Enterprises.AddAsync(enterpriseModel);
+        await db.SaveChangesAsync();
+
+        await hubContext.Clients.All.SendAsync(
+          "BalanceUpdated",
+          game.Corporation.Balance
+        );
+
+        var enterpriseId = enterprise.Id;
+
+        _ = Task.Run(async () =>
+        {
+          try
+          {
+            await Task.Delay(10000);
+
+            var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == enterpriseId);
+
+            if (enterpriseObject == null) return;
+
+            var canChangeStatus =
+              game.Corporation.TryChangeEnterpriseStatus(EnterpriseStatus.Operational, enterpriseId);
+            if (!canChangeStatus) return;
+
+            using var scope = scopeFactory.CreateScope();
+            var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var scopedEnterpriseModel = await scopedDb.Enterprises.FirstOrDefaultAsync(e => e.Id == enterpriseId);
+
+            if (scopedEnterpriseModel is null) return;
+
+            scopedEnterpriseModel.Status = EnterpriseStatus.Operational;
+
+            await scopedDb.SaveChangesAsync();
+
+            await hubContext.Clients.All.SendAsync("EnterpriseStatusUpdated", new
             {
-                Id = construction.Id.ToString(),
-                construction.Code,
-                construction.Name,
-                construction.Description,
-                construction.ConstructionCost,
-                construction.ImageKey,
-                construction.AllowedEquipment,
-                construction.MinEmployees,
-                construction.MaxEmployees,
-                AllowedRecipes = recipes.Where(recipe => construction.AllowedRecipes.Contains(recipe.Code))
-                    .Select(recipe => new
-                    {
-                        recipe.Code,
-                        recipe.Name,
-                        Inputs = recipe.Inputs.Select(input => new
-                        {
-                            Resourse = resources.FirstOrDefault(r => r.Code == input.ResourceCode),
-                            input.Amount
-                        }),
-                        OutputResourceCode = resources.FirstOrDefault(r => r.Code == recipe.OutputResourceCode)
-                    }).ToList()
+              id = enterpriseObject.Id,
+              status = enterpriseObject.Status
             });
-
-            return Results.Ok(result);
+          }
+          catch (Exception ex)
+          {
+            Console.WriteLine($"[BackgroundTask Error]: {ex.Message}");
+          }
         });
-    }
+
+        return Results.Ok(enterprise);
+      });
+
+    app.MapGet("/api/constructions", (Game game) =>
+    {
+      var constructions = game.GameData.Constructions;
+
+      return Results.Ok(constructions);
+    });
+  }
 }

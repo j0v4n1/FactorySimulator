@@ -5,17 +5,29 @@ namespace FactorySimulator.Core;
 
 public class Game
 {
-    public Game()
-    {
-        ConstructionSystem = new ConstructionSystem(Corporation);
-        WarehouseSystem = new WarehouseSystem(Corporation);
-        DepositSystem = new DepositSystem(Corporation);
-    }
+  public Game()
+  {
+    ConstructionSystem = new ConstructionSystem(Corporation);
+    WarehouseSystem = new WarehouseSystem(Corporation);
+    DepositSystem = new DepositSystem(Corporation);
+    LogisticsSystem = new LogisticsSystem(Corporation);
+  }
 
-    public Corporation Corporation { get; } = new();
+  public Corporation Corporation { get; } = new();
 
+  public ConstructionSystem ConstructionSystem { get; }
+  public WarehouseSystem WarehouseSystem { get; }
+  public DepositSystem DepositSystem { get; }
+  public GameData GameData { get; private set; }
+  public LogisticsSystem LogisticsSystem { get; }
 
-    public ConstructionSystem ConstructionSystem { get; }
-    public WarehouseSystem WarehouseSystem { get; }
-    public DepositSystem DepositSystem { get; }
+  public void LoadGameData(GameData gameData)
+  {
+    GameData = gameData;
+  }
+
+  public void Tick()
+  {
+    LogisticsSystem.RouteFromEnterpriseToWarehouse();
+  }
 }

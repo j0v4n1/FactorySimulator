@@ -3,11 +3,10 @@ import { Badge, Button } from "react-bootstrap";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import { NavLink, Route, Routes, useLocation } from "react-router";
-import WarehousesList from "../warehouses-list/warehouses-list";
-import AddWarehouseForm from "../add-warehouse-form/add-warehouse-form";
+import { NavLink, Outlet, useLocation } from "react-router";
 import { useAppSelector } from "../../store/hook.ts";
 import { convertNumToLocale } from "../../utils/common-fn.ts";
+import { WarehouseTypeEnum } from "../../store/types.ts";
 
 export default function Warehouses() {
   const location = useLocation();
@@ -31,10 +30,13 @@ export default function Warehouses() {
     (state) => state.corporationSlice.warehouses,
   );
   const totalCapacity = warehouses.reduce((acc, el) => el.capacity + acc, 0);
+
   const totalRent = warehouses
-    .filter((el) => el.type === "rent")
+    .filter((el) => el.type === WarehouseTypeEnum.Rent)
     .reduce((acc, el) => el.rentPrice + acc, 0);
+
   let totalOccupied = 0;
+
   warehouses.forEach((w) => {
     totalOccupied += w.items.reduce((acc, el) => {
       return acc + el.amount;
@@ -66,10 +68,7 @@ export default function Warehouses() {
           <Col>{convertNumToLocale(totalRent)} ₽ за игровой месяц</Col>
         </Row>
       </Container>
-      <Routes>
-        <Route path="/" element={<WarehousesList />} />
-        <Route path="add" element={<AddWarehouseForm />} />
-      </Routes>
+      <Outlet />
       {isAddPage ? null : (
         <NavLink to="add">
           <Button className="w-100 mb-3" size="lg" variant="dark">

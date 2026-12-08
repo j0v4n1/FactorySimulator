@@ -2,7 +2,7 @@ import "./enterprises.css";
 import { NavLink } from "react-router";
 import { useAppSelector } from "../../store/hook.ts";
 import Badge from "react-bootstrap/Badge";
-import type { Enterprise } from "../../store/types.ts";
+import { type Enterprise, EnterpriseStatus } from "../../store/types.ts";
 import { useState } from "react";
 import { statusBadge, statusLabel } from "../../types/types.ts";
 
@@ -12,8 +12,6 @@ export default function Enterprises() {
   );
 
   const [activeTab, setActiveTab] = useState("all");
-  const [currentEnterprises, setCurrentEnterprises] =
-    useState<Enterprise[]>(enterprises);
 
   const enterprisesList = (enterprises: Enterprise[]) =>
     enterprises
@@ -63,19 +61,19 @@ export default function Enterprises() {
       });
 
   const operationalEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === "Operational";
+    return enterprise.status === EnterpriseStatus.Operational;
   });
 
   const underConstructionEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === "UnderConstruction";
+    return enterprise.status === EnterpriseStatus.UnderConstruction;
   });
 
   const pausedEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === "Paused";
+    return enterprise.status === EnterpriseStatus.Paused;
   });
 
   const noResourcesEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === "NoResources";
+    return enterprise.status === EnterpriseStatus.NoResources;
   });
 
   const tabs = [
@@ -99,16 +97,20 @@ export default function Enterprises() {
     },
   ];
 
+  const currentTab = tabs.find((tab) => tab.id === activeTab);
+  const displayedEnterprises = currentTab
+    ? currentTab.enterprises
+    : enterprises;
+
   const buttons = tabs.map((tab) => {
     return (
       <button
         key={tab.id}
         onClick={() => {
           setActiveTab(tab.id);
-          setCurrentEnterprises(tab.enterprises);
         }}
         type="button"
-        className={`btn btn-dark ${activeTab === tab.id ? "active" : ""} ${activeTab === "all" ? "mt-1 mb-1 me-1" : "m-1"}`}
+        className={`btn btn-dark mt-1 mb-1 me-1 ${activeTab === tab.id ? "active" : ""}`}
       >
         {tab.label} <Badge bg="secondary">{tab.enterprises.length}</Badge>
       </button>
@@ -128,7 +130,7 @@ export default function Enterprises() {
       </div>
       <div className="buttons">{buttons}</div>
       <div className="cards enterprises">
-        {enterprisesList(currentEnterprises)}
+        {enterprisesList(displayedEnterprises)}
       </div>
     </div>
   );
