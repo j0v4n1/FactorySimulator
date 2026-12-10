@@ -141,3 +141,12 @@ C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b
 C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Server.runtimeconfig.json
 C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Server.dll
 C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Server.pdb
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\appsettings.Development.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\appsettings.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.staticwebassets.runtime.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.staticwebassets.endpoints.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.exe
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.deps.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.runtimeconfig.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.dll
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Server.pdb

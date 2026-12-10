@@ -13,6 +13,7 @@ public class GameEndpoints
       var warehouses = game.GameData.WarehouseTypes;
       var depositsGameData = game.GameData.Deposits;
       var equipments = game.GameData.Equipments;
+      var isStarted = game.IsStarted;
 
       var deposits = depositsGameData.Select(d =>
       {
@@ -34,7 +35,17 @@ public class GameEndpoints
       });
       return Results.Ok(new
       {
-        recipes, resources, warehouses, deposits, equipments
+        recipes, resources, warehouses, deposits, equipments, isStarted
+      });
+    });
+
+    app.MapPost("/api/game/start", (Game game) =>
+    {
+      game.Start();
+      var isStarted = game.IsStarted;
+      return Results.Ok(new
+      {
+        isStarted
       });
     });
   }

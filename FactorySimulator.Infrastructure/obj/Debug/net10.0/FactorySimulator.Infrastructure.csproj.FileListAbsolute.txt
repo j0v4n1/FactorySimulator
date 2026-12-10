@@ -20,3 +20,6 @@ C:\Users\klimo\AppData\Local\Temp\FactorySimulator-warehouse-442d6a25-d955-4b70-
 C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Infrastructure.deps.json
 C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Infrastructure.dll
 C:\Users\klimo\AppData\Local\Temp\FactorySimulator-rollback-ba20e42b-e95f-4add-b0cf-8b8832f5e4d9\FactorySimulator.Infrastructure.pdb
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Infrastructure.deps.json
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Infrastructure.dll
+C:\Users\klimo\AppData\Local\Packages\openai.codex_2p2nqsd0c76g0\AC\#!sandbox.{a9362565-5f05-4baf-a136-7b6bf62ba2d6}\Temp\FactorySimulator-build-a217eabb36e04ad39ba51bfd2c1243de\FactorySimulator.Infrastructure.pdb

@@ -20,6 +20,7 @@ public class Game
   public DepositSystem DepositSystem { get; }
   public GameData GameData { get; private set; }
   public LogisticsSystem LogisticsSystem { get; }
+  public bool IsStarted { get; private set; }
 
   public void LoadGameData(GameData gameData)
   {
@@ -28,6 +29,12 @@ public class Game
 
   public void Tick()
   {
-    LogisticsSystem.RouteFromWarehouseToEnterprise();
+    // LogisticsSystem.RouteFromWarehouseToEnterprise();
+    // LogisticsSystem.RouteFromEnterpriseToWarehouse();
+  }
+
+  public void Start()
+  {
+    IsStarted = true;
   }
 }

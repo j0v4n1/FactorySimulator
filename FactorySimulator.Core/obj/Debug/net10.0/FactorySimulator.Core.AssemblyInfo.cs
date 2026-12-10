@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FactorySimulator.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4beb634adbf3a80f2b486be05f3afabe02277ef4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0a7e85611654f9c1241e969376e8628d6018d667")]
 [assembly: System.Reflection.AssemblyProductAttribute("FactorySimulator.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FactorySimulator.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

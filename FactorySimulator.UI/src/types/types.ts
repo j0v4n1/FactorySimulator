@@ -5,6 +5,7 @@ export const statusLabel: Record<EnterpriseStatus, string> = {
   1: "Работает",
   2: "Остановлено",
   3: "Нет ресурсов",
+  4: "Ожидает подключения",
 };
 
 export const statusBadge: Record<EnterpriseStatus, string> = {
@@ -12,6 +13,7 @@ export const statusBadge: Record<EnterpriseStatus, string> = {
   1: "success",
   2: "warning",
   3: "danger",
+  4: "warning",
 };
 
 export type WarehousePost = {

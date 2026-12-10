@@ -8,6 +8,7 @@ export enum EnterpriseStatus {
   Operational,
   Paused,
   NoResources,
+  AwaitingPowerConnection,
 }
 
 export enum ConstructionCategory {
@@ -187,6 +188,7 @@ export type GameData = {
   deposits: Deposit[];
   resources: Resource[];
   equipments: Equipment[];
+  isGameStarted: boolean;
 };
 
 export type LogisticsRoute = {
@@ -203,4 +205,10 @@ export type LogisticsNodePosition = {
   nodeType: NodeType;
   x: number;
   y: number;
+};
+
+export type EnterpriseSettingsUpdate = {
+  id: string;
+  equipmentCount?: number;
+  employees?: number;
 };

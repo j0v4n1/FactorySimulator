@@ -131,7 +131,7 @@ public static class ConstructionEndpoints
             if (enterpriseObject == null) return;
 
             var canChangeStatus =
-              game.Corporation.TryChangeEnterpriseStatus(EnterpriseStatus.Operational, enterpriseId);
+              game.Corporation.TryChangeEnterpriseStatus(EnterpriseStatus.AwaitingPowerConnection, enterpriseId);
             if (!canChangeStatus) return;
 
             using var scope = scopeFactory.CreateScope();

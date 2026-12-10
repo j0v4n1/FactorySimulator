@@ -9,6 +9,7 @@ import { Table } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
 import { setEnterpriseConnection } from "../../store/slices/corporation-slice.ts";
+import { EnterpriseStatus } from "../../store/types.ts";
 
 export default function ConnectEnterprise() {
   const { id } = useParams();
@@ -74,6 +75,7 @@ export default function ConnectEnterprise() {
                     setEnterpriseConnection({
                       enterpriseId: e.id,
                       isConnect: true,
+                      status: EnterpriseStatus.Operational,
                     }),
                   );
                 },

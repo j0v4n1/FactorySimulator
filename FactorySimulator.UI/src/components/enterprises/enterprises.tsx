@@ -76,6 +76,12 @@ export default function Enterprises() {
     return enterprise.status === EnterpriseStatus.NoResources;
   });
 
+  const awaitingPowerConnectionEnterprises = enterprises.filter(
+    (enterprise) => {
+      return enterprise.status === EnterpriseStatus.AwaitingPowerConnection;
+    },
+  );
+
   const tabs = [
     { id: "all", label: "Все объекты", enterprises },
     {
@@ -94,6 +100,11 @@ export default function Enterprises() {
       id: "no_resources",
       label: "Нет ресурсов",
       enterprises: noResourcesEnterprises,
+    },
+    {
+      id: "awaitingPowerConnection",
+      label: "Ожидают подключения",
+      enterprises: awaitingPowerConnectionEnterprises,
     },
   ];
 

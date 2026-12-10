@@ -8,6 +8,8 @@ import Container from "react-bootstrap/Container";
 import { formatNumber } from "../../utils/common-fn.ts";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/esm/Badge";
+import EnterpriseEmployeesSlider from "../enterprise-employees-slider/enterprise-employees-slider.tsx";
+import EnterpriseEquipmentSlider from "../enterprise-equipment-slider/enterprise-equipment-slider.tsx";
 
 export default function EnergyStation() {
   const { id } = useParams();
@@ -76,6 +78,10 @@ export default function EnergyStation() {
             <Col>ЭТО ПРОСТО ЗАТЫЧКА</Col>
           </Row>
         </Container>
+        <EnterpriseEmployeesSlider enterprise={currentEnergyStation} />
+        <div className={"mt-5"}>
+          <EnterpriseEquipmentSlider enterprise={currentEnergyStation} />
+        </div>
         <Card.Title className="text-muted fs-6 mt-5 mb-3">
           Подключенные предприятия
         </Card.Title>

@@ -8,6 +8,9 @@ import {
   type CorporationData,
   type EnergyStation,
   type Enterprise,
+  type EnterpriseSettingsUpdate,
+  EnterpriseStatus,
+  type Item,
   type Warehouse,
 } from "../types.ts";
 import api from "../../utils/api.ts";
@@ -20,6 +23,14 @@ export const fetchCorporationData = createAsyncThunk(
       "http://localhost:5188/api/corporation",
     );
     return response.data;
+  },
+);
+
+export const saveEnterpriseSettings = createAsyncThunk(
+  "corporation/saveEnterpriseSettings",
+  async ({ id, ...settings }: EnterpriseSettingsUpdate) => {
+    await api.patch(`/api/corporation/enterprises/${id}`, settings);
+    return { id, ...settings };
   },
 );
 
@@ -78,6 +89,22 @@ const corporationSlice = createSlice({
     builder.addCase(fetchCorporationData.rejected, (state) => {
       state.status = "failed";
     });
+
+    builder.addCase(saveEnterpriseSettings.fulfilled, (state, { payload }) => {
+      const enterprise =
+        state.enterprises.find((item) => item.id === payload.id) ??
+        state.energyStations.find((item) => item.id === payload.id);
+
+      if (!enterprise) return;
+
+      if (payload.equipmentCount !== undefined) {
+        enterprise.equipmentCount = payload.equipmentCount;
+      }
+
+      if (payload.employees !== undefined) {
+        enterprise.employees = payload.employees;
+      }
+    });
   },
 
   reducers: {
@@ -86,25 +113,39 @@ const corporationSlice = createSlice({
     },
     updateEnterpriseStatus: (
       state,
-      action: PayloadAction<{ id: string; status: number }>,
+      action: PayloadAction<{ id: string; status: number }[]>,
     ) => {
-      const enterprise = state.enterprises.find(
-        (e) => e.id === action.payload.id,
-      );
+      action.payload.map((item) => {
+        const enterprise = state.enterprises.find((e) => e.id === item.id);
 
-      const energyStation = state.energyStations.find(
-        (e) => e.id === action.payload.id,
-      );
+        const energyStation = state.energyStations.find(
+          (e) => e.id === item.id,
+        );
 
-      if (enterprise !== undefined) {
-        enterprise.status = action.payload.status;
-        return;
-      }
+        if (enterprise !== undefined) {
+          enterprise.status = item.status;
+          return;
+        }
 
-      if (energyStation !== undefined) {
-        energyStation.status = action.payload.status;
-        return;
-      }
+        if (energyStation !== undefined) {
+          energyStation.status = item.status;
+          return;
+        }
+      });
+    },
+    updateWarehouseStocks: (
+      state,
+      action: PayloadAction<{ id: string; items: Item[] }[]>,
+    ) => {
+      action.payload.map((i) => {
+        const warehouse = state.warehouses.find(
+          (warehouse) => warehouse.id === i.id,
+        );
+        if (warehouse !== undefined) {
+          warehouse.items = i.items;
+          return;
+        }
+      });
     },
     addEnterprise: (state, action: PayloadAction<Enterprise>) => {
       state.enterprises.push(action.payload);
@@ -117,13 +158,18 @@ const corporationSlice = createSlice({
     },
     setEnterpriseConnection: (
       state,
-      action: PayloadAction<{ enterpriseId: string; isConnect: boolean }>,
+      action: PayloadAction<{
+        enterpriseId: string;
+        isConnect: boolean;
+        status: EnterpriseStatus;
+      }>,
     ) => {
       const currentEnterprise = state.enterprises.find(
         (e) => e.id === action.payload.enterpriseId,
       );
       if (currentEnterprise === undefined) return;
       currentEnterprise.isConnect = action.payload.isConnect;
+      currentEnterprise.status = action.payload.status;
     },
   },
 });
@@ -134,5 +180,6 @@ export const {
   addEnergyStation,
   updateEnterpriseStatus,
   setEnterpriseConnection,
+  updateWarehouseStocks,
 } = corporationSlice.actions;
 export default corporationSlice.reducer;

@@ -34,6 +34,7 @@ type GameState = {
   resources: Resource[];
   equipments: Equipment[];
   status: GameStatus;
+  isGameStarted: boolean;
 };
 
 const initialState: GameState = {
@@ -43,6 +44,7 @@ const initialState: GameState = {
   resources: [],
   equipments: [],
   status: "idle",
+  isGameStarted: false,
 };
 
 const gameSlice = createSlice({
@@ -62,6 +64,7 @@ const gameSlice = createSlice({
         state.deposits = action.payload.deposits;
         state.resources = action.payload.resources;
         state.equipments = action.payload.equipments;
+        state.isGameStarted = action.payload.isGameStarted;
       },
     );
 
@@ -100,8 +103,27 @@ const gameSlice = createSlice({
         deposit.enterpriseId = action.payload.enterpriseId;
       }
     },
+    updateDepositRemainingReserves: (
+      state,
+      action: PayloadAction<{ id: string; remainingReserves: number }[]>,
+    ) => {
+      action.payload.map((i) => {
+        const deposit = state.deposits.find((d) => d.id === i.id);
+        if (deposit !== undefined) {
+          deposit.remainingReserves = i.remainingReserves;
+          return;
+        }
+      });
+    },
+    startGameAction: (state, action: PayloadAction<{ isStarted: boolean }>) => {
+      state.isGameStarted = action.payload.isStarted;
+    },
   },
 });
-export const { updateDepositStatus, addDepositEnterpriseId } =
-  gameSlice.actions;
+export const {
+  updateDepositStatus,
+  addDepositEnterpriseId,
+  updateDepositRemainingReserves,
+  startGameAction,
+} = gameSlice.actions;
 export default gameSlice.reducer;

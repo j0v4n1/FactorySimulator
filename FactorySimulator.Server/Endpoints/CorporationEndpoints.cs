@@ -1,12 +1,15 @@
 ﻿using System.Text.Json;
 using FactorySimulator.Core;
+using FactorySimulator.Core.Enum;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql;
 using Microsoft.EntityFrameworkCore;
+using FactorySimulator.Server.Contracts;
 
 namespace FactorySimulator.Server.Endpoints;
 
 public static class CorporationEndpoints
 {
+  private static readonly SemaphoreSlim SettingsLock = new(1, 1);
   public static void MapEndpoints(WebApplication app)
   {
     app.MapGet("/api/corporation", (Game game) =>
@@ -76,8 +79,61 @@ public static class CorporationEndpoints
 
       enterprise.PowerSupplyStation = energyStation;
       enterprise.IsConnect = true;
+      enterprise.Status = EnterpriseStatus.Operational;
 
       return Results.Ok();
     });
+    
+    app.MapPatch("/api/corporation/enterprises/{id:guid}",
+      async (Guid id, UpdateEnterpriseSettingsRequest request, Game game,
+        AppDbContext db, CancellationToken cancellationToken) =>
+      {
+        var equipmentCount = request.EquipmentCount;
+        var employees = request.Employees;
+
+        if (equipmentCount is null && employees is null)
+          return Results.BadRequest("Укажи количество оборудования или сотрудников");
+
+        await SettingsLock.WaitAsync(cancellationToken);
+
+        try
+        {
+          var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
+          if (enterprise is null)
+            return Results.NotFound("Предприятие не найдено");
+
+          var construction = enterprise.Construction;
+          var equipment = construction.AllowedEquipment;
+
+          if (equipmentCount.HasValue &&
+              (equipmentCount.Value < equipment.MinCount ||
+               equipmentCount.Value > equipment.MaxCount))
+            return Results.BadRequest("Недопустимое количество оборудования");
+
+          if (employees.HasValue &&
+              (employees.Value < construction.MinEmployees ||
+               employees.Value > construction.MaxEmployees))
+            return Results.BadRequest("Недопустимое количество сотрудников");
+
+          var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id);
+          if (model is null)
+            return Results.NotFound("Предприятие не найдено в БД");
+
+          if (equipmentCount.HasValue)
+            model.EquipmentCount = equipmentCount.Value;
+
+          if (employees.HasValue)
+            model.Employees = employees.Value;
+
+          await db.SaveChangesAsync();
+          enterprise.UpdateSettings(equipmentCount, employees);
+
+          return Results.NoContent();
+        }
+        finally
+        {
+          SettingsLock.Release();
+        }
+      });
   }
 }

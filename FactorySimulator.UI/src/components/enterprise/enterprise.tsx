@@ -10,6 +10,8 @@ import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import EnterpriseViewTab from "../enterprise-view-tab/enterprise-view-tab.tsx";
 import WarehouseCard from "../warehouse-card/warehouse-card.tsx";
+import EnterpriseEmployeesSlider from "../enterprise-employees-slider/enterprise-employees-slider.tsx";
+import EnterpriseEquipmentSlider from "../enterprise-equipment-slider/enterprise-equipment-slider.tsx";
 
 export default function Enterprise() {
   const { id } = useParams();
@@ -75,7 +77,6 @@ export default function Enterprise() {
               {enterprise.employees} / {enterprise.construction.maxEmployees}{" "}
               чел.
             </Col>
-            //требует правки
             <Col className="fs-2 ">100%</Col>
           </Row>
         </Container>
@@ -92,7 +93,7 @@ export default function Enterprise() {
             Tab content for Profile
           </Tab>
           <Tab eventKey="equipment" title="Оборудование">
-            Tab content for Loooonger Tab
+            <EnterpriseEquipmentSlider enterprise={enterprise} />
           </Tab>
           <Tab eventKey="warehouse" title="Склад">
             {warehouseRoute.length === 0
@@ -102,7 +103,7 @@ export default function Enterprise() {
                 })}
           </Tab>
           <Tab eventKey="employees" title="Персонал">
-            Tab content for Contact
+            <EnterpriseEmployeesSlider enterprise={enterprise} />
           </Tab>
           <Tab eventKey="finance" title="Финансы">
             Tab content for Contact

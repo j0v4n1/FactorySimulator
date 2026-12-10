@@ -51,6 +51,7 @@ public class Warehouse
   public List<ResourceAmount> Items { get; set; } = [];
   private int AvailableCapacity { get; set; }
   public bool IsAvailableAdding { get; set; } = true;
+  public List<ResourceAmount> TempStock { get; set; } = [];
 
   public void AddResource(Resource resource, int amount)
   {
@@ -77,12 +78,22 @@ public class Warehouse
     return Capacity - Items.Sum(item => item.Amount);
   }
 
-  public void DeductStock(Resource resource, int amount)
+  public void DeductStock()
+  {
+    foreach (var item in TempStock.ToList())
+    {
+      var resourceAmount = Items.FirstOrDefault(i => i.Resource.Id == item.Resource.Id);
+      if (resourceAmount is null) continue;
+      resourceAmount.Amount -= item.Amount;
+      TempStock.Remove(item);
+    }
+  }
+
+  public void AddResourcesToTempStock(ResourceAmount resourceAmount)
   {
     foreach (var item in Items)
-      if (item.Resource.Id == resource.Id)
-        if (item.Amount >= amount)
-          item.Amount -= amount;
-    // функция которая скажет игре что остатков нет
+      if (item.Resource.Id == resourceAmount.Resource.Id)
+        if (item.Amount >= resourceAmount.Amount)
+          TempStock.Add(resourceAmount);
   }
 }
