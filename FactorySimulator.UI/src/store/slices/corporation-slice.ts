@@ -28,9 +28,16 @@ export const fetchCorporationData = createAsyncThunk(
 
 export const saveEnterpriseSettings = createAsyncThunk(
   "corporation/saveEnterpriseSettings",
-  async ({ id, ...settings }: EnterpriseSettingsUpdate) => {
-    await api.patch(`/api/corporation/enterprises/${id}`, settings);
-    return { id, ...settings };
+  async ({ id, equipmentCount, employees }: EnterpriseSettingsUpdate) => {
+    const url = `/api/corporation/enterprises/${id}`;
+
+    if (equipmentCount !== undefined) {
+      await api.patch(`${url}/equipment`, { equipmentCount });
+      return { id, equipmentCount };
+    }
+
+    await api.patch(`${url}/employees`, { employees });
+    return { id, employees };
   },
 );
 
@@ -162,6 +169,7 @@ const corporationSlice = createSlice({
         enterpriseId: string;
         isConnect: boolean;
         status: EnterpriseStatus;
+        powerSupplyStationId: string | null;
       }>,
     ) => {
       const currentEnterprise = state.enterprises.find(
@@ -170,6 +178,8 @@ const corporationSlice = createSlice({
       if (currentEnterprise === undefined) return;
       currentEnterprise.isConnect = action.payload.isConnect;
       currentEnterprise.status = action.payload.status;
+      currentEnterprise.powerSupplyStationId =
+        action.payload.powerSupplyStationId;
     },
   },
 });

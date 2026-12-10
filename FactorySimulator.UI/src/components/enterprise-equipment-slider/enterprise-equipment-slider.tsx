@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { type Dispatch, type SetStateAction, useId, useState } from "react";
 import type { Enterprise } from "../../store/types.ts";
 import { useAppDispatch } from "../../store/hook.ts";
 import { saveEnterpriseSettings } from "../../store/slices/corporation-slice.ts";
@@ -6,11 +6,16 @@ import { saveEnterpriseSettings } from "../../store/slices/corporation-slice.ts"
 type Props = {
   enterprise: Enterprise;
   onConfirm?: (count: number) => void;
+  draftState?: [number | null, Dispatch<SetStateAction<number | null>>];
 };
 
-export default function EnterpriseEquipmentSlider({ enterprise }: Props) {
+export default function EnterpriseEquipmentSlider({
+  enterprise,
+  draftState,
+}: Props) {
   const id = useId();
-  const [draftCount, setDraftCount] = useState<number | null>(null);
+  const localDraftState = useState<number | null>(null);
+  const [draftCount, setDraftCount] = draftState ?? localDraftState;
   const count = draftCount ?? enterprise.equipmentCount;
   const { minCount, maxCount } = enterprise.construction.allowedEquipment;
   const dispatch = useAppDispatch();

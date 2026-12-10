@@ -1,15 +1,32 @@
 ﻿using System.Text.Json;
 using FactorySimulator.Core;
+using FactorySimulator.Core.Entities;
 using FactorySimulator.Core.Enum;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql;
-using Microsoft.EntityFrameworkCore;
 using FactorySimulator.Server.Contracts;
+using Microsoft.EntityFrameworkCore;
 
 namespace FactorySimulator.Server.Endpoints;
 
 public static class CorporationEndpoints
 {
   private static readonly SemaphoreSlim SettingsLock = new(1, 1);
+
+  private static int CalculateTotalEnterprisesPowerConsumption(IEnumerable<Enterprise> enterprises,
+    Enterprise energyStation)
+  {
+    var total = enterprises.Where(e => e.IsConnect)
+      .Where(e => e.PowerSupplyStation?.Id == energyStation.Id)
+      .Sum(e => e.Equipment.PowerConsumption * e.EquipmentCount);
+
+    return total;
+  }
+
+  private static int CalculateTotalEnergyStationPower(Enterprise energyStation)
+  {
+    return energyStation.EquipmentCount * energyStation.Equipment.ProductionPerSecond * 1000;
+  }
+
   public static void MapEndpoints(WebApplication app)
   {
     app.MapGet("/api/corporation", (Game game) =>
@@ -58,22 +75,49 @@ public static class CorporationEndpoints
     app.MapPost("/api/corporation/connect", async (Game game, JsonElement body, AppDbContext db) =>
     {
       var enterpriseId = body.GetProperty("enterpriseId").GetGuid();
+
       var energyStationId = body.GetProperty("energyStationId").GetGuid();
 
-      var enterprises = await db.Enterprises.ToListAsync();
+      var enterpriseModels = await db.Enterprises.ToListAsync();
 
-      var enterpriseModel = enterprises.FirstOrDefault(e => e.Id == enterpriseId);
+      var energyStationModel = enterpriseModels.FirstOrDefault(e => e.Id == energyStationId);
+      if (energyStationModel is null) return Results.BadRequest("Не найдена электростанция в БД по ID");
 
+      var enterpriseModel = enterpriseModels.FirstOrDefault(e => e.Id == enterpriseId);
       if (enterpriseModel is null) return Results.BadRequest("Не найдено предприятие в БД по ID");
 
       var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == enterpriseId);
       if (enterprise is null) return Results.BadRequest("Не найдено предприятие в ОП по ID");
 
       var energyStation = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == energyStationId);
-      if (energyStation is null) return Results.BadRequest("Не найдена электростанция");
+      if (energyStation is null || energyStation.Category != ConstructionCategory.Energy)
+        return Results.BadRequest("Не найдена электростанция");
+
+      var totalEnterprisesPowerConsumption =
+        CalculateTotalEnterprisesPowerConsumption(game.Corporation.Enterprises, energyStation);
+      var totalEnergyStationPower = CalculateTotalEnergyStationPower(energyStation);
+      var totalConnectingEnterprisePowerConsumption = enterprise.Equipment.PowerConsumption * enterprise.EquipmentCount;
+
+      if (totalEnergyStationPower -
+          totalEnterprisesPowerConsumption <
+          totalConnectingEnterprisePowerConsumption)
+        return Results.Conflict("insufficient_power");
+
+      var connectedIds = energyStationModel.ConnectedEnterpriseIds ??= [];
+
+      if (!connectedIds.Contains(enterpriseId))
+        connectedIds.Add(enterpriseModel.Id);
+      else
+        return Results.Conflict("already_connected");
 
       enterpriseModel.PowerSupplyStationId = energyStationId;
       enterpriseModel.IsConnect = true;
+      enterpriseModel.Status = EnterpriseStatus.Operational;
+
+      if (!energyStation.ConnectedEnterprises.Contains(enterprise))
+        energyStation.ConnectedEnterprises.Add(enterprise);
+      else
+        return Results.Conflict("already_connected");
 
       await db.SaveChangesAsync();
 
@@ -83,16 +127,13 @@ public static class CorporationEndpoints
 
       return Results.Ok();
     });
-    
-    app.MapPatch("/api/corporation/enterprises/{id:guid}",
+
+    app.MapPatch("/api/corporation/enterprises/{id:guid}/employees",
       async (Guid id, UpdateEnterpriseSettingsRequest request, Game game,
         AppDbContext db, CancellationToken cancellationToken) =>
       {
-        var equipmentCount = request.EquipmentCount;
-        var employees = request.Employees;
-
-        if (equipmentCount is null && employees is null)
-          return Results.BadRequest("Укажи количество оборудования или сотрудников");
+        if (request.Employees is not int employees)
+          return Results.BadRequest("Укажи количество сотрудников");
 
         await SettingsLock.WaitAsync(cancellationToken);
 
@@ -103,31 +144,17 @@ public static class CorporationEndpoints
             return Results.NotFound("Предприятие не найдено");
 
           var construction = enterprise.Construction;
-          var equipment = construction.AllowedEquipment;
-
-          if (equipmentCount.HasValue &&
-              (equipmentCount.Value < equipment.MinCount ||
-               equipmentCount.Value > equipment.MaxCount))
-            return Results.BadRequest("Недопустимое количество оборудования");
-
-          if (employees.HasValue &&
-              (employees.Value < construction.MinEmployees ||
-               employees.Value > construction.MaxEmployees))
+          if (employees < construction.MinEmployees || employees > construction.MaxEmployees)
             return Results.BadRequest("Недопустимое количество сотрудников");
 
-          var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id);
+          var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
           if (model is null)
             return Results.NotFound("Предприятие не найдено в БД");
 
-          if (equipmentCount.HasValue)
-            model.EquipmentCount = equipmentCount.Value;
-
-          if (employees.HasValue)
-            model.Employees = employees.Value;
-
+          model.Employees = employees;
           await db.SaveChangesAsync();
-          enterprise.UpdateSettings(equipmentCount, employees);
 
+          enterprise.UpdateSettings(null, employees);
           return Results.NoContent();
         }
         finally
@@ -135,5 +162,100 @@ public static class CorporationEndpoints
           SettingsLock.Release();
         }
       });
+
+    app.MapPatch("/api/corporation/enterprises/{id:guid}/equipment",
+      async (Guid id, UpdateEnterpriseSettingsRequest request, Game game,
+        AppDbContext db, CancellationToken cancellationToken) =>
+      {
+        if (request.EquipmentCount is not int equipmentCount)
+          return Results.BadRequest("Укажи количество оборудования");
+
+        await SettingsLock.WaitAsync(cancellationToken);
+
+        try
+        {
+          var enterprises = game.Corporation.Enterprises;
+          var enterprise = enterprises.FirstOrDefault(e => e.Id == id);
+          if (enterprise is null)
+            return Results.NotFound("Предприятие не найдено");
+
+          var allowedEquipment = enterprise.Construction.AllowedEquipment;
+          if (equipmentCount < allowedEquipment.MinCount || equipmentCount > allowedEquipment.MaxCount)
+            return Results.BadRequest("Недопустимое количество оборудования");
+
+          if (enterprise.Category == ConstructionCategory.Energy)
+          {
+            var currentLoad = CalculateTotalEnterprisesPowerConsumption(enterprises, enterprise);
+            var newStationPower = equipmentCount * enterprise.Equipment.ProductionPerSecond * 1000;
+
+            if (currentLoad > newStationPower)
+              return Results.Conflict("not_enough_power");
+          }
+          else if (enterprise.IsConnect && enterprise.PowerSupplyStation is { } station)
+          {
+            var currentLoad = CalculateTotalEnterprisesPowerConsumption(enterprises, station);
+            var equipmentDifference = equipmentCount - enterprise.EquipmentCount;
+            var newLoad = currentLoad + equipmentDifference * enterprise.Equipment.PowerConsumption;
+
+            if (newLoad > CalculateTotalEnergyStationPower(station))
+              return Results.Conflict("not_enough_power");
+          }
+
+          var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+          if (model is null)
+            return Results.NotFound("Предприятие не найдено в БД");
+
+          model.EquipmentCount = equipmentCount;
+          await db.SaveChangesAsync();
+
+          enterprise.UpdateSettings(equipmentCount, null);
+          return Results.NoContent();
+        }
+        finally
+        {
+          SettingsLock.Release();
+        }
+      });
+
+    app.MapDelete("/api/corporation/enterprises/{id:guid}/power-connection", async (Guid id, Game game,
+      AppDbContext db) =>
+    {
+      var enterpriseModel = await db.Enterprises.FirstOrDefaultAsync(em => em.Id == id);
+      var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
+      
+      if (enterpriseModel is null || enterpriseObject is null)
+      {
+        return Results.NotFound("Предприятие не найдено");
+      }
+      
+      var energyStationObject = enterpriseObject.PowerSupplyStation;
+      
+      if (energyStationObject is null || !enterpriseObject.IsConnect)
+      {
+        return Results.NotFound("Не найдена станция или предприятие не подключено");
+      }
+      
+      var energyStationModel = db.Enterprises.FirstOrDefault(es => energyStationObject.Id == es.Id);
+
+      if (energyStationModel is null || !enterpriseModel.IsConnect)
+      {
+        return Results.NotFound("Не найдена станция в БД или предприятие не подключено");
+      }
+
+      energyStationModel.ConnectedEnterpriseIds?.Remove(enterpriseModel.Id);
+      enterpriseModel.IsConnect = false;
+      enterpriseModel.PowerSupplyStationId = null;
+      enterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
+
+      await db.SaveChangesAsync();
+      
+      energyStationObject.ConnectedEnterprises.Remove(enterpriseObject);
+      enterpriseObject.IsConnect = false;
+      enterpriseObject.PowerSupplyStation = null;
+      enterpriseObject.Status = EnterpriseStatus.AwaitingPowerConnection;
+
+      return Results.StatusCode(204);
+
+    });
   }
 }

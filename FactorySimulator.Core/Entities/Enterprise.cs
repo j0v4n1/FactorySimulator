@@ -7,7 +7,7 @@ public class Enterprise
   public Enterprise(string name, int equipmentCount, int employees,
     decimal totalConstructionCost, Construction construction, Enterprise? energyStation, bool isConnect,
     ConstructionCategory category, Recipe recipe, Equipment equipment,
-    Deposit? deposit, Warehouse? warehouse, List<Enterprise>? connectedEnterprises)
+    Deposit? deposit, Warehouse? warehouse)
   {
     Id = Guid.NewGuid();
     Name = name;
@@ -23,13 +23,12 @@ public class Enterprise
     Equipment = equipment;
     Deposit = deposit;
     Warehouse = warehouse;
-    ConnectedEnterprises = connectedEnterprises;
   }
 
   public Enterprise(Guid id, string name, int equipmentCount, int employees,
     decimal totalConstructionCost, Construction construction, Enterprise? energyStation, bool isConnect,
     ConstructionCategory category, EnterpriseStatus status, Recipe recipe, Equipment equipment,
-    Deposit? deposit, Warehouse? warehouse, List<Enterprise>? connectedEnterprises)
+    Deposit? deposit, Warehouse? warehouse)
   {
     Id = id;
     Name = name;
@@ -45,7 +44,6 @@ public class Enterprise
     Equipment = equipment;
     Deposit = deposit;
     Warehouse = warehouse;
-    ConnectedEnterprises = connectedEnterprises;
   }
 
   public Guid Id { get; private set; }
@@ -62,7 +60,7 @@ public class Enterprise
   public Equipment Equipment { get; }
   public Deposit? Deposit { get; private set; }
   public Warehouse? Warehouse { get; set; }
-  public List<Enterprise>? ConnectedEnterprises { get; set; }
+  public List<Enterprise> ConnectedEnterprises { get; set; } = [];
   public bool HasAllResourcesForRecipe { get; set; }
   public List<ResourceAmount> RequiredResourcesForRecipe { get; set; } = [];
   public List<Warehouse> WarehouseSource { get; set; } = [];
@@ -102,7 +100,7 @@ public class Enterprise
   {
     RequiredResourcesForRecipe.Add(item);
   }
-  
+
   public void UpdateSettings(int? equipmentCount, int? employees)
   {
     if (equipmentCount is int newEquipmentCount)

@@ -26,7 +26,7 @@ public class ConstructionSystem(Corporation corporation)
     var enterprise = new Enterprise(fullName,
       equipmentCount,
       employees,
-      constructionCost, construction, energyStation, isConnect, category, recipe, equipment, deposit, warehouse, null);
+      constructionCost, construction, energyStation, isConnect, category, recipe, equipment, deposit, warehouse);
 
     corporation.AddEnterprise(enterprise);
 

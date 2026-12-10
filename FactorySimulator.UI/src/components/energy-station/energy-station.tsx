@@ -1,5 +1,5 @@
 ﻿import { useNavigate, useParams } from "react-router";
-import { useAppSelector } from "../../store/hook.ts";
+import { useAppSelector, useAppDispatch } from "../../store/hook.ts";
 import Card from "react-bootstrap/esm/Card";
 import { Table } from "react-bootstrap";
 import Row from "react-bootstrap/esm/Row";
@@ -10,11 +10,16 @@ import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/esm/Badge";
 import EnterpriseEmployeesSlider from "../enterprise-employees-slider/enterprise-employees-slider.tsx";
 import EnterpriseEquipmentSlider from "../enterprise-equipment-slider/enterprise-equipment-slider.tsx";
+import { setEnterpriseConnection } from "../../store/slices/corporation-slice.ts";
+import { type Enterprise, EnterpriseStatus } from "../../store/types.ts";
+import api from "../../utils/api.ts";
+import { useState } from "react";
 
 export default function EnergyStation() {
   const { id } = useParams();
   const navigate = useNavigate();
-
+  const dispatch = useAppDispatch();
+  const equipmentDraftState = useState<number | null>(null);
   const energyStations = useAppSelector(
     (state) => state.corporationSlice.energyStations,
   );
@@ -37,19 +42,70 @@ export default function EnergyStation() {
     return <p>НЕТ ЭЛЕКТРОСТАНЦИЙ</p>;
   }
 
+  const equipmentCount =
+    equipmentDraftState[0] ?? currentEnergyStation.equipmentCount;
+
+  const stationPower =
+    equipmentCount * currentEnergyStation.equipment.productionPerSecond * 1000;
+
+  function getAvailableStationPower(
+    station: Enterprise,
+    enterprises: Enterprise[],
+    stationPower: number,
+  ): number {
+    const totalConsumption = enterprises
+      .filter((e) => e.isConnect && e.powerSupplyStationId === station.id)
+      .reduce(
+        (sum, e) => sum + e.equipmentCount * e.equipment.powerConsumption,
+        0,
+      );
+
+    return stationPower - totalConsumption;
+  }
+
   const connectedEnterprises = enterprises.map((e, i) => {
-    const powerConsumption =
-      currentConstruction.allowedEquipment?.equipment?.powerConsumption ?? 0;
+    const disconnectEnterprise = async (enterpriseId: string) => {
+      try {
+        await api.delete(
+          `/api/corporation/enterprises/${enterpriseId}/power-connection`,
+        );
+
+        dispatch(
+          setEnterpriseConnection({
+            enterpriseId,
+            isConnect: false,
+            status: EnterpriseStatus.AwaitingPowerConnection,
+            powerSupplyStationId: null,
+          }),
+        );
+      } catch (error) {
+        console.error("Не удалось отключить предприятие", error);
+      }
+    };
 
     return (
-      e.isConnect && (
+      e.isConnect &&
+      e.powerSupplyStationId === currentEnergyStation.id && (
         <tr className="align-middle" key={e.id}>
           <td>{i + 1}</td>
           <td>{e.name}</td>
-          <th>{formatNumber(e.equipmentCount * powerConsumption)} кВт/час.</th>
+          <th>
+            {formatNumber(e.equipmentCount * e.equipment.powerConsumption)}{" "}
+            кВт/ч.
+          </th>
           <th>
             <Badge bg="success">Подключено</Badge>
           </th>
+          <td>
+            {" "}
+            <Button
+              variant="outline-danger"
+              size="sm"
+              onClick={() => disconnectEnterprise(e.id)}
+            >
+              Отключить
+            </Button>
+          </td>
         </tr>
       )
     );
@@ -66,21 +122,25 @@ export default function EnergyStation() {
             <Col>Свободная мощность</Col>
           </Row>
           <Row className="mb-3 fs-3">
-            <Col className="text-success">
+            <Col className="text-success">{formatNumber(stationPower)} кВт</Col>
+            <Col>
               {formatNumber(
-                currentConstruction?.allowedEquipment.equipment
-                  .productionPerSecond *
-                  currentEnergyStation.equipmentCount *
-                  1000,
+                getAvailableStationPower(
+                  currentEnergyStation,
+                  enterprises,
+                  stationPower,
+                ),
               )}{" "}
-              кВт/ч.
+              кВт
             </Col>
-            <Col>ЭТО ПРОСТО ЗАТЫЧКА</Col>
           </Row>
         </Container>
         <EnterpriseEmployeesSlider enterprise={currentEnergyStation} />
         <div className={"mt-5"}>
-          <EnterpriseEquipmentSlider enterprise={currentEnergyStation} />
+          <EnterpriseEquipmentSlider
+            enterprise={currentEnergyStation}
+            draftState={equipmentDraftState}
+          />
         </div>
         <Card.Title className="text-muted fs-6 mt-5 mb-3">
           Подключенные предприятия
@@ -92,6 +152,7 @@ export default function EnergyStation() {
               <th>Предприятие</th>
               <th>Потребление</th>
               <th>Статус</th>
+              <th>Отключение</th>
             </tr>
           </thead>
           <tbody>{connectedEnterprises}</tbody>

@@ -10,7 +10,7 @@ export default function TabEnergyView() {
   );
 
   const totalPowerProduction = energyStations.reduce((acc, el) => {
-    return el.equipment.productionPerSecond * 1000 + acc;
+    return el.equipment.productionPerSecond * el.equipmentCount * 1000 + acc;
   }, 0);
 
   return (

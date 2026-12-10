@@ -10,6 +10,9 @@ import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
 import { setEnterpriseConnection } from "../../store/slices/corporation-slice.ts";
 import { EnterpriseStatus } from "../../store/types.ts";
+import AlertDismissible from "../alert-dismissible/alert-dismissible.tsx";
+import { useState } from "react";
+import axios from "axios";
 
 export default function ConnectEnterprise() {
   const { id } = useParams();
@@ -33,6 +36,8 @@ export default function ConnectEnterprise() {
     (c) => c.id === currentEnergyStation?.construction.id,
   );
 
+  const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
+
   if (currentEnergyStation === undefined || currentConstruction === undefined) {
     return <p>НЕТ ЭЛЕКТРОСТАНЦИЙ</p>;
   }
@@ -47,6 +52,19 @@ export default function ConnectEnterprise() {
     });
     return res.data;
   };
+
+  const totalEnterprisePowerConsumption = enterprises
+    .filter((e) => e.isConnect)
+    .filter((e) => e.powerSupplyStationId === currentEnergyStation.id)
+    .reduce((acc, el) => {
+      return acc + el.equipment.powerConsumption * el.equipmentCount;
+    }, 0);
+
+  const availableStationPower =
+    currentConstruction.allowedEquipment.equipment.productionPerSecond *
+      currentEnergyStation.equipmentCount *
+      1000 -
+    totalEnterprisePowerConsumption;
 
   const enterpriseList = enterprises.map((e, i) => {
     const currentConstruction = constructions.find(
@@ -69,17 +87,36 @@ export default function ConnectEnterprise() {
           <Button
             disabled={e.isConnect}
             onClick={() => {
-              connectEnterpriseToStation(e.id, currentEnergyStation.id).then(
-                () => {
-                  dispatch(
-                    setEnterpriseConnection({
-                      enterpriseId: e.id,
-                      isConnect: true,
-                      status: EnterpriseStatus.Operational,
-                    }),
-                  );
-                },
-              );
+              if (availableStationPower < e.equipmentCount * powerConsumption) {
+                setShowPowerAlert(true);
+                return;
+              } else {
+                connectEnterpriseToStation(e.id, currentEnergyStation.id)
+                  .then(() => {
+                    dispatch(
+                      setEnterpriseConnection({
+                        enterpriseId: e.id,
+                        isConnect: true,
+                        status: EnterpriseStatus.Operational,
+                        powerSupplyStationId: currentEnergyStation.id,
+                      }),
+                    );
+                  })
+                  .catch((err) => {
+                    if (
+                      axios.isAxiosError(err) &&
+                      err.response?.data === "already_connected"
+                    ) {
+                      setShowPowerAlert(true);
+                    }
+                    if (
+                      axios.isAxiosError(err) &&
+                      err.response?.data === "insufficient_power"
+                    ) {
+                      setShowPowerAlert(true);
+                    }
+                  });
+              }
             }}
           >
             {e.isConnect ? "Подключено" : "Подключить"}
@@ -90,42 +127,39 @@ export default function ConnectEnterprise() {
   });
 
   return (
-    <Card className="w-100 me-3 mb-5">
-      <Card.Header className="fs-3">Подключение предприятия</Card.Header>
-      <Card.Body>
-        <Container className="mt-3">
-          <Row className="text-muted">
-            <Col>Электростанция</Col>
-            <Col>Доступная мощность</Col>
-          </Row>
-          <Row className="mb-3 fs-3">
-            <Col>{currentEnergyStation.name}</Col>
-            <Col>
-              {formatNumber(
-                currentConstruction?.allowedEquipment.equipment
-                  .productionPerSecond *
-                  currentEnergyStation.equipmentCount *
-                  1000,
-              )}{" "}
-              кВт/ч.
-            </Col>
-          </Row>
-        </Container>
-        <Card.Title className="text-muted fs-6 mt-5 mb-3">
-          Доступные предприятия
-        </Card.Title>
-        <Table striped bordered hover>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Название предприятия</th>
-              <th>Потребление</th>
-              <th>Подключение</th>
-            </tr>
-          </thead>
-          <tbody>{enterpriseList}</tbody>
-        </Table>
-      </Card.Body>
-    </Card>
+    <>
+      {showPowerAlert && (
+        <AlertDismissible show={showPowerAlert} setShow={setShowPowerAlert} />
+      )}
+      <Card className="w-100 me-3 mb-5">
+        <Card.Header className="fs-3">Подключение предприятия</Card.Header>
+        <Card.Body>
+          <Container className="mt-3">
+            <Row className="text-muted">
+              <Col>Электростанция</Col>
+              <Col>Доступная мощность</Col>
+            </Row>
+            <Row className="mb-3 fs-3">
+              <Col>{currentEnergyStation.name}</Col>
+              <Col>{formatNumber(availableStationPower)} кВт/ч.</Col>
+            </Row>
+          </Container>
+          <Card.Title className="text-muted fs-6 mt-5 mb-3">
+            Доступные предприятия
+          </Card.Title>
+          <Table striped bordered hover>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Название предприятия</th>
+                <th>Потребление</th>
+                <th>Подключение</th>
+              </tr>
+            </thead>
+            <tbody>{enterpriseList}</tbody>
+          </Table>
+        </Card.Body>
+      </Card>
+    </>
   );
 }

@@ -140,7 +140,7 @@ export default function Enterprises() {
         <label htmlFor="floatingInput">Поиск предприятия...</label>
       </div>
       <div className="buttons">{buttons}</div>
-      <div className="cards enterprises">
+      <div className="cards construction-cards">
         {enterprisesList(displayedEnterprises)}
       </div>
     </div>

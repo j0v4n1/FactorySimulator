@@ -1,6 +1,5 @@
 using FactorySimulator.Core;
 using FactorySimulator.Infrastructure.Persistence.PostgreSql;
-using FactorySimulator.Server;
 using FactorySimulator.Server.Endpoints;
 using FactorySimulator.Server.Hubs;
 using FactorySimulator.Server.Initializers;
@@ -28,7 +27,7 @@ builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<Game>();
 builder.Services.AddScoped<GameInitializer>();
-builder.Services.AddHostedService<GameLoop>();
+// builder.Services.AddHostedService<GameLoop>();
 
 var app = builder.Build();
 

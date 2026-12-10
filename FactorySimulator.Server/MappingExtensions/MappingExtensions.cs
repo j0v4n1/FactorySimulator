@@ -143,7 +143,6 @@ public static class MappingExtensions
       recipe,
       equipment,
       deposit,
-      null,
       null
     );
   }

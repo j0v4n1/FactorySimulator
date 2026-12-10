@@ -42,7 +42,7 @@ export type Enterprise = {
   category: ConstructionCategory;
   status: EnterpriseStatus;
   construction: Construction;
-  energyStationId: string | null;
+  powerSupplyStationId: string | null;
   isConnect: boolean;
   equipmentCount: number;
   employees: number;
