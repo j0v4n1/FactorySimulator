@@ -10,7 +10,6 @@ import {
   updateWarehouseStocks,
 } from "../store/slices/corporation-slice.ts";
 import {
-  fetchConstructions,
   fetchGameData,
   startGameAction,
   updateDepositRemainingReserves,
@@ -35,7 +34,6 @@ function App() {
     let active = true;
 
     Promise.all([
-      dispatch(fetchConstructions()).unwrap(),
       dispatch(fetchCorporationData()).unwrap(),
       dispatch(fetchGameData()).unwrap(),
       dispatch(fetchLogisticsRoutes()).unwrap(),

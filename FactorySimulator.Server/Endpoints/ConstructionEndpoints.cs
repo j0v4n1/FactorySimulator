@@ -162,12 +162,5 @@ public static class ConstructionEndpoints
 
         return Results.Ok(enterprise);
       });
-
-    app.MapGet("/api/constructions", (Game game) =>
-    {
-      var constructions = game.GameData.Constructions;
-
-      return Results.Ok(constructions);
-    });
   }
 }

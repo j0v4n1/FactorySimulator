@@ -13,7 +13,7 @@ import type {
   WarehouseType,
 } from "../../types/types.ts";
 import api from "../../utils/api.ts";
-import axios, { type AxiosResponse } from "axios";
+import type { AxiosResponse } from "axios";
 import { removeEnterprise } from "./corporation-slice.ts";
 
 export const fetchGameData = createAsyncThunk(
@@ -23,17 +23,6 @@ export const fetchGameData = createAsyncThunk(
       "http://localhost:5188/api/game",
     );
     console.log(response.data);
-    return response.data;
-  },
-);
-
-export const fetchConstructions = createAsyncThunk<Construction[]>(
-  "game/fetchConstructions",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    const response = await axios.get<Construction[]>(
-      "http://localhost:5188/api/constructions",
-    );
     return response.data;
   },
 );
@@ -74,6 +63,7 @@ const gameSlice = createSlice({
       fetchGameData.fulfilled,
       (state, action: PayloadAction<GameData>) => {
         state.status = "succeeded";
+        state.constructions = action.payload.constructions;
         state.recipes = action.payload.recipes;
         state.warehouses = action.payload.warehouses;
         state.deposits = action.payload.deposits;
@@ -85,10 +75,6 @@ const gameSlice = createSlice({
 
     builder.addCase(fetchGameData.rejected, (state) => {
       state.status = "failed";
-    });
-
-    builder.addCase(fetchConstructions.fulfilled, (state, action) => {
-      state.constructions = action.payload;
     });
 
     builder.addCase(removeEnterprise, (state, action) => {

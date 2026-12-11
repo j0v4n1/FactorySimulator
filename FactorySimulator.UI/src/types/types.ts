@@ -183,6 +183,7 @@ export type Deposit = {
 };
 
 export type GameData = {
+  constructions: Construction[];
   recipes: Recipe[];
   warehouses: WarehouseType[];
   deposits: Deposit[];
