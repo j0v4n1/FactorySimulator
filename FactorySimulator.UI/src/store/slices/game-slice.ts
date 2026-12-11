@@ -10,7 +10,7 @@ import type {
   Recipe,
   Resource,
   WarehouseType,
-} from "../types.ts";
+} from "../../types/types.ts";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
 import { removeEnterprise } from "./corporation-slice.ts";

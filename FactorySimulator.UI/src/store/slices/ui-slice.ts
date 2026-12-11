@@ -1,5 +1,5 @@
 ﻿import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { ModalState } from "../types.ts";
+import type { ModalState } from "../../types/types.ts";
 
 type UiState = {
   modal: ModalState;

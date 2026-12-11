@@ -12,7 +12,7 @@ import {
   EnterpriseStatus,
   type Item,
   type Warehouse,
-} from "../types.ts";
+} from "../../types/types.ts";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
 

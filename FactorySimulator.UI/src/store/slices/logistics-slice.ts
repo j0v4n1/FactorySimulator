@@ -4,7 +4,7 @@
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import api from "../../utils/api.ts";
-import type { LogisticsNodePosition, LogisticsRoute } from "../types.ts";
+import type { LogisticsNodePosition, LogisticsRoute } from "../../types/types.ts";
 
 type LogisticsState = {
   routes: LogisticsRoute[];

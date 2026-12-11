@@ -4,7 +4,7 @@
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import axios, { type AxiosResponse } from "axios";
-import type { Construction } from "../types";
+import type { Construction } from "../../types/types.ts";
 
 export const fetchConstructions = createAsyncThunk<Construction[]>(
   "constructions/fetchConstructions",
