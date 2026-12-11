@@ -129,7 +129,13 @@ export default function ConnectEnterprise() {
   return (
     <>
       {showPowerAlert && (
-        <AlertDismissible show={showPowerAlert} setShow={setShowPowerAlert} />
+        <AlertDismissible
+          title="Недостаточно мощности"
+          text="У этой электростанции недостаточно свободной мощности для подключения
+        предприятия."
+          show={showPowerAlert}
+          setShow={setShowPowerAlert}
+        />
       )}
       <Card className="w-100 me-3 mb-5">
         <Card.Header className="fs-3">Подключение предприятия</Card.Header>

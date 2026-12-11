@@ -1,17 +1,41 @@
 import "./enterprises.css";
 import { NavLink } from "react-router";
-import { useAppSelector } from "../../store/hook.ts";
+import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import Badge from "react-bootstrap/Badge";
 import { type Enterprise, EnterpriseStatus } from "../../store/types.ts";
 import { useState } from "react";
 import { statusBadge, statusLabel } from "../../types/types.ts";
+import api from "../../utils/api.ts";
+import { removeEnterprise } from "../../store/slices/corporation-slice.ts";
+import type { AxiosResponse } from "axios";
+import axios from "axios";
+import AlertDismissible from "../alert-dismissible/alert-dismissible.tsx";
 
 export default function Enterprises() {
   const enterprises = useAppSelector(
     (state) => state.corporationSlice.enterprises,
   );
 
+  const dispatch = useAppDispatch();
+
   const [activeTab, setActiveTab] = useState("all");
+  const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
+
+  const deleteEnterprise = async (id: string) => {
+    try {
+      const res: AxiosResponse<{ id: string }> = await api.delete(
+        `/api/corporation/enterprises/${id}`,
+      );
+      dispatch(removeEnterprise(res.data.id));
+    } catch (err) {
+      if (
+        axios.isAxiosError(err) &&
+        err.response?.data === "enterprise_has_routes"
+      ) {
+        setShowPowerAlert(true);
+      }
+    }
+  };
 
   const enterprisesList = (enterprises: Enterprise[]) =>
     enterprises
@@ -49,12 +73,22 @@ export default function Enterprises() {
                   </span>
                 </li>
               </ul>
-              <NavLink
-                to={`/enterprises/${enterprise.id}`}
-                className="btn btn-primary mt-5"
-              >
-                Подробнее
-              </NavLink>
+              <div className="d-flex justify-content-between flex-wrap gap-2 mt-5">
+                <NavLink
+                  to={`/enterprises/${enterprise.id}`}
+                  className="btn btn-primary"
+                >
+                  Подробнее
+                </NavLink>
+                <button
+                  onClick={() => deleteEnterprise(enterprise.id)}
+                  type="button"
+                  className="btn btn-outline-danger"
+                  aria-label={`Удалить ${enterprise.name}`}
+                >
+                  Удалить
+                </button>
+              </div>
             </div>
           </div>
         );
@@ -129,20 +163,30 @@ export default function Enterprises() {
   });
 
   return (
-    <div className="wrapper">
-      <div className="form-floating w-100">
-        <input
-          type="text"
-          className="form-control"
-          id="floatingInput"
-          placeholder=" "
+    <>
+      {showPowerAlert && (
+        <AlertDismissible
+          title="Найден маршрут"
+          text="У этого предприятия есть логистический маршрут, удалите его прежде чем удалять само предприятие."
+          show={showPowerAlert}
+          setShow={setShowPowerAlert}
         />
-        <label htmlFor="floatingInput">Поиск предприятия...</label>
+      )}
+      <div className="wrapper">
+        <div className="form-floating w-100">
+          <input
+            type="text"
+            className="form-control"
+            id="floatingInput"
+            placeholder=" "
+          />
+          <label htmlFor="floatingInput">Поиск предприятия...</label>
+        </div>
+        <div className="buttons">{buttons}</div>
+        <div className="cards construction-cards">
+          {enterprisesList(displayedEnterprises)}
+        </div>
       </div>
-      <div className="buttons">{buttons}</div>
-      <div className="cards construction-cards">
-        {enterprisesList(displayedEnterprises)}
-      </div>
-    </div>
+    </>
   );
 }

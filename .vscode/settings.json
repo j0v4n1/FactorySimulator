@@ -1,0 +1,7 @@
+{
+  "VsCodeTaskButtons.tasks": [
+    { "task": "Сервер", "label": "$(play) Сервер" },
+    { "task": "Клиент", "label": "$(browser) Клиент" },
+    { "task": "ESLint", "label": "$(checklist) ESLint" }
+  ]
+}

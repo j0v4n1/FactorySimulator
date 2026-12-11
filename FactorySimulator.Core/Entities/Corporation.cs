@@ -89,4 +89,15 @@ public class Corporation
 
     return true;
   }
+
+  public bool CanRemoveEnterprise(Enterprise enterprise)
+  {
+
+    return _enterprises.Contains(enterprise);
+  }
+
+  public void RemoveEnterprise(Enterprise enterprise)
+  {
+    _enterprises.Remove(enterprise);
+  }
 }

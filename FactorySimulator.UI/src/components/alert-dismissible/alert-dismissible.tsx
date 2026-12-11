@@ -4,11 +4,15 @@ import type { Dispatch, SetStateAction } from "react";
 type AlertDismissibleProps = {
   show: boolean;
   setShow: Dispatch<SetStateAction<boolean>>;
+  title: string;
+  text: string;
 };
 
 export default function AlertDismissible({
   show,
   setShow,
+  title,
+  text,
 }: AlertDismissibleProps) {
   return (
     <Modal
@@ -17,13 +21,10 @@ export default function AlertDismissible({
       aria-label="Недостаточно мощности"
     >
       <Modal.Header closeButton>
-        <Modal.Title className="text-danger">Недостаточно мощности</Modal.Title>
+        <Modal.Title className="text-danger">{title}</Modal.Title>
       </Modal.Header>
 
-      <Modal.Body>
-        У этой электростанции недостаточно свободной мощности для подключения
-        предприятия.
-      </Modal.Body>
+      <Modal.Body>{text}</Modal.Body>
     </Modal>
   );
 }

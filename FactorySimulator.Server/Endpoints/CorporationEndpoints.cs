@@ -222,19 +222,19 @@ public static class CorporationEndpoints
     {
       var enterpriseModel = await db.Enterprises.FirstOrDefaultAsync(em => em.Id == id);
       var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
-      
+
       if (enterpriseModel is null || enterpriseObject is null)
       {
         return Results.NotFound("Предприятие не найдено");
       }
-      
+
       var energyStationObject = enterpriseObject.PowerSupplyStation;
-      
+
       if (energyStationObject is null || !enterpriseObject.IsConnect)
       {
         return Results.NotFound("Не найдена станция или предприятие не подключено");
       }
-      
+
       var energyStationModel = db.Enterprises.FirstOrDefault(es => energyStationObject.Id == es.Id);
 
       if (energyStationModel is null || !enterpriseModel.IsConnect)
@@ -248,13 +248,47 @@ public static class CorporationEndpoints
       enterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
 
       await db.SaveChangesAsync();
-      
+
       energyStationObject.ConnectedEnterprises.Remove(enterpriseObject);
       enterpriseObject.IsConnect = false;
       enterpriseObject.PowerSupplyStation = null;
       enterpriseObject.Status = EnterpriseStatus.AwaitingPowerConnection;
 
       return Results.StatusCode(204);
+
+    });
+
+    app.MapDelete("/api/corporation/enterprises/{id:guid}", async (Guid id, Game game,
+      AppDbContext db) =>
+    {
+      var enterpriseModel = await db.Enterprises.FirstOrDefaultAsync(em => em.Id == id);
+      var logistcsRoutes = await db.LogisticsRoutes.ToListAsync();
+      var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
+
+      if (logistcsRoutes.Any(r => r.TargetId == id && r.TargetType == NodeType.Enterprise) || logistcsRoutes.Any(r => r.SourceId == id && r.SourceType == NodeType.Enterprise))
+      {
+        return Results.Conflict("enterprise_has_routes");
+      }
+
+      if (enterpriseModel is null || enterpriseObject is null)
+      {
+        return Results.NotFound("enterprise_not_found");
+      }
+
+      if (game.Corporation.WarehouseToEnterpriseRoutes.Any(r => r.Target.Id == id) || game.Corporation.EnterpriseToWarehouseRoutes.Any(r => r.Source.Id == id))
+      {
+        return Results.Conflict("enterprise_has_routes");
+      }
+
+      if (!game.Corporation.CanRemoveEnterprise(enterpriseObject)) return Results.Conflict("enterprise_cant_remove");
+
+      db.Enterprises.Remove(enterpriseModel);
+
+      await db.SaveChangesAsync();
+
+      game.Corporation.RemoveEnterprise(enterpriseObject);
+
+      return Results.Ok(new { id = enterpriseObject.Id });
 
     });
   }

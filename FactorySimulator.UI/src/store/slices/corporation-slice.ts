@@ -157,6 +157,11 @@ const corporationSlice = createSlice({
     addEnterprise: (state, action: PayloadAction<Enterprise>) => {
       state.enterprises.push(action.payload);
     },
+    removeEnterprise: (state, action: PayloadAction<string>) => {
+      state.enterprises = state.enterprises.filter(
+        (e) => e.id !== action.payload,
+      );
+    },
     addWarehouse: (state, action: PayloadAction<Warehouse>) => {
       state.warehouses.push(action.payload);
     },
@@ -191,5 +196,6 @@ export const {
   updateEnterpriseStatus,
   setEnterpriseConnection,
   updateWarehouseStocks,
+  removeEnterprise,
 } = corporationSlice.actions;
 export default corporationSlice.reducer;
