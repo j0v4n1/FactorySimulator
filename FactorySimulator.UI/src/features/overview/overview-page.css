@@ -39,3 +39,45 @@
   flex: 0 0 auto;
   border-radius: 50%;
 }
+
+.overview-finance-chart {
+  --finance-plot-height: 12rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.overview-finance-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--finance-plot-height);
+  text-align: end;
+}
+
+.overview-finance-months {
+  display: flex;
+}
+
+.overview-finance-month {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+}
+
+.overview-finance-bars {
+  display: flex;
+  height: var(--finance-plot-height);
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  background-image: linear-gradient(to bottom, var(--bs-border-color) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+
+.overview-finance-bars span {
+  width: min(34%, 1.5rem);
+  border-radius: 0.25rem 0.25rem 0 0;
+}

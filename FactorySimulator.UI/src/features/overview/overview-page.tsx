@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import ProgressBar from "react-bootstrap/ProgressBar";
+import OverviewFinanceChart from "./overview-finance-chart.tsx";
 import "./overview-page.css";
 
 const summary = [
@@ -129,6 +130,8 @@ export default function OverviewPage() {
             </div>
           </section>
         </div>
+
+        <OverviewFinanceChart />
 
         <section className="card" aria-labelledby="overview-attention">
           <div className="card-body">
