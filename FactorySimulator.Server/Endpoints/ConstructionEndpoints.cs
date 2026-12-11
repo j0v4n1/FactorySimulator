@@ -124,7 +124,7 @@ public static class ConstructionEndpoints
         {
           try
           {
-            await Task.Delay(10000);
+            await Task.Delay(60000);
 
             var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == enterpriseId);
 
@@ -141,14 +141,17 @@ public static class ConstructionEndpoints
 
             if (scopedEnterpriseModel is null) return;
 
-            scopedEnterpriseModel.Status = EnterpriseStatus.Operational;
+            scopedEnterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
 
             await scopedDb.SaveChangesAsync();
 
-            await hubContext.Clients.All.SendAsync("EnterpriseStatusUpdated", new
+            await hubContext.Clients.All.SendAsync("EnterpriseStatusUpdated", new[]
+            {
+              new
             {
               id = enterpriseObject.Id,
               status = enterpriseObject.Status
+            }
             });
           }
           catch (Exception ex)
