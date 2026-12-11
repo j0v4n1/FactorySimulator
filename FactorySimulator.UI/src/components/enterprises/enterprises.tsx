@@ -10,6 +10,8 @@ import { removeEnterprise } from "../../store/slices/corporation-slice.ts";
 import type { AxiosResponse } from "axios";
 import axios from "axios";
 import AlertDismissible from "../alert-dismissible/alert-dismissible.tsx";
+import Button from "react-bootstrap/Button";
+import Modal from "react-bootstrap/Modal";
 
 export default function Enterprises() {
   const enterprises = useAppSelector(
@@ -20,6 +22,10 @@ export default function Enterprises() {
 
   const [activeTab, setActiveTab] = useState("all");
   const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
+  const [pendingDelete, setPendingDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   const deleteEnterprise = async (id: string) => {
     try {
@@ -80,14 +86,18 @@ export default function Enterprises() {
                 >
                   Подробнее
                 </NavLink>
-                <button
-                  onClick={() => deleteEnterprise(enterprise.id)}
+                <Button
                   type="button"
-                  className="btn btn-outline-danger"
-                  aria-label={`Удалить ${enterprise.name}`}
+                  variant="outline-danger"
+                  onClick={() =>
+                    setPendingDelete({
+                      id: enterprise.id,
+                      name: enterprise.name,
+                    })
+                  }
                 >
                   Удалить
-                </button>
+                </Button>
               </div>
             </div>
           </div>
@@ -164,6 +174,39 @@ export default function Enterprises() {
 
   return (
     <>
+      <Modal
+        show={pendingDelete !== null}
+        onHide={() => setPendingDelete(null)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Удалить предприятие?</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>
+          Предприятие «{pendingDelete?.name}» будет удалено без возможности
+          восстановления.
+        </Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setPendingDelete(null)}>
+            Отмена
+          </Button>
+
+          <Button
+            variant="danger"
+            onClick={() => {
+              if (pendingDelete === null) return;
+
+              const { id } = pendingDelete;
+              setPendingDelete(null);
+              void deleteEnterprise(id);
+            }}
+          >
+            Подтвердить удаление
+          </Button>
+        </Modal.Footer>
+      </Modal>
       {showPowerAlert && (
         <AlertDismissible
           title="Найден маршрут"

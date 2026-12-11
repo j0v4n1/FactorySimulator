@@ -30,7 +30,7 @@ export default function Warehouse() {
   }
   const resources = warehouse.items.map((item, index) => {
     return (
-      <tr>
+      <tr key={item.resource.id}>
         <td>{index + 1}</td>
         <td>
           {" "}

@@ -56,8 +56,11 @@ const logisticsSlice = createSlice({
     addRoute: (state, action: PayloadAction<LogisticsRoute>) => {
       state.routes.push(action.payload);
     },
+    removeRoute: (state, action: PayloadAction<string>) => {
+      state.routes = state.routes.filter((r) => r.id !== action.payload);
+    },
   },
 });
 
-export const { setRoutes, addRoute } = logisticsSlice.actions;
+export const { setRoutes, addRoute, removeRoute } = logisticsSlice.actions;
 export default logisticsSlice.reducer;

@@ -90,6 +90,15 @@ public class LogisticsEndpoints
                 await db.LogisticsRoutes.AddAsync(newLogisticsRoute);
                 await db.SaveChangesAsync();
 
+                var newLogisticsRouteGameObj = newLogisticsRoute.ToWarehouseToEnterpriseRoute(
+                 game.Corporation.Enterprises,
+                 game.Corporation.Warehouses, game.GameData.Resources);
+
+                if (newLogisticsRouteGameObj is null)
+                  return Results.BadRequest("Не удалось создать игровую сущность newLogisticsRouteGameObj");
+
+                game.Corporation.AddWarehouseToEnterpriseRoute(newLogisticsRouteGameObj);
+
                 return Results.Ok(new { newLogisticsRoute });
               }
             }
@@ -174,6 +183,57 @@ public class LogisticsEndpoints
       var positions = await db.LogisticsNodePositions.ToListAsync();
       if (positions is null) Results.BadRequest();
       return Results.Ok(new { positions });
+    });
+
+    app.MapDelete("/api/logistics/routes/{id:guid}", async (Guid id, AppDbContext db, Game game) =>
+    {
+      var routeModel = await db.LogisticsRoutes.FirstOrDefaultAsync(r => r.Id == id);
+
+      if (routeModel is null)
+      {
+        return Results.NotFound("not_found_route");
+      }
+
+      var entToWareRoute = game.Corporation.EnterpriseToWarehouseRoutes.FirstOrDefault(r => r.RouteId == id);
+      var wareToEntRoute = game.Corporation.WarehouseToEnterpriseRoutes.FirstOrDefault(r => r.RouteId == id);
+
+      if (entToWareRoute is null && wareToEntRoute is null)
+      {
+        return Results.NotFound("not_found_route");
+      }
+
+      if (wareToEntRoute is not null)
+      {
+        if (game.Corporation.CanRemoveWarehouseToEnterpriseRoute(wareToEntRoute))
+        {
+          db.LogisticsRoutes.Remove(routeModel);
+          await db.SaveChangesAsync();
+          game.Corporation.RemoveWarehouseToEnterpriseRoute(wareToEntRoute);
+          return Results.Ok(routeModel.Id);
+        }
+        else
+        {
+          return Results.Conflict("error_find_route");
+        }
+      }
+
+      if (entToWareRoute is not null)
+      {
+        if (game.Corporation.CanRemoveEnterpriseToWarehouseRoute(entToWareRoute))
+        {
+          db.LogisticsRoutes.Remove(routeModel);
+          await db.SaveChangesAsync();
+          game.Corporation.RemoveEnterpriseToWarehouseRoute(entToWareRoute);
+          return Results.Ok(routeModel.Id);
+        }
+        else
+        {
+          return Results.Conflict("error_find_route");
+        }
+      }
+
+      return Results.BadRequest("error_request");
+
     });
   }
 }

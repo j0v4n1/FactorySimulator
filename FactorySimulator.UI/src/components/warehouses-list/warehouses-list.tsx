@@ -11,7 +11,7 @@ export default function WarehousesList() {
       return a.name.localeCompare(b.name, "ru", { numeric: true });
     })
     .map((warehouse) => {
-      return <WarehouseCard warehouse={warehouse} />;
+      return <WarehouseCard key={warehouse.id} warehouse={warehouse} />;
     });
 
   return (

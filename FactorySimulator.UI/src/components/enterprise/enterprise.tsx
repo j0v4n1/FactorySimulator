@@ -99,7 +99,9 @@ export default function Enterprise() {
             {warehouseRoute.length === 0
               ? "Подключенных складов нет"
               : warehouseRoute.map((warehouse) => {
-                  return <WarehouseCard warehouse={warehouse} />;
+                  return (
+                    <WarehouseCard key={warehouse.id} warehouse={warehouse} />
+                  );
                 })}
           </Tab>
           <Tab eventKey="employees" title="Персонал">

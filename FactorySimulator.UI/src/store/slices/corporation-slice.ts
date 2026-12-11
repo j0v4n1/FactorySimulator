@@ -158,9 +158,10 @@ const corporationSlice = createSlice({
       state.enterprises.push(action.payload);
     },
     removeEnterprise: (state, action: PayloadAction<string>) => {
-      state.enterprises = state.enterprises.filter(
-        (e) => e.id !== action.payload,
-      );
+      const id = action.payload;
+
+      state.enterprises = state.enterprises.filter((e) => e.id !== id);
+      state.energyStations = state.energyStations.filter((e) => e.id !== id);
     },
     addWarehouse: (state, action: PayloadAction<Warehouse>) => {
       state.warehouses.push(action.payload);

@@ -7,6 +7,7 @@
   EdgeChangeset,
   type Node,
   NodeChangeset,
+  Panel,
   ReactFlow,
 } from "@xyflow/react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
@@ -21,8 +22,10 @@ import {
   NodeType,
   type Warehouse,
 } from "../../store/types.ts";
-import { addRoute } from "../../store/slices/logistics-slice.ts";
+import { addRoute, removeRoute } from "../../store/slices/logistics-slice.ts";
 import { resourceImages } from "../../data/resourcesImages.ts";
+import axios, { type AxiosResponse } from "axios";
+import AlertDismissible from "../alert-dismissible/alert-dismissible.tsx";
 
 export default function Logistics() {
   const enterprises = useAppSelector(
@@ -41,6 +44,8 @@ export default function Logistics() {
     (state) => state.logisticsSlice.positions,
   );
 
+  const dispatch = useAppDispatch();
+
   const logisticRoutesEdge: Edge[] = logisticsRoutes.map((lr) => {
     return {
       id: lr.id,
@@ -48,8 +53,6 @@ export default function Logistics() {
       target: lr.targetId,
     };
   });
-
-  const dispatch = useAppDispatch();
 
   type LogisticsRow =
     | { nodeType: NodeType.Enterprise; items: Enterprise[] }
@@ -151,6 +154,12 @@ export default function Logistics() {
     null,
   );
   const [selectedResourceIds, setSelectedResourceIds] = useState<string[]>([]);
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
+  const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
+  const [textAndTitlePowerAlert, setTextAndTitlePowerAlert] = useState<{
+    text: string;
+    title: string;
+  }>({ text: "", title: "" });
 
   const onNodesChange = useCallback(
     (changes: NodeChangeset<LogisticsNode>) =>
@@ -167,6 +176,10 @@ export default function Logistics() {
   const onConnect = useCallback((connection: Connection) => {
     setPendingConnection(connection);
     setSelectedResourceIds([]);
+  }, []);
+
+  const onSelectionChange = useCallback(({ edges }: { edges: Edge[] }) => {
+    setSelectedRouteId(edges[0]?.id ?? null);
   }, []);
 
   const sourceId = pendingConnection?.source;
@@ -191,8 +204,60 @@ export default function Logistics() {
     (node) => node.id === pendingConnection?.target,
   );
 
+  const deleteRoute = async (id: string) => {
+    try {
+      const res: AxiosResponse<string> = await api.delete(
+        `/api/logistics/routes/${id}`,
+      );
+
+      setEdges((currentEdges) => currentEdges.filter((edge) => edge.id !== id));
+
+      dispatch(removeRoute(res.data));
+
+      setSelectedRouteId((currentId) => (currentId === id ? null : currentId));
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.data === "not_found_route") {
+        setShowPowerAlert(true);
+
+        setTextAndTitlePowerAlert({
+          title: "Не удалось найти маршрут",
+          text: "На сервере не удалось найти указанный маршрут по переданному ID, перезагрузите страницу и попробуй ещё раз. Если ошибка сохранится обратитесь к системному администратору.",
+        });
+      }
+
+      if (
+        axios.isAxiosError(err) &&
+        err.response?.data === "error_find_route"
+      ) {
+        setShowPowerAlert(true);
+
+        setTextAndTitlePowerAlert({
+          title: "Ошибка поиска маршрута",
+          text: "На сервере не удалось найти указанный маршрут по переданному ID, перезагрузите страницу и попробуй ещё раз. Если ошибка сохранится обратитесь к системному администратору.",
+        });
+      }
+
+      if (axios.isAxiosError(err) && err.response?.data === "error_request") {
+        setShowPowerAlert(true);
+        
+        setTextAndTitlePowerAlert({
+          title: "Некорректный запроса",
+          text: "Не удалось удалить маршрут. Попробуй ещё раз.",
+        });
+      }
+    }
+  };
+
   return (
     <>
+      {showPowerAlert && (
+        <AlertDismissible
+          title={textAndTitlePowerAlert.title}
+          text={textAndTitlePowerAlert.text}
+          show={showPowerAlert}
+          setShow={setShowPowerAlert}
+        />
+      )}
       <div style={{ height: "calc(100dvh - 70px)", width: "100%" }}>
         <ReactFlow
           onNodeDragStart={(_event, node) => {
@@ -224,12 +289,27 @@ export default function Logistics() {
           }}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          onEdgeClick={(_event, edge) => setSelectedRouteId(edge.id)}
+          onSelectionChange={onSelectionChange}
+          deleteKeyCode={null}
           nodes={nodes}
           edges={edges}
           onConnect={onConnect}
           fitView
         >
           <Background />
+          {selectedRouteId !== null && (
+            <Panel className="w-auto" position="top-right">
+              <Button
+                type="button"
+                variant="outline-danger"
+                size="sm"
+                onClick={() => deleteRoute(selectedRouteId)}
+              >
+                Удалить маршрут
+              </Button>
+            </Panel>
+          )}
           <Controls />
         </ReactFlow>
       </div>

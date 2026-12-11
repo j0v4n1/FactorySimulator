@@ -13,8 +13,13 @@ import Col from "react-bootstrap/esm/Col";
 import Container from "react-bootstrap/esm/Container";
 import Badge from "react-bootstrap/Badge";
 import { formatNumber } from "../../utils/common-fn.ts";
-import { useAppSelector } from "../../store/hook.ts";
-
+import { useState } from "react";
+import Modal from "react-bootstrap/Modal";
+import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
+import { removeEnterprise } from "../../store/slices/corporation-slice.ts";
+import api from "../../utils/api.ts";
+import AlertDismissible from "../alert-dismissible/alert-dismissible.tsx";
+import axios from "axios";
 type TabEnergyStationsListProps = {
   energyStations: Enterprise[];
 };
@@ -29,6 +34,10 @@ export default function TabEnergyStationsList({
     (state) => state.constructionsSlice.constructions,
   );
 
+  const dispatch = useAppDispatch();
+  const [pendingDelete, setPendingDelete] = useState<Enterprise | null>(null);
+  const [showPowerAlert, setShowPowerAlert] = useState(false);
+
   const coalResource = resources.find((r) => r.name === "Уголь");
   const waterResource = resources.find((r) => r.name === "Вода");
   const totalResourceRequired = (e: Enterprise, resource: Resource) => {
@@ -41,10 +50,28 @@ export default function TabEnergyStationsList({
     return total;
   };
 
+  const deleteStation = async (id: string) => {
+    try {
+      const { data } = await api.delete<{ id: string }>(
+        `/api/corporation/enterprises/${id}`,
+      );
+
+      dispatch(removeEnterprise(data.id));
+    } catch (err) {
+      if (
+        axios.isAxiosError(err) &&
+        err.response?.data === "enterprise_has_routes"
+      ) {
+        setShowPowerAlert(true);
+      }
+    }
+  };
+
   const energyStationsList = energyStations.map((e) => {
     const currentConstruction = constructions.find(
       (c) => c.id === e.construction.id,
     );
+
     return (
       <div key={e.id}>
         <Card style={{ width: "30rem" }}>
@@ -105,25 +132,75 @@ export default function TabEnergyStationsList({
             >
               Подробнее
             </Button>
+            <Button
+              type="button"
+              variant="outline-danger"
+              className="w-100 mt-2"
+              onClick={() => {
+                setPendingDelete(e);
+              }}
+            >
+              Удалить
+            </Button>
           </Card.Body>
         </Card>
       </div>
     );
   });
+
   return (
-    <div>
-      <Button
-        onClick={() => {
-          const navState: ConstructionLocationState = {
-            tabId: "energy",
-          };
-          navigate("/construction/", { state: navState });
-        }}
-        className="mb-3 w-25"
+    <>
+      {showPowerAlert && (
+        <AlertDismissible
+          title="Найден маршрут"
+          text="У этой ТЭС есть логистический маршрут. Удали его перед удалением станции."
+          show={showPowerAlert}
+          setShow={setShowPowerAlert}
+        />
+      )}
+      <Modal
+        show={pendingDelete !== null}
+        onHide={() => setPendingDelete(null)}
+        centered
       >
-        + Построить
-      </Button>
-      <div className="energy-stations-list">{energyStationsList}</div>
-    </div>
+        <Modal.Header closeButton>
+          <Modal.Title>Удалить ТЭС?</Modal.Title>
+        </Modal.Header>
+
+        <Modal.Body>Удалить станцию «{pendingDelete?.name}»?</Modal.Body>
+
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setPendingDelete(null)}>
+            Отмена
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              if (!pendingDelete) return;
+
+              const { id } = pendingDelete;
+              setPendingDelete(null);
+              void deleteStation(id);
+            }}
+          >
+            Подтвердить удаление
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      <div>
+        <Button
+          onClick={() => {
+            const navState: ConstructionLocationState = {
+              tabId: "energy",
+            };
+            navigate("/construction/", { state: navState });
+          }}
+          className="mb-3 w-25"
+        >
+          + Построить
+        </Button>
+        <div className="energy-stations-list">{energyStationsList}</div>
+      </div>
+    </>
   );
 }

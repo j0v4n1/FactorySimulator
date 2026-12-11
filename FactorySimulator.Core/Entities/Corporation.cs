@@ -100,4 +100,28 @@ public class Corporation
   {
     _enterprises.Remove(enterprise);
   }
+
+  public bool CanRemoveEnterpriseToWarehouseRoute(EnterpriseToWarehouseRoute route)
+  {
+
+    return _enterpriseToWarehouseRoutes.Contains(route);
+  }
+
+  public void RemoveEnterpriseToWarehouseRoute(EnterpriseToWarehouseRoute route)
+  {
+    _enterpriseToWarehouseRoutes.Remove(route);
+  }
+
+  public bool CanRemoveWarehouseToEnterpriseRoute(WarehouseToEnterpriseRoute route)
+  {
+
+    return _warehouseToEnterpriseRoutes.Contains(route);
+  }
+
+  public void RemoveWarehouseToEnterpriseRoute(WarehouseToEnterpriseRoute route)
+  {
+    _warehouseToEnterpriseRoutes.Remove(route);
+  }
+
+
 }
