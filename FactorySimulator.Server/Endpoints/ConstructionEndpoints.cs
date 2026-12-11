@@ -141,7 +141,14 @@ public static class ConstructionEndpoints
 
             if (scopedEnterpriseModel is null) return;
 
-            scopedEnterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
+            if (scopedEnterpriseModel.Category == ConstructionCategory.Energy)
+            {
+              scopedEnterpriseModel.Status = EnterpriseStatus.Operational;
+            }
+            else
+            {
+              scopedEnterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
+            }
 
             await scopedDb.SaveChangesAsync();
 

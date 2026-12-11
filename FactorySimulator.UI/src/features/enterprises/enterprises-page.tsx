@@ -57,10 +57,15 @@ export default function EnterprisesPage() {
           <div key={enterprise.id} className="card" style={{ width: "18 rem" }}>
             <div className="card-body">
               <div className="d-flex justify-content-between align-items-center">
-                <h5 className="card-title">{enterprise.name}</h5>
-                <Badge bg={statusBadge[enterprise.status]}>
-                  {statusLabel[enterprise.status]}
-                </Badge>
+                <div className="d-flex flex-column align-items-start gap-2 mb-3">
+                  <h5 className="card-title mb-0">{enterprise.name}</h5>
+                  <Badge
+                    bg={statusBadge[enterprise.status]}
+                    className="mw-100 text-wrap text-start"
+                  >
+                    {statusLabel[enterprise.status]}
+                  </Badge>
+                </div>
               </div>
               <h6 className="card-subtitle mb-2 text-body-secondary">
                 {enterprise.recipe.name}

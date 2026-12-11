@@ -9,7 +9,7 @@ public class Corporation
   private readonly List<Enterprise> _enterprises = [];
   private readonly List<WarehouseToEnterpriseRoute> _warehouseToEnterpriseRoutes = [];
   private readonly List<Warehouse> _warehouses = [];
-  public decimal Balance { get; private set; } = 60_000_000m;
+  public decimal Balance { get; private set; } = 600_000_000m;
   public IReadOnlyCollection<Deposit> Deposits => _deposits.AsReadOnly();
   public IReadOnlyCollection<Warehouse> Warehouses => _warehouses.AsReadOnly();
   public IReadOnlyCollection<Enterprise> Enterprises => _enterprises.AsReadOnly();
