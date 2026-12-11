@@ -14,6 +14,7 @@ import AddWarehouseForm from "../features/warehouses/add-warehouse-form.tsx";
 import EnergyStationDetailsPage from "../features/energy/energy-station-details-page.tsx";
 import ConnectEnterprisePage from "../features/energy/connect-enterprise-page.tsx";
 import LogisticsPage from "../features/logistics/logistics-page.tsx";
+import MarketPage from "../features/market/market-page.tsx";
 
 export default function AppRoutes() {
   return (
@@ -31,6 +32,7 @@ export default function AppRoutes() {
         <Route path="add" element={<AddWarehouseForm />} />
       </Route>
       <Route path="/warehouses/:id" element={<WarehouseDetailsPage />} />
+      <Route path="/market" element={<MarketPage />} />
       <Route path="/energy" element={<EnergyStationsPage />} />
       <Route path="/energy/:id" element={<EnergyStationDetailsPage />} />
       <Route path="/energy/connect/:id" element={<ConnectEnterprisePage />} />

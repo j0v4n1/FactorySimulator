@@ -7,6 +7,7 @@ const navigationItems = [
   { to: "/deposits", icon: "bi-image-alt", label: "Месторождения" },
   { to: "/logistics", icon: "bi-truck", label: "Логистика" },
   { to: "/warehouses", icon: "bi-box-seam", label: "Склады" },
+  { to: "/market", icon: "bi-shop", label: "Рынок" },
   { to: "/energy", icon: "bi-lightning-charge-fill", label: "Энергетика" },
   { to: "/finance", icon: "bi-currency-exchange", label: "Финансы" },
   { to: "/research", icon: "bi-flask", label: "Исследования" },

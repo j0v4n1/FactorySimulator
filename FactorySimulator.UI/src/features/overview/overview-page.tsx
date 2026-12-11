@@ -3,31 +3,75 @@ import OverviewWarehouseCapacity from "./overview-warehouse-capacity.tsx";
 import OverviewEnterpriseStatuses from "./overview-enterprise-statuses.tsx";
 import OverviewAttention from "./overview-attention.tsx";
 import OverviewFinanceChart from "./overview-finance-chart.tsx";
+import OverviewDeposits from "./overview-deposits.tsx";
 import OverviewResources from "./overview-resources.tsx";
 import "./overview-page.css";
-
-const summary = [
-  {
-    title: "Предприятия",
-    value: "4 из 6 работают",
-    icon: "bi-buildings",
-    to: "/enterprises",
-  },
-  {
-    title: "Склады",
-    value: "62% занято",
-    icon: "bi-box-seam",
-    to: "/warehouses",
-  },
-  {
-    title: "Энергетика",
-    value: "18 000 кВт свободно",
-    icon: "bi-lightning-charge",
-    to: "/energy",
-  },
-];
+import { useAppSelector } from "../../store/hook.ts";
+import { EnterpriseStatus } from "../../types/types.ts";
+import { formatNumber } from "../../utils/common-fn.ts";
 
 export default function OverviewPage() {
+  const { enterprises, warehouses, energyStations } = useAppSelector(
+    (state) => state.corporationSlice,
+  );
+
+  const totalCapacity = warehouses.reduce((acc, el) => {
+    return acc + el.capacity;
+  }, 0);
+
+  let totalOccupancy = 0;
+
+  warehouses.forEach((warehouse) => {
+    const occupied = warehouse.items.reduce((acc, el) => {
+      return acc + el.amount;
+    }, 0);
+
+    totalOccupancy += occupied;
+  });
+
+  const percent =
+    totalCapacity === 0
+      ? 0
+      : Math.round((totalOccupancy / totalCapacity) * 100);
+
+  const totalPower = energyStations
+    .filter((el) => el.status === EnterpriseStatus.Operational)
+    .reduce((acc, el) => {
+      return acc + el.equipmentCount * el.equipment.productionPerSecond * 1000;
+    }, 0);
+
+  const totalPowerConsumption = enterprises
+    .filter((el) => el.isConnect)
+    .reduce((acc, i) => {
+      return acc + i.equipmentCount * i.equipment.powerConsumption;
+    }, 0);
+
+  const summary = [
+    {
+      title: "Предприятия",
+      value: `${enterprises.reduce((acc, el) => {
+        if (el.status === EnterpriseStatus.Operational) {
+          return acc + 1;
+        }
+        return acc;
+      }, 0)} из ${enterprises.length} работают`,
+      icon: "bi-buildings",
+      to: "/enterprises",
+    },
+    {
+      title: "Склады",
+      value: `${percent}% занято`,
+      icon: "bi-box-seam",
+      to: "/warehouses",
+    },
+    {
+      title: "Энергетика",
+      value: `${formatNumber(totalPower - totalPowerConsumption)} кВт свободно`,
+      icon: "bi-lightning-charge",
+      to: "/energy",
+    },
+  ];
+
   return (
     <main className="overview-page page-scroll-common">
       <div className="container-fluid px-0 py-4">
@@ -60,10 +104,9 @@ export default function OverviewPage() {
           <OverviewWarehouseCapacity />
           <OverviewEnterpriseStatuses />
         </div>
-
         <OverviewFinanceChart />
+        <OverviewDeposits />
         <OverviewResources />
-
         <OverviewAttention />
       </div>
     </main>

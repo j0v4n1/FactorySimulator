@@ -130,11 +130,14 @@ public static class ConstructionEndpoints
 
             if (enterpriseObject == null) return;
 
+            var enterpriseStatus = enterpriseObject.Category == ConstructionCategory.Energy ? EnterpriseStatus.Operational : EnterpriseStatus.AwaitingPowerConnection;
+
             var canChangeStatus =
-              game.Corporation.TryChangeEnterpriseStatus(EnterpriseStatus.AwaitingPowerConnection, enterpriseId);
+              game.Corporation.TryChangeEnterpriseStatus(enterpriseStatus, enterpriseId);
             if (!canChangeStatus) return;
 
             using var scope = scopeFactory.CreateScope();
+
             var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
             var scopedEnterpriseModel = await scopedDb.Enterprises.FirstOrDefaultAsync(e => e.Id == enterpriseId);
