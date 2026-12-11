@@ -264,6 +264,9 @@ public static class CorporationEndpoints
       var enterpriseModel = await db.Enterprises.FirstOrDefaultAsync(em => em.Id == id);
       var logistcsRoutes = await db.LogisticsRoutes.ToListAsync();
       var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
+      var logisticsNodePosition = await db.LogisticsNodePositions.FirstOrDefaultAsync(l => l.NodeId == id);
+
+      if (logisticsNodePosition is not null) db.LogisticsNodePositions.Remove(logisticsNodePosition);
 
       if (logistcsRoutes.Any(r => r.TargetId == id && r.TargetType == NodeType.Enterprise) || logistcsRoutes.Any(r => r.SourceId == id && r.SourceType == NodeType.Enterprise))
       {

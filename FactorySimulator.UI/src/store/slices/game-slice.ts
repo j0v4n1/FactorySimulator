@@ -13,6 +13,7 @@ import type {
 } from "../types.ts";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
+import { removeEnterprise } from "./corporation-slice.ts";
 
 export const fetchGameData = createAsyncThunk(
   "game/fetchGameData",
@@ -70,6 +71,16 @@ const gameSlice = createSlice({
 
     builder.addCase(fetchGameData.rejected, (state) => {
       state.status = "failed";
+    });
+
+    builder.addCase(removeEnterprise, (state, action) => {
+      const deposit = state.deposits.find(
+        (d) => d.enterpriseId === action.payload,
+      );
+
+      if (deposit !== undefined) {
+        deposit.enterpriseId = null;
+      }
     });
   },
 
