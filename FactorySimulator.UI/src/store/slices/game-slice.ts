@@ -4,6 +4,7 @@ import {
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import type {
+  Construction,
   Deposit,
   Equipment,
   GameData,
@@ -12,7 +13,7 @@ import type {
   WarehouseType,
 } from "../../types/types.ts";
 import api from "../../utils/api.ts";
-import type { AxiosResponse } from "axios";
+import axios, { type AxiosResponse } from "axios";
 import { removeEnterprise } from "./corporation-slice.ts";
 
 export const fetchGameData = createAsyncThunk(
@@ -26,9 +27,21 @@ export const fetchGameData = createAsyncThunk(
   },
 );
 
+export const fetchConstructions = createAsyncThunk<Construction[]>(
+  "game/fetchConstructions",
+  async () => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const response = await axios.get<Construction[]>(
+      "http://localhost:5188/api/constructions",
+    );
+    return response.data;
+  },
+);
+
 type GameStatus = "idle" | "loading" | "succeeded" | "failed";
 
 type GameState = {
+  constructions: Construction[];
   recipes: Recipe[];
   warehouses: WarehouseType[];
   deposits: Deposit[];
@@ -39,6 +52,7 @@ type GameState = {
 };
 
 const initialState: GameState = {
+  constructions: [],
   recipes: [],
   warehouses: [],
   deposits: [],
@@ -71,6 +85,10 @@ const gameSlice = createSlice({
 
     builder.addCase(fetchGameData.rejected, (state) => {
       state.status = "failed";
+    });
+
+    builder.addCase(fetchConstructions.fulfilled, (state, action) => {
+      state.constructions = action.payload;
     });
 
     builder.addCase(removeEnterprise, (state, action) => {

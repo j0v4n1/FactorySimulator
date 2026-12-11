@@ -78,7 +78,7 @@ export default function ConstructionDetailsPage() {
     new Intl.NumberFormat("ru-RU").format(value);
 
   const constructions = useAppSelector(
-    (state) => state.constructionsSlice.constructions,
+    (state) => state.gameSlice.constructions,
   );
 
   const equipments = useAppSelector((state) => state.gameSlice.equipments);

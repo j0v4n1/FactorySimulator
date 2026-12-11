@@ -32,7 +32,7 @@ export default function EnergyStationsListTab({
 
   const resources = useAppSelector((state) => state.gameSlice.resources);
   const constructions = useAppSelector(
-    (state) => state.constructionsSlice.constructions,
+    (state) => state.gameSlice.constructions,
   );
 
   const dispatch = useAppDispatch();

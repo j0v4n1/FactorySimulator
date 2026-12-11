@@ -12,7 +12,7 @@ import { useState } from "react";
 
 export default function ConstructionCatalogPage() {
   const constructions = useAppSelector(
-    (state) => state.constructionsSlice.constructions,
+    (state) => state.gameSlice.constructions,
   );
 
   const extractingConstructions = constructions.filter((construction) => {

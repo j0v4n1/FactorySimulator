@@ -29,7 +29,7 @@ export default function ConnectEnterprisePage() {
   const currentEnergyStation = energyStations.find((e) => e.id === id);
 
   const constructions = useAppSelector(
-    (state) => state.constructionsSlice.constructions,
+    (state) => state.gameSlice.constructions,
   );
 
   const currentConstruction = constructions.find(

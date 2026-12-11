@@ -3,7 +3,6 @@ import { createConnection } from "../services/signalR.ts";
 import { useAppDispatch, useAppSelector } from "../store/hook.ts";
 import Header from "./layout/header.tsx";
 import Main from "./layout/main.tsx";
-import { fetchConstructions } from "../store/slices/constructions-slice.ts";
 import {
   fetchCorporationData,
   updateBalance,
@@ -11,6 +10,7 @@ import {
   updateWarehouseStocks,
 } from "../store/slices/corporation-slice.ts";
 import {
+  fetchConstructions,
   fetchGameData,
   startGameAction,
   updateDepositRemainingReserves,
