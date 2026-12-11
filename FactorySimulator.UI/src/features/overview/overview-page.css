@@ -1,0 +1,41 @@
+.overview-page {
+  min-width: 0;
+}
+
+.overview-icon {
+  display: grid;
+  flex: 0 0 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border-radius: var(--bs-border-radius);
+  background-color: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-size: 1.25rem;
+}
+
+.overview-status-chart {
+  display: grid;
+  width: 9rem;
+  height: 9rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.overview-status-chart-center {
+  display: grid;
+  width: 7rem;
+  height: 7rem;
+  place-content: center;
+  gap: 0.25rem;
+  border-radius: 50%;
+  background-color: var(--bs-card-bg);
+  text-align: center;
+}
+
+.overview-status-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
