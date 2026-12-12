@@ -45,10 +45,6 @@ public class LogisticsSystem
         _ => throw new ArgumentOutOfRangeException(nameof(warehouseTarget.Distance))
       };
 
-      var mathFlooredTotalResourceProduction = (int)Math.Floor(multiplier * totalResourceProduction);
-
-      var reservesBefore = deposit.RemainingReserves;
-
       if (enterpriseSource.Status != EnterpriseStatus.Operational) continue;
 
       if (!deposit.IsAvailableExtraction)
@@ -57,34 +53,21 @@ public class LogisticsSystem
         continue;
       }
 
+      var productionAmount = (int)(logisticsRoute.FractionalRemainder + totalResourceProduction * multiplier);
+      logisticsRoute.FractionalRemainder +=
+        totalResourceProduction * multiplier - productionAmount;
+
       var freeSpace = warehouseTarget.TotalRemainingCapacity();
 
-      var requestedAmount = Math.Min(mathFlooredTotalResourceProduction, freeSpace);
+      if (freeSpace < productionAmount)
+        // warehouseTarget.Status = WarehouseStatus.Full
+        continue;
 
-      if (requestedAmount <= 0) continue;
-
-      var extractedAmount = enterpriseSource.Extract(deposit, requestedAmount);
+      var extractedAmount = enterpriseSource.Extract(deposit, productionAmount);
 
       if (extractedAmount == 0) continue;
 
       warehouseTarget.AddResource(resource, extractedAmount);
-
-      var extracted = reservesBefore - deposit.RemainingReserves;
-      var warehouseAmount = warehouseTarget.Items
-        .Where(item => item.Resource.Id == resource.Id)
-        .Sum(item => item.Amount);
-
-      Console.WriteLine($"""
-                         {enterpriseSource.Name}
-                           Склад: {warehouseTarget.Name}
-                           Ресурс: {resource.Name}
-                           Лимит маршрута: {mathFlooredTotalResourceProduction} ед.
-                           Списано из месторождения: {extracted} ед.
-                           Остаток до добычи: {reservesBefore:N0}
-                           Остаток после добычи: {deposit.RemainingReserves:N0}
-                           Всего ресурса на складе: {warehouseAmount:N0}
-
-                         """);
     }
   }
 

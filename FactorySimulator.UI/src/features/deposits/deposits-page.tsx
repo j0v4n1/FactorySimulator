@@ -43,7 +43,7 @@ export default function DepositsPage() {
         </div>
       </td>
       <th>
-        {`${formatNumber(d.remainingReserves)} / ${formatNumber(d.remainingReserves)}`}{" "}
+        {`${formatNumber(d.remainingReserves)} / ${formatNumber(d.totalReserves)}`}{" "}
         ед.
       </th>
       <th>
