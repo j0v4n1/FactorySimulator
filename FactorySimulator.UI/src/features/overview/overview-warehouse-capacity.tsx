@@ -21,19 +21,20 @@ export default function OverviewWarehouseCapacity() {
             }, 0);
 
             const percent = (used / warehouse.capacity) * 100;
+
             return (
               <div key={warehouse.id}>
                 <div className="d-flex justify-content-between gap-2 mb-2">
                   <span>{warehouse.name}</span>
-                  <span className="fw-semibold">{percent}%</span>
+                  <span className="fw-semibold">{Math.trunc(percent) }%</span>
                 </div>
                 <ProgressBar
                   now={used}
                   max={warehouse.capacity}
                   variant={
-                    percent <= 50
+                    Math.trunc(percent) <= 50
                       ? "success"
-                      : percent <= 80
+                      : Math.trunc(percent)  <= 80
                         ? "warning"
                         : "danger"
                   }

@@ -60,7 +60,6 @@ public class LogisticsSystem
       var freeSpace = warehouseTarget.TotalRemainingCapacity();
 
       if (freeSpace < productionAmount)
-        // warehouseTarget.Status = WarehouseStatus.Full
         continue;
 
       var extractedAmount = enterpriseSource.Extract(deposit, productionAmount);
@@ -85,6 +84,10 @@ public class LogisticsSystem
       var warehouseSource = logisticsRoute.Source;
 
       var enterpriseTarget = logisticsRoute.Target;
+
+      if (enterpriseTarget.Status != EnterpriseStatus.Operational &&
+       enterpriseTarget.Status != EnterpriseStatus.NoResources) continue;
+
       if (!routesEnterprises.Contains(enterpriseTarget)) routesEnterprises.Add(enterpriseTarget);
 
       if (!routesWarehouses.Contains(warehouseSource)) routesWarehouses.Add(warehouseSource);
@@ -106,38 +109,47 @@ public class LogisticsSystem
       foreach (var requiredResource in requiredRecipeResources)
       {
         var item = warehouseSource.Items.FirstOrDefault(i => i.Resource.Id == requiredResource.Resource.Id);
+
         if (item is null || item.Amount < requiredResource.Amount)
-          enterpriseTarget.Status = EnterpriseStatus.NoResources;
+        {
+          continue;
+        }
+        else
+        {
+          if (!enterpriseTarget.RequiredResourcesForRecipe.Contains(requiredResource))
+          {
+            enterpriseTarget.AddRequiredResourcesForRecipe(requiredResource);
+          }
+        }
       }
 
-      if (enterpriseTarget.Status != EnterpriseStatus.Operational) continue;
-
       foreach (var resourceAmount in requiredRecipeResources)
-        warehouseSource.AddResourcesToTempStock(new ResourceAmount(resourceAmount.Resource, resourceAmount.Amount));
+        warehouseSource.AddResourcesToTempStock(
+          new ResourceAmount(resourceAmount.Resource, resourceAmount.Amount
+          ));
 
       enterpriseTarget.WarehouseSource.Add(warehouseSource);
 
-      foreach (var requiredRecipeResource in requiredRecipeResources)
-        enterpriseTarget.AddRequiredResourcesForRecipe(requiredRecipeResource);
-
-      Console.WriteLine($"Склад: {warehouseSource.Name}");
-
-      foreach (var item in warehouseSource.Items) Console.WriteLine($"  {item.Resource.Name}: {item.Amount} ед.");
     }
 
     foreach (var enterprise in routesEnterprises)
     {
       enterprise.CheckRecipeResource();
+
       if (enterprise.HasAllResourcesForRecipe)
       {
-        enterprise.RequiredResourcesForRecipe = [];
+        enterprise.Status = EnterpriseStatus.Operational;
+
         foreach (var warehouse in enterprise.WarehouseSource) warehouse.DeductStock();
       }
       else
       {
-        enterprise.RequiredResourcesForRecipe = [];
-        foreach (var warehouse in enterprise.WarehouseSource) warehouse.TempStock.Clear();
+        enterprise.Status = EnterpriseStatus.NoResources;
       }
+
+      enterprise.RequiredResourcesForRecipe = [];
+
+      foreach (var warehouse in enterprise.WarehouseSource) warehouse.TempStock.Clear();
 
       enterprise.WarehouseSource = [];
     }
