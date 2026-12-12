@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createConnection } from "../services/signalR.ts";
-import { useAppDispatch, useAppSelector } from "../store/hook.ts";
+import { useAppDispatch } from "../store/hook.ts";
 import Header from "./layout/header.tsx";
 import Main from "./layout/main.tsx";
 import {
@@ -11,7 +11,6 @@ import {
 } from "../store/slices/corporation-slice.ts";
 import {
   fetchGameData,
-  startGameAction,
   updateDepositRemainingReserves,
 } from "../store/slices/game-slice.ts";
 import type { EnterpriseStatus, Item } from "../types/types.ts";
@@ -19,7 +18,6 @@ import {
   fetchLogisticsPositions,
   fetchLogisticsRoutes,
 } from "../store/slices/logistics-slice.ts";
-import api from "../utils/api.ts";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -27,8 +25,6 @@ function App() {
   const [startupStatus, setStartupStatus] = useState<
     "loading" | "ready" | "failed"
   >("loading");
-
-  const { isGameStarted } = useAppSelector((state) => state.gameSlice);
 
   useEffect(() => {
     let active = true;
@@ -106,12 +102,6 @@ function App() {
     };
   }, [dispatch]);
 
-  const startGame = () => {
-    api.post<{ isStarted: boolean }>("/api/game/start").then((res) => {
-      dispatch(startGameAction(res.data));
-    });
-  };
-
   if (startupStatus === "loading") {
     return (
       <div className="d-flex justify-content-center align-items-center vh-100">
@@ -126,21 +116,6 @@ function App() {
       <div className="alert alert-danger m-3" role="alert">
         Не удалось загрузить данные игры. Обнови страницу, чтобы повторить.
       </div>
-    );
-  }
-
-  if (!isGameStarted) {
-    return (
-      <main className="min-vh-100 d-flex align-items-center justify-content-center p-3">
-        <button
-          type="button"
-          className="btn btn-primary btn-lg rounded-pill px-5 py-3 shadow d-inline-flex align-items-center gap-2"
-          onClick={startGame}
-        >
-          <i className="bi bi-play-fill fs-4" aria-hidden="true" />
-          Начать игру
-        </button>
-      </main>
     );
   }
 

@@ -189,7 +189,7 @@ export type GameData = {
   deposits: Deposit[];
   resources: Resource[];
   equipments: Equipment[];
-  isGameStarted: boolean;
+  isStarted: boolean;
 };
 
 export type LogisticsRoute = {

@@ -55,5 +55,11 @@ public class GameEndpoints
         isStarted
       });
     });
+
+    app.MapPost("/api/game/pause", (Game game) =>
+    {
+      game.Pause();
+      return Results.Ok(new { isStarted = game.IsStarted });
+    });
   }
 }

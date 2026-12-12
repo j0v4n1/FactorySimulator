@@ -5,6 +5,8 @@ namespace FactorySimulator.Core;
 
 public class Game
 {
+  private volatile bool _isStarted;
+
   public Game()
   {
     ConstructionSystem = new ConstructionSystem(Corporation);
@@ -20,7 +22,7 @@ public class Game
   public DepositSystem DepositSystem { get; }
   public GameData GameData { get; private set; }
   public LogisticsSystem LogisticsSystem { get; }
-  public bool IsStarted { get; private set; }
+  public bool IsStarted => _isStarted;
 
   public void LoadGameData(GameData gameData)
   {
@@ -35,6 +37,11 @@ public class Game
 
   public void Start()
   {
-    IsStarted = true;
+    _isStarted = true;
+  }
+
+  public void Pause()
+  {
+    _isStarted = false;
   }
 }

@@ -69,7 +69,7 @@ const gameSlice = createSlice({
         state.deposits = action.payload.deposits;
         state.resources = action.payload.resources;
         state.equipments = action.payload.equipments;
-        state.isGameStarted = action.payload.isGameStarted;
+        state.isGameStarted = action.payload.isStarted;
       },
     );
 
@@ -130,7 +130,7 @@ const gameSlice = createSlice({
         }
       });
     },
-    startGameAction: (state, action: PayloadAction<{ isStarted: boolean }>) => {
+    setGameRunning: (state, action: PayloadAction<{ isStarted: boolean }>) => {
       state.isGameStarted = action.payload.isStarted;
     },
   },
@@ -139,6 +139,6 @@ export const {
   updateDepositStatus,
   addDepositEnterpriseId,
   updateDepositRemainingReserves,
-  startGameAction,
+  setGameRunning,
 } = gameSlice.actions;
 export default gameSlice.reducer;
