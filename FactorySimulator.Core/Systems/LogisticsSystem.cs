@@ -3,15 +3,9 @@ using FactorySimulator.Core.Enum;
 
 namespace FactorySimulator.Core.Systems;
 
-public class LogisticsSystem
+public class LogisticsSystem(Corporation corporation)
 {
-  public LogisticsSystem(Corporation corporation)
-  {
-    Corporation = corporation;
-  }
-
-  private Corporation Corporation { get; }
-
+  private Corporation Corporation { get; } = corporation;
 
   public void RouteFromEnterpriseToWarehouse()
   {
@@ -54,13 +48,14 @@ public class LogisticsSystem
       }
 
       var productionAmount = (int)(logisticsRoute.FractionalRemainder + totalResourceProduction * multiplier);
-      logisticsRoute.FractionalRemainder +=
-        totalResourceProduction * multiplier - productionAmount;
 
       var freeSpace = warehouseTarget.TotalRemainingCapacity();
 
-      if (freeSpace < productionAmount)
+      if (freeSpace < productionAmount || freeSpace == 0)
         continue;
+
+      logisticsRoute.FractionalRemainder +=
+        totalResourceProduction * multiplier - productionAmount;
 
       var extractedAmount = enterpriseSource.Extract(deposit, productionAmount);
 

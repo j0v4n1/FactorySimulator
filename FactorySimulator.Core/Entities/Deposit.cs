@@ -34,19 +34,18 @@ public class Deposit
   public bool IsOwned { get; set; }
   public bool IsLeased { get; set; }
   public Enterprise? Enterprise { get; set; }
-  public bool IsAvailableExtraction { get; private set; } = true;
+  public bool IsAvailableExtraction => RemainingReserves > 0;
 
   public void Extract(int amount)
   {
     if (RemainingReserves >= amount && RemainingReserves != 0)
     {
       RemainingReserves -= amount;
+
       return;
     }
 
     RemainingReserves = 0;
-
-    IsAvailableExtraction = false;
   }
 
 }

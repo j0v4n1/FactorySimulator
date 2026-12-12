@@ -78,6 +78,11 @@ public class Enterprise
     var amount = (int)Math.Min(requestedAmount, deposit.RemainingReserves);
     deposit.Extract(amount);
 
+    if (!deposit.IsAvailableExtraction)
+    {
+      Status = EnterpriseStatus.NoResources;
+    }
+
     return amount;
   }
 
