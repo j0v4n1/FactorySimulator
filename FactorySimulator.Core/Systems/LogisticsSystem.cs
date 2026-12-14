@@ -11,58 +11,85 @@ public class LogisticsSystem(Corporation corporation)
   {
     foreach (var corporationEnterprise in Corporation.Enterprises)
     {
-      var logisticsRoute =
-        Corporation.EnterpriseToWarehouseRoutes.FirstOrDefault(lr => corporationEnterprise.Id == lr.Source.Id);
 
-      if (logisticsRoute is null) continue;
+      var logisticsRoutes =
+      Corporation.EnterpriseToWarehouseRoutes.Where(lr => corporationEnterprise.Id == lr.Source.Id && lr.Target.TotalRemainingCapacity() > 0).ToList();
 
-      var enterpriseSource = logisticsRoute.Source;
+      var availableRoutesCount = logisticsRoutes.Count;
 
-      var totalResourceProduction = enterpriseSource.Equipment.ProductionPerSecond * enterpriseSource.EquipmentCount;
+      if (availableRoutesCount == 0) continue;
 
-      var deposit = enterpriseSource.Deposit;
+      var rawProduction = corporationEnterprise.Equipment.ProductionPerSecond * corporationEnterprise.EquipmentCount;
 
-      if (deposit is null) continue;
+      var (baseAmountPerRoute, remainder) = Math.DivRem(rawProduction, availableRoutesCount);
 
-      var resource = deposit.Resource;
-
-      if (!logisticsRoute.Resources.Contains(resource))
-        throw new Exception("Ресурс в маршруте не совпадает с ресурсом у предприятия");
-
-      var warehouseTarget = logisticsRoute.Target;
-
-      var multiplier = warehouseTarget.Distance switch
+      foreach (var logisticsRoute in logisticsRoutes)
       {
-        Distance.Near => 1,
-        Distance.Medium => 0.5,
-        Distance.Far => 0.25,
-        _ => throw new ArgumentOutOfRangeException(nameof(warehouseTarget.Distance))
-      };
+        var enterpriseSource = logisticsRoute.Source;
 
-      if (enterpriseSource.Status != EnterpriseStatus.Operational) continue;
+        var deposit = enterpriseSource.Deposit;
 
-      if (!deposit.IsAvailableExtraction)
-      {
-        enterpriseSource.Status = EnterpriseStatus.NoResources;
-        continue;
+        if (deposit is null) continue;
+
+        var resource = deposit.Resource;
+
+        if (!logisticsRoute.Resources.Contains(resource))
+          throw new Exception("Ресурс в маршруте не совпадает с ресурсом у предприятия");
+
+        var warehouseTarget = logisticsRoute.Target;
+
+        var multiplier = warehouseTarget.Distance switch
+        {
+          Distance.Near => 1,
+          Distance.Medium => 0.5,
+          Distance.Far => 0.25,
+          _ => throw new ArgumentOutOfRangeException(nameof(warehouseTarget.Distance))
+        };
+
+        if (enterpriseSource.Status != EnterpriseStatus.Operational) continue;
+
+        if (!deposit.IsAvailableExtraction)
+        {
+          enterpriseSource.Status = EnterpriseStatus.NoResources;
+          continue;
+        }
+
+        var productionAmount = 0;
+        var amount = 0;
+
+        if (remainder > 0)
+        {
+          amount = baseAmountPerRoute + 1;
+          remainder--;
+        }
+        else
+        {
+          amount = baseAmountPerRoute;
+        }
+
+        productionAmount = (int)(logisticsRoute.FractionalRemainder + amount * multiplier);
+
+        var extractableAmount = deposit.GetExtractableAmount(productionAmount);
+
+        var freeSpace = warehouseTarget.TotalRemainingCapacity();
+
+        var amountToAdd = Math.Min(freeSpace, extractableAmount);
+
+        if (freeSpace == 0)
+          continue;
+
+        var extractedAmount = enterpriseSource.Extract(deposit, amountToAdd);
+
+        logisticsRoute.FractionalRemainder +=
+          amount * multiplier - productionAmount;
+
+        if (extractedAmount > 0)
+        {
+          warehouseTarget.AddResource(resource, extractedAmount);
+        }
       }
-
-      var productionAmount = (int)(logisticsRoute.FractionalRemainder + totalResourceProduction * multiplier);
-
-      var extractableAmount = deposit.GetExtractableAmount(productionAmount);
-
-      var freeSpace = warehouseTarget.TotalRemainingCapacity();
-
-      if (freeSpace < extractableAmount || freeSpace == 0)
-        continue;
-        
-      var extractedAmount = enterpriseSource.Extract(deposit, extractableAmount);
-
-      logisticsRoute.FractionalRemainder +=
-        totalResourceProduction * multiplier - productionAmount;
-
-      warehouseTarget.AddResource(resource, extractedAmount);
     }
+
   }
 
   public void RouteFromWarehouseToEnterprise()
