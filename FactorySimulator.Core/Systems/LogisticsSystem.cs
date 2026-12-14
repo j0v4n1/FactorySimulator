@@ -94,86 +94,82 @@ public class LogisticsSystem(Corporation corporation)
 
   public void RouteFromWarehouseToEnterprise()
   {
-    List<Enterprise> routesEnterprises = [];
-    List<Warehouse> routesWarehouses = [];
-
-    foreach (var warehouse in Corporation.Warehouses)
+    foreach (var enterprise in Corporation.Enterprises.Where(e => (e.Status == EnterpriseStatus.Operational || e.Status == EnterpriseStatus.NoResources) && e.Recipe.Inputs.Any()))
     {
-      var logisticsRoute = Corporation.WarehouseToEnterpriseRoutes.FirstOrDefault(lr => lr.Source.Id == warehouse.Id);
-
-      if (logisticsRoute is null) continue;
-
-      var warehouseSource = logisticsRoute.Source;
-
-      var enterpriseTarget = logisticsRoute.Target;
-
-      if (enterpriseTarget.Status != EnterpriseStatus.Operational &&
-       enterpriseTarget.Status != EnterpriseStatus.NoResources) continue;
-
-      if (!routesEnterprises.Contains(enterpriseTarget)) routesEnterprises.Add(enterpriseTarget);
-
-      if (!routesWarehouses.Contains(warehouseSource)) routesWarehouses.Add(warehouseSource);
+      var incomingRoutes = Corporation.WarehouseToEnterpriseRoutes.Where(el => el.Target == enterprise);
 
       var requiredRecipeResources = new List<ResourceAmount>();
 
-      foreach (var routeResource in logisticsRoute.Resources)
+      foreach (var item in enterprise.Recipe.Inputs)
       {
-        var recipeInput = enterpriseTarget.Recipe.Inputs
-          .FirstOrDefault(input => input.Resource.Id == routeResource.Id);
-
-        if (recipeInput is null)
-          continue;
-
         requiredRecipeResources.Add(
-          new ResourceAmount(routeResource, recipeInput.Amount * enterpriseTarget.EquipmentCount));
+          new ResourceAmount(item.Resource, item.Amount * enterprise.EquipmentCount));
       }
 
-      foreach (var requiredResource in requiredRecipeResources)
-      {
-        var item = warehouseSource.Items.FirstOrDefault(i => i.Resource.Id == requiredResource.Resource.Id);
+      var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, int Amount)>();
 
-        if (item is null || item.Amount < requiredResource.Amount)
-        {
-          continue;
-        }
-        else
-        {
-          if (!enterpriseTarget.RequiredResourcesForRecipe.Contains(requiredResource))
-          {
-            enterpriseTarget.AddRequiredResourcesForRecipe(requiredResource);
-          }
-        }
+      var hasAllResources = true;
+
+      foreach (var incomingRoute in incomingRoutes)
+      {
+
+        TryCollectResources(incomingRoute.Resources, incomingRoute.Source, deductionPlan, requiredRecipeResources);
+
       }
 
       foreach (var resourceAmount in requiredRecipeResources)
-        warehouseSource.AddResourcesToTempStock(
-          new ResourceAmount(resourceAmount.Resource, resourceAmount.Amount
-          ));
+      {
+        var sum = deductionPlan.Where(i => resourceAmount.Resource.Id == i.Resource.Id).Sum(r => r.Amount);
 
-      enterpriseTarget.WarehouseSource.Add(warehouseSource);
+        if (sum != resourceAmount.Amount)
+        {
+          hasAllResources = false;
+          break;
+        }
 
-    }
+      }
 
-    foreach (var enterprise in routesEnterprises)
-    {
-      enterprise.CheckRecipeResource();
-
-      if (enterprise.HasAllResourcesForRecipe)
+      if (hasAllResources)
       {
         enterprise.Status = EnterpriseStatus.Operational;
-
-        foreach (var warehouse in enterprise.WarehouseSource) warehouse.DeductStock();
+        DeductResources(deductionPlan);
       }
       else
       {
         enterprise.Status = EnterpriseStatus.NoResources;
       }
 
-      enterprise.RequiredResourcesForRecipe = [];
+    }
+  }
 
-      foreach (var warehouse in enterprise.WarehouseSource) warehouse.TempStock.Clear();
+  private void TryCollectResources(List<Resource> routeResources, Warehouse warehouseSource, List<(Warehouse Warehouse, Resource Resource, int Amount)> deductionPlan, List<ResourceAmount> requiredRecipeResources)
+  {
+    foreach (var itemInStock in warehouseSource.Items)
+    {
+      foreach (var requiredResource in requiredRecipeResources)
+      {
+        if (itemInStock.Resource.Id == requiredResource.Resource.Id)
+        {
+          if (!routeResources.Any(i => i.Id == requiredResource.Resource.Id)) continue;
+          var required = requiredResource.Amount;
+          var plannedAmount = deductionPlan.Where(i => i.Resource.Id == requiredResource.Resource.Id).Sum(i => i.Amount);
+          var remainingToFind = required - plannedAmount;
+          var amount = Math.Min(itemInStock.Amount, remainingToFind);
+          if (amount == 0) continue;
+          deductionPlan.Add((warehouseSource, requiredResource.Resource, amount));
+        }
+      }
+    }
 
-      enterprise.WarehouseSource = [];
+  }
+
+  private void DeductResources(List<(Warehouse Warehouse, Resource Resource, int Amount)> deductionPlan)
+  {
+    foreach (var item in deductionPlan)
+    {
+      var resource = item.Warehouse.Items.Find(i => i.Resource.Id == item.Resource.Id);
+      if (resource is null) continue;
+      resource.Amount -= item.Amount;
     }
   }
 }
