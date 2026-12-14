@@ -48,4 +48,9 @@ public class Deposit
     RemainingReserves = 0;
   }
 
+  public int GetExtractableAmount(int requestedAmount)
+  {
+    return (int)Math.Min(requestedAmount, RemainingReserves);
+  }
+
 }

@@ -75,15 +75,14 @@ public class Enterprise
     if (Status != EnterpriseStatus.Operational || requestedAmount <= 0)
       return 0;
 
-    var amount = (int)Math.Min(requestedAmount, deposit.RemainingReserves);
-    deposit.Extract(amount);
+    deposit.Extract(requestedAmount);
 
     if (!deposit.IsAvailableExtraction)
     {
       Status = EnterpriseStatus.NoResources;
     }
 
-    return amount;
+    return requestedAmount;
   }
 
   public void CheckRecipeResource()

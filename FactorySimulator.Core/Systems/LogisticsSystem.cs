@@ -49,17 +49,17 @@ public class LogisticsSystem(Corporation corporation)
 
       var productionAmount = (int)(logisticsRoute.FractionalRemainder + totalResourceProduction * multiplier);
 
+      var extractableAmount = deposit.GetExtractableAmount(productionAmount);
+
       var freeSpace = warehouseTarget.TotalRemainingCapacity();
 
-      if (freeSpace < productionAmount || freeSpace == 0)
+      if (freeSpace < extractableAmount || freeSpace == 0)
         continue;
+        
+      var extractedAmount = enterpriseSource.Extract(deposit, extractableAmount);
 
       logisticsRoute.FractionalRemainder +=
         totalResourceProduction * multiplier - productionAmount;
-
-      var extractedAmount = enterpriseSource.Extract(deposit, productionAmount);
-
-      if (extractedAmount == 0) continue;
 
       warehouseTarget.AddResource(resource, extractedAmount);
     }
