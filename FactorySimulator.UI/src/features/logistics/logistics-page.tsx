@@ -22,7 +22,11 @@ import {
   NodeType,
   type Warehouse,
 } from "../../types/types.ts";
-import { addRoute, removeRoute } from "../../store/slices/logistics-slice.ts";
+import {
+  addRoute,
+  removeRoute,
+  updatePosition,
+} from "../../store/slices/logistics-slice.ts";
 import { resourceImages } from "../../data/resourcesImages.ts";
 import axios, { type AxiosResponse } from "axios";
 import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
@@ -239,7 +243,7 @@ export default function LogisticsPage() {
 
       if (axios.isAxiosError(err) && err.response?.data === "error_request") {
         setShowPowerAlert(true);
-        
+
         setTextAndTitlePowerAlert({
           title: "Некорректный запроса",
           text: "Не удалось удалить маршрут. Попробуй ещё раз.",
@@ -274,6 +278,16 @@ export default function LogisticsPage() {
                 positionX: node.position.x,
                 positionY: node.position.y,
                 nodeType: node.data.nodeType,
+              })
+              .then(() => {
+                dispatch(
+                  updatePosition({
+                    nodeId: node.id,
+                    x: node.position.x,
+                    y: node.position.y,
+                    nodeType: node.data.nodeType,
+                  }),
+                );
               })
               .catch(() => {
                 if (!prevNode) return;

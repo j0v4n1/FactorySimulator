@@ -4,7 +4,10 @@
   type PayloadAction,
 } from "@reduxjs/toolkit";
 import api from "../../utils/api.ts";
-import type { LogisticsNodePosition, LogisticsRoute } from "../../types/types.ts";
+import type {
+  LogisticsNodePosition,
+  LogisticsRoute,
+} from "../../types/types.ts";
 
 type LogisticsState = {
   routes: LogisticsRoute[];
@@ -59,8 +62,20 @@ const logisticsSlice = createSlice({
     removeRoute: (state, action: PayloadAction<string>) => {
       state.routes = state.routes.filter((r) => r.id !== action.payload);
     },
+    updatePosition: (state, action: PayloadAction<LogisticsNodePosition>) => {
+      const position = state.positions.find(
+        (p) => p.nodeId == action.payload.nodeId,
+      );
+      if (position !== undefined) {
+        position.x = action.payload.x;
+        position.y = action.payload.y;
+      } else {
+        state.positions.push(action.payload);
+      }
+    },
   },
 });
 
-export const { setRoutes, addRoute, removeRoute } = logisticsSlice.actions;
+export const { setRoutes, addRoute, removeRoute, updatePosition } =
+  logisticsSlice.actions;
 export default logisticsSlice.reducer;

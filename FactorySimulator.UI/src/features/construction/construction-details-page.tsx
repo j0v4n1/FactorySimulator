@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { useAppSelector } from "../../store/hook.ts";
 import { useMemo, useState } from "react";
 import ConfirmConstructionModal from "./confirm-construction-modal.tsx";
+import RecipeIngredientsTable from "./recipe-ingredients-table.tsx";
 import Popover from "react-bootstrap/Popover";
 import Button from "react-bootstrap/Button";
 import OverlayTrigger from "react-bootstrap/OverlayTrigger";
@@ -216,6 +217,12 @@ export default function ConstructionDetailsPage() {
             </ul>
           </div>
         ) : null}
+        {recipe && (
+          <RecipeIngredientsTable
+            inputs={recipe.inputs}
+            equipmentCount={equipmentCount}
+          />
+        )}
         <ul className="list-group list-group-flush">
           <li className="list-group-item d-flex justify-content-between">
             <span className="fw-bold">Показатель</span>{" "}
