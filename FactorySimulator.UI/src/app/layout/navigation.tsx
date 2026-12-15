@@ -4,6 +4,7 @@ const navigationItems = [
   { to: "/", icon: "bi-columns-gap", label: "Обзор" },
   { to: "/enterprises", icon: "bi-buildings", label: "Предприятия" },
   { to: "/construction", icon: "bi-hammer", label: "Строительство" },
+  { to: "/recipes", icon: "bi-book", label: "Рецепты" },
   { to: "/deposits", icon: "bi-image-alt", label: "Месторождения" },
   { to: "/logistics", icon: "bi-truck", label: "Логистика" },
   { to: "/warehouses", icon: "bi-box-seam", label: "Склады" },

@@ -15,6 +15,7 @@ import EnergyStationDetailsPage from "../features/energy/energy-station-details-
 import ConnectEnterprisePage from "../features/energy/connect-enterprise-page.tsx";
 import LogisticsPage from "../features/logistics/logistics-page.tsx";
 import MarketPage from "../features/market/market-page.tsx";
+import RecipesPage from "../features/recipes/recipes-page.tsx";
 
 export default function AppRoutes() {
   return (
@@ -23,6 +24,7 @@ export default function AppRoutes() {
       <Route path="/enterprises" element={<EnterprisesPage />} />
       <Route path="/enterprises/:id" element={<EnterpriseDetailsPage />} />
       <Route path="/construction" element={<ConstructionCatalogPage />} />
+      <Route path="/recipes" element={<RecipesPage />} />
       <Route path="/construction/:id" element={<ConstructionDetailsPage />} />
       <Route path="/deposits/*" element={<DepositsPage />} />
       <Route path="/deposits/:id" element={<DepositDetailsPage />} />
