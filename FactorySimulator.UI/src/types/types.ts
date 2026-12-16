@@ -9,6 +9,8 @@ export enum EnterpriseStatus {
   Paused,
   NoResources,
   AwaitingPowerConnection,
+  NoWarehouseSpace,
+  NoRoutes,
 }
 
 export enum ConstructionCategory {
@@ -220,6 +222,8 @@ export const statusLabel: Record<EnterpriseStatus, string> = {
   2: "Остановлено",
   3: "Нет ресурсов",
   4: "Ожидает подключения",
+  5: "Нет места на складе",
+  6: "Нет маршрутов",
 };
 
 export const statusBadge: Record<EnterpriseStatus, string> = {
@@ -228,6 +232,8 @@ export const statusBadge: Record<EnterpriseStatus, string> = {
   2: "warning",
   3: "danger",
   4: "warning",
+  5: "danger",
+  6: "warning",
 };
 
 export type WarehousePost = {

@@ -6,5 +6,7 @@ public enum EnterpriseStatus
   Operational,
   Paused,
   NoResources,
-  AwaitingPowerConnection
+  AwaitingPowerConnection,
+  NoWarehouseSpace,
+  NoRoutes
 }
