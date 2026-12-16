@@ -8,5 +8,6 @@ public enum EnterpriseStatus
   NoResources,
   AwaitingPowerConnection,
   NoWarehouseSpace,
-  NoRoutes
+  NoRoutes,
+  NoPower
 }

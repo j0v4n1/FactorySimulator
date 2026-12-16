@@ -9,7 +9,12 @@ public class LogisticsSystem(Corporation corporation)
 
   public void Tick()
   {
-    foreach (var enterprise in Corporation.Enterprises)
+    foreach (var enterprise in Corporation.Enterprises.Where(e => e.Category == ConstructionCategory.Energy))
+    {
+      ProcessEnergyRoutes(enterprise);
+    }
+
+    foreach (var enterprise in Corporation.Enterprises.Where(e => e.Category != ConstructionCategory.Energy))
     {
       switch (enterprise.Category)
       {
@@ -19,15 +24,27 @@ public class LogisticsSystem(Corporation corporation)
         case ConstructionCategory.Melting or ConstructionCategory.Production:
           ProcessProductionRoutes(enterprise);
           break;
-        case ConstructionCategory.Energy:
-          break;
       }
     }
   }
 
   private void ProcessExtractionRoutes(Enterprise enterprise)
   {
-    if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoWarehouseSpace or EnterpriseStatus.NoRoutes)) return;
+    if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoWarehouseSpace or EnterpriseStatus.NoRoutes or EnterpriseStatus.NoPower)) return;
+
+    if (!enterprise.IsConnect) return;
+
+    var energyStation = enterprise.PowerSupplyStation;
+
+    if (energyStation is null) return;
+
+    if (energyStation.Status != EnterpriseStatus.Operational)
+    {
+      enterprise.Status = EnterpriseStatus.NoPower;
+      return;
+    }
+
+    enterprise.Status = EnterpriseStatus.Operational;
 
     var outgoingRoutes = Corporation.EnterpriseToWarehouseRoutes.Where(outgoingRoute => enterprise.Id == outgoingRoute.Source.Id).ToList();
 
@@ -87,11 +104,28 @@ public class LogisticsSystem(Corporation corporation)
 
   private void ProcessProductionRoutes(Enterprise enterprise)
   {
-    if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoWarehouseSpace or EnterpriseStatus.NoRoutes)) return;
+    if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoWarehouseSpace or EnterpriseStatus.NoRoutes or EnterpriseStatus.NoPower)) return;
+
+    if (!enterprise.IsConnect) return;
+
+    var energyStation = enterprise.PowerSupplyStation;
+
+    if (energyStation is null) return;
+
+    if (energyStation.Status != EnterpriseStatus.Operational)
+    {
+      enterprise.Status = EnterpriseStatus.NoPower;
+      return;
+    }
+
+    enterprise.Status = EnterpriseStatus.Operational;
+
     var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
+
     var deliveryPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
 
     var incomingRoutes = Corporation.WarehouseToEnterpriseRoutes.Where(el => el.Target == enterprise).ToList();
+
     if (incomingRoutes.Count == 0)
     {
       enterprise.Status = EnterpriseStatus.NoRoutes;
@@ -149,6 +183,37 @@ public class LogisticsSystem(Corporation corporation)
 
     enterprise.Status = EnterpriseStatus.Operational;
 
+  }
+
+  private void ProcessEnergyRoutes(Enterprise enterprise)
+  {
+    if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoRoutes)) return;
+
+    var incomingRoutes = Corporation.WarehouseToEnterpriseRoutes.Where(el => el.Target == enterprise).ToList();
+
+    if (incomingRoutes.Count == 0)
+    {
+      enterprise.Status = EnterpriseStatus.NoRoutes;
+      return;
+    }
+
+    var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
+
+    var requiredResources = CreateRequiredRecipeResourcesList(enterprise, enterprise.EquipmentCount);
+
+    FillDeductionPlan(incomingRoutes, requiredResources, deductionPlan);
+
+    var equipmentCountByResources = CalculateEquipmentCountByResources(enterprise.Recipe, deductionPlan);
+
+    if (equipmentCountByResources < enterprise.EquipmentCount)
+    {
+      enterprise.Status = EnterpriseStatus.NoResources;
+      return;
+    }
+
+    DeductResources(deductionPlan);
+
+    enterprise.Status = EnterpriseStatus.Operational;
   }
 
   private void TryCollectResources(List<Resource> routeResources, Warehouse warehouseSource, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan, List<ResourceAmount> requiredRecipeResources)
