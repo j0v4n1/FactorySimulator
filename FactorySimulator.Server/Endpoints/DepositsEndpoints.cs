@@ -10,85 +10,85 @@ namespace FactorySimulator.Server.Endpoints;
 
 public class DepositsEndpoints
 {
-  private static async Task<IResult> HandleDepositTransaction(AppDbContext db, JsonElement body, Game game,
-    IHubContext<GameHub> hubContext, DepositOperationType type)
-  {
-    if (body.ValueKind != JsonValueKind.Object ||
-        !body.TryGetProperty("id", out var idElement) ||
-        idElement.ValueKind != JsonValueKind.String ||
-        !idElement.TryGetGuid(out var depositId))
-      return Results.BadRequest("Укажи корректный ID месторождения");
-
-    var deposits = game.GameData.Deposits;
-    var depositObject = deposits.FirstOrDefault(d => d.Id == depositId);
-    if (depositObject is null) return Results.BadRequest();
-
-    var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == depositId);
-    if (depositModel is null) return Results.BadRequest("Не найдено месторождение в БД по ID");
-
-    if (type == DepositOperationType.Rent)
+    private static async Task<IResult> HandleDepositTransaction(AppDbContext db, JsonElement body, Game game,
+      IHubContext<GameHub> hubContext, DepositOperationType type)
     {
-      var canRent = game.DepositSystem.TryRentDeposit(
-        depositObject.RentPrice, depositObject
-      );
+        if (body.ValueKind != JsonValueKind.Object ||
+            !body.TryGetProperty("id", out var idElement) ||
+            idElement.ValueKind != JsonValueKind.String ||
+            !idElement.TryGetGuid(out var depositId))
+            return Results.BadRequest("Укажи корректный ID месторождения");
 
-      if (!canRent) return Results.BadRequest();
+        var deposits = game.GameData.Deposits;
+        var depositObject = deposits.FirstOrDefault(d => d.Id == depositId);
+        if (depositObject is null) return Results.BadRequest();
 
-      depositModel.IsLeased = true;
+        var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == depositId);
+        if (depositModel is null) return Results.BadRequest("Не найдено месторождение в БД по ID");
 
-      await db.SaveChangesAsync();
+        if (type == DepositOperationType.Rent)
+        {
+            var canRent = game.DepositSystem.TryRentDeposit(
+              depositObject.RentPrice, depositObject
+            );
 
-      game.Corporation.Spend(depositObject.RentPrice);
+            if (!canRent) return Results.BadRequest();
 
-      game.DepositSystem.RentDeposit(depositObject);
+            depositModel.IsLeased = true;
 
-      await hubContext.Clients.All.SendAsync(
-        "BalanceUpdated",
-        game.Corporation.Balance
-      );
+            await db.SaveChangesAsync();
 
-      return Results.Ok(new { isLeased = true });
+            game.Corporation.Spend(depositObject.RentPrice);
+
+            game.DepositSystem.RentDeposit(depositObject);
+
+            await hubContext.Clients.All.SendAsync(
+              "BalanceUpdated",
+              game.Corporation.Balance
+            );
+
+            return Results.Ok(new { isLeased = true });
+        }
+
+        if (type == DepositOperationType.Purchase)
+        {
+            var canPurchase = game.DepositSystem.TryPurchaseDeposit(
+              depositObject.PurchasePrice, depositObject
+            );
+
+            if (!canPurchase) return Results.BadRequest();
+
+            depositModel.IsOwned = true;
+
+            await db.SaveChangesAsync();
+
+            game.Corporation.Spend(depositObject.PurchasePrice);
+
+            game.DepositSystem.PurchaseDeposit(depositObject);
+
+            await hubContext.Clients.All.SendAsync(
+              "BalanceUpdated",
+              game.Corporation.Balance
+            );
+
+            return Results.Ok(new { isOwned = true });
+        }
+
+        return Results.BadRequest("Ошибка обработчика");
     }
 
-    if (type == DepositOperationType.Purchase)
+    public static void MapEndpoints(WebApplication app)
     {
-      var canPurchase = game.DepositSystem.TryPurchaseDeposit(
-        depositObject.PurchasePrice, depositObject
-      );
+        app.MapPost("/api/deposits/rent", async (AppDbContext db, JsonElement body, Game game,
+          IHubContext<GameHub> hubContext) =>
+        {
+            return await HandleDepositTransaction(db, body, game, hubContext, DepositOperationType.Rent);
+        });
 
-      if (!canPurchase) return Results.BadRequest();
-
-      depositModel.IsOwned = true;
-
-      await db.SaveChangesAsync();
-
-      game.Corporation.Spend(depositObject.PurchasePrice);
-
-      game.DepositSystem.PurchaseDeposit(depositObject);
-
-      await hubContext.Clients.All.SendAsync(
-        "BalanceUpdated",
-        game.Corporation.Balance
-      );
-
-      return Results.Ok(new { isOwned = true });
+        app.MapPost("/api/deposits/purchase", async (AppDbContext db, JsonElement body, Game game,
+          IHubContext<GameHub> hubContext) =>
+        {
+            return await HandleDepositTransaction(db, body, game, hubContext, DepositOperationType.Purchase);
+        });
     }
-
-    return Results.BadRequest("Ошибка обработчика");
-  }
-
-  public static void MapEndpoints(WebApplication app)
-  {
-    app.MapPost("/api/deposits/rent", async (AppDbContext db, JsonElement body, Game game,
-      IHubContext<GameHub> hubContext) =>
-    {
-      return await HandleDepositTransaction(db, body, game, hubContext, DepositOperationType.Rent);
-    });
-
-    app.MapPost("/api/deposits/purchase", async (AppDbContext db, JsonElement body, Game game,
-      IHubContext<GameHub> hubContext) =>
-    {
-      return await HandleDepositTransaction(db, body, game, hubContext, DepositOperationType.Purchase);
-    });
-  }
 }

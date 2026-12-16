@@ -4,8 +4,8 @@ namespace FactorySimulator.Server.Contracts;
 
 public class BuildWarehouseRequest
 {
-  public Guid Id { get; set; }
-  public Guid? EnterpriseId { get; set; }
+    public Guid Id { get; set; }
+    public Guid? EnterpriseId { get; set; }
 
-  public Distance Distance { get; set; }
+    public Distance Distance { get; set; }
 }

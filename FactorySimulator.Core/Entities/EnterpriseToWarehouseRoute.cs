@@ -6,8 +6,8 @@ public class EnterpriseToWarehouseRoute(
   Warehouse warehouse,
   List<Resource> resources)
 {
-  public Guid RouteId { get; set; } = routeId;
-  public Enterprise Source { get; set; } = enterprise;
-  public Warehouse Target { get; set; } = warehouse;
-  public List<Resource> Resources { get; set; } = resources;
+    public Guid RouteId { get; set; } = routeId;
+    public Enterprise Source { get; set; } = enterprise;
+    public Warehouse Target { get; set; } = warehouse;
+    public List<Resource> Resources { get; set; } = resources;
 }

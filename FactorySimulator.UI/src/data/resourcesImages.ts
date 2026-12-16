@@ -18,6 +18,7 @@ import electricity from "../assets/resources/electricity.png";
 import stone_brick from "../assets/resources/stone_brick.png";
 import water from "../assets/resources/water.png";
 import wooden_boards from "../assets/resources/wooden_boards.png";
+import repair_pack from "../assets/resources/repair_pack.png";
 
 export const resourceImages: Record<string, string> = {
   coal,
@@ -40,4 +41,5 @@ export const resourceImages: Record<string, string> = {
   stone_brick,
   water,
   wooden_boards,
+  repair_pack
 };

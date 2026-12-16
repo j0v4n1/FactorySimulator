@@ -10,68 +10,68 @@ namespace FactorySimulator.Server.Endpoints;
 
 public static class WarehouseEndpoints
 {
-  public static void MapEndpoints(WebApplication app)
-  {
-    app.MapPost("api/warehouses/build", async (AppDbContext db, BuildWarehouseRequest buildWarehouseRequest,
-      Game game,
-      IHubContext<GameHub> hubContext) =>
+    public static void MapEndpoints(WebApplication app)
     {
-      var warehouseTypes = game.GameData.WarehouseTypes;
+        app.MapPost("api/warehouses/build", async (AppDbContext db, BuildWarehouseRequest buildWarehouseRequest,
+          Game game,
+          IHubContext<GameHub> hubContext) =>
+        {
+            var warehouseTypes = game.GameData.WarehouseTypes;
 
-      var warehouse = warehouseTypes.FirstOrDefault(wm => wm.Id == buildWarehouseRequest.Id);
+            var warehouse = warehouseTypes.FirstOrDefault(wm => wm.Id == buildWarehouseRequest.Id);
 
-      if (warehouse is null) return Results.BadRequest();
+            if (warehouse is null) return Results.BadRequest();
 
-      var multiplier = buildWarehouseRequest.Distance switch
-      {
-        Distance.Near => 1m,
-        Distance.Medium => 0.7m,
-        Distance.Far => 0.5m,
-        _ => 1m
-      };
+            var multiplier = buildWarehouseRequest.Distance switch
+            {
+                Distance.Near => 1m,
+                Distance.Medium => 0.7m,
+                Distance.Far => 0.5m,
+                _ => 1m
+            };
 
-      var total = warehouse.RentPrice * multiplier;
+            var total = warehouse.RentPrice * multiplier;
 
-      var canBuild =
-        game.WarehouseSystem.TryBuildWarehouse(buildWarehouseRequest.Distance, total ?? 0m);
+            var canBuild =
+          game.WarehouseSystem.TryBuildWarehouse(buildWarehouseRequest.Distance, total ?? 0m);
 
-      if (!canBuild) return Results.BadRequest();
+            if (!canBuild) return Results.BadRequest();
 
-      game.Corporation.Spend(total ?? 0m);
+            game.Corporation.Spend(total ?? 0m);
 
-      var enterprise = buildWarehouseRequest.EnterpriseId == null
-        ? null
-        : game.Corporation.Enterprises.First(e => e.Id == buildWarehouseRequest.EnterpriseId);
+            var enterprise = buildWarehouseRequest.EnterpriseId == null
+          ? null
+          : game.Corporation.Enterprises.First(e => e.Id == buildWarehouseRequest.EnterpriseId);
 
-      var newWarehouse = game.WarehouseSystem.BuildWarehouse(warehouse.Name,
-        warehouse.Type,
-        warehouse.Size,
-        enterprise, warehouse.Capacity, buildWarehouseRequest.Distance,
-        warehouse.RentPrice,
-        warehouse.BuildPrice);
+            var newWarehouse = game.WarehouseSystem.BuildWarehouse(warehouse.Name,
+          warehouse.Type,
+          warehouse.Size,
+          enterprise, warehouse.Capacity, buildWarehouseRequest.Distance,
+          warehouse.RentPrice,
+          warehouse.BuildPrice);
 
-      var warehouseDbModel = new WarehouseModel
-      {
-        Id = newWarehouse.Id,
-        Name = newWarehouse.Name,
-        Type = newWarehouse.TypeEnum,
-        Size = newWarehouse.Size,
-        EnterpriseId = newWarehouse.Enterprise?.Id,
-        Capacity = newWarehouse.Capacity,
-        RentPrice = newWarehouse.RentPrice,
-        BuildPrice = newWarehouse.BuildPrice,
-        Distance = newWarehouse.Distance
-      };
+            var warehouseDbModel = new WarehouseModel
+            {
+                Id = newWarehouse.Id,
+                Name = newWarehouse.Name,
+                Type = newWarehouse.TypeEnum,
+                Size = newWarehouse.Size,
+                EnterpriseId = newWarehouse.Enterprise?.Id,
+                Capacity = newWarehouse.Capacity,
+                RentPrice = newWarehouse.RentPrice,
+                BuildPrice = newWarehouse.BuildPrice,
+                Distance = newWarehouse.Distance
+            };
 
-      await db.Warehouses.AddAsync(warehouseDbModel);
-      await db.SaveChangesAsync();
+            await db.Warehouses.AddAsync(warehouseDbModel);
+            await db.SaveChangesAsync();
 
-      await hubContext.Clients.All.SendAsync(
-        "BalanceUpdated",
-        game.Corporation.Balance
-      );
+            await hubContext.Clients.All.SendAsync(
+          "BalanceUpdated",
+          game.Corporation.Balance
+        );
 
-      return Results.Ok(newWarehouse);
-    });
-  }
+            return Results.Ok(newWarehouse);
+        });
+    }
 }

@@ -2,6 +2,6 @@
 
 public enum WarehouseTypeEnum
 {
-  Rent,
-  Owned
+    Rent,
+    Owned
 }

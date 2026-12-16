@@ -2,6 +2,6 @@
 
 public enum DepositOperationType
 {
-  Rent,
-  Purchase
+    Rent,
+    Purchase
 }

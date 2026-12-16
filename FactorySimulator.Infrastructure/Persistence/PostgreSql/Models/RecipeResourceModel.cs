@@ -2,6 +2,6 @@
 
 public class RecipeResourceModel
 {
-  public Guid ResourceId { get; set; }
-  public int Amount { get; set; }
+    public Guid ResourceId { get; set; }
+    public int Amount { get; set; }
 }

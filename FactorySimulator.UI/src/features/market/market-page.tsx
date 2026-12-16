@@ -48,7 +48,7 @@ export default function MarketPage() {
 
   return (
     <main className="page-scroll-common flex-grow-1" style={{ minWidth: 0 }}>
-      <div className="container-fluid px-0 py-4">
+      <div className="container-fluid px-0 pb-4">
         <header className="mb-4">
           <h1 className="h3 mb-2">Рынок</h1>
           <p className="text-body-secondary mb-0">

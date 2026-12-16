@@ -2,7 +2,7 @@
 
 public enum WarehouseSize
 {
-  Small,
-  Medium,
-  Large
+    Small,
+    Medium,
+    Large
 }

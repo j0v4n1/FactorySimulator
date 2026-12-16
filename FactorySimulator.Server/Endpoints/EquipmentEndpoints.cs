@@ -4,13 +4,13 @@ namespace FactorySimulator.Server.Endpoints;
 
 public static class EquipmentEndpoints
 {
-  public static void MapEndpoints(WebApplication app)
-  {
-    app.MapGet("/api/equipments", (Game game) =>
+    public static void MapEndpoints(WebApplication app)
     {
-      var equipments = game.GameData.Equipments;
+        app.MapGet("/api/equipments", (Game game) =>
+        {
+            var equipments = game.GameData.Equipments;
 
-      return Results.Ok(new { equipments });
-    });
-  }
+            return Results.Ok(new { equipments });
+        });
+    }
 }

@@ -2,8 +2,8 @@
 
 public enum ConstructionCategory
 {
-  Extraction,
-  Production,
-  Energy,
-  Melting
+    Extraction,
+    Production,
+    Energy,
+    Melting
 }

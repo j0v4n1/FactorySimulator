@@ -14,13 +14,13 @@ public class WarehouseType(
   decimal? buildPrice)
 
 {
-  public Guid Id { get; set; } = id;
-  public string Name { get; set; } = name;
-  public WarehouseTypeEnum Type { get; set; } = type;
-  public WarehouseSize Size { get; set; } = size;
-  public string? Benefit { get; set; } = benefit;
-  public List<ResourceAmount>? ConstructionResources { get; set; } = constructionResources;
-  public int Capacity { get; set; } = capacity;
-  public decimal? RentPrice { get; set; } = rentPrice;
-  public decimal? BuildPrice { get; set; } = buildPrice;
+    public Guid Id { get; set; } = id;
+    public string Name { get; set; } = name;
+    public WarehouseTypeEnum Type { get; set; } = type;
+    public WarehouseSize Size { get; set; } = size;
+    public string? Benefit { get; set; } = benefit;
+    public List<ResourceAmount>? ConstructionResources { get; set; } = constructionResources;
+    public int Capacity { get; set; } = capacity;
+    public decimal? RentPrice { get; set; } = rentPrice;
+    public decimal? BuildPrice { get; set; } = buildPrice;
 }

@@ -1,5 +1,7 @@
+import { Button } from "react-bootstrap";
 import { resourceImages } from "../../data/resourcesImages.ts";
 import { formatNumber } from "../../utils/common-fn.ts";
+import { NavLink } from "react-router";
 
 export type MarketOffer = {
   id: string;
@@ -83,6 +85,9 @@ export default function MarketOfferRow({
           {formatNumber(revenue)} ₽
         </output>
       </div>
+      <NavLink to={offer.id}>
+        <Button className="mt-3">Покупка</Button>
+      </NavLink>
     </li>
   );
 }

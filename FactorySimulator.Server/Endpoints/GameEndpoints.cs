@@ -4,62 +4,62 @@ namespace FactorySimulator.Server.Endpoints;
 
 public class GameEndpoints
 {
-  public static void MapEndpoints(WebApplication app)
-  {
-    app.MapGet("/api/game", (Game game) =>
+    public static void MapEndpoints(WebApplication app)
     {
-      var recipes = game.GameData.Recipes;
-      var resources = game.GameData.Resources;
-      var warehouses = game.GameData.WarehouseTypes;
-      var depositsGameData = game.GameData.Deposits;
-      var equipments = game.GameData.Equipments;
-      var constructions = game.GameData.Constructions;
-      var isStarted = game.IsStarted;
-
-      var deposits = depositsGameData.Select(d =>
-      {
-        return new
+        app.MapGet("/api/game", (Game game) =>
         {
-          d.Id,
-          d.Name,
-          d.Description,
-          d.Resource,
-          d.TotalReserves,
-          d.RemainingReserves,
-          d.Distance,
-          d.RentPrice,
-          d.PurchasePrice,
-          d.IsOwned,
-          d.IsLeased,
-          EnterpriseId = d.Enterprise?.Id
-        };
-      });
-      return Results.Ok(new
-      {
-        recipes,
-        resources,
-        warehouses,
-        deposits,
-        equipments,
-        constructions,
-        isStarted
-      });
-    });
+            var recipes = game.GameData.Recipes;
+            var resources = game.GameData.Resources;
+            var warehouses = game.GameData.WarehouseTypes;
+            var depositsGameData = game.GameData.Deposits;
+            var equipments = game.GameData.Equipments;
+            var constructions = game.GameData.Constructions;
+            var isStarted = game.IsStarted;
 
-    app.MapPost("/api/game/start", (Game game) =>
-    {
-      game.Start();
-      var isStarted = game.IsStarted;
-      return Results.Ok(new
-      {
-        isStarted
-      });
-    });
+            var deposits = depositsGameData.Select(d =>
+        {
+              return new
+              {
+                  d.Id,
+                  d.Name,
+                  d.Description,
+                  d.Resource,
+                  d.TotalReserves,
+                  d.RemainingReserves,
+                  d.Distance,
+                  d.RentPrice,
+                  d.PurchasePrice,
+                  d.IsOwned,
+                  d.IsLeased,
+                  EnterpriseId = d.Enterprise?.Id
+              };
+          });
+            return Results.Ok(new
+            {
+                recipes,
+                resources,
+                warehouses,
+                deposits,
+                equipments,
+                constructions,
+                isStarted
+            });
+        });
 
-    app.MapPost("/api/game/pause", (Game game) =>
-    {
-      game.Pause();
-      return Results.Ok(new { isStarted = game.IsStarted });
-    });
-  }
+        app.MapPost("/api/game/start", (Game game) =>
+        {
+            game.Start();
+            var isStarted = game.IsStarted;
+            return Results.Ok(new
+            {
+                isStarted
+            });
+        });
+
+        app.MapPost("/api/game/pause", (Game game) =>
+        {
+            game.Pause();
+            return Results.Ok(new { isStarted = game.IsStarted });
+        });
+    }
 }

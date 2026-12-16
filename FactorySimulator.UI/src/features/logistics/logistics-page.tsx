@@ -30,6 +30,7 @@ import {
 import { resourceImages } from "../../data/resourcesImages.ts";
 import axios, { type AxiosResponse } from "axios";
 import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
+import WarehouseNodeLabel from "./warehouse-node-label.tsx";
 
 export default function LogisticsPage() {
   const enterprises = useAppSelector(
@@ -68,7 +69,7 @@ export default function LogisticsPage() {
         label: ReactNode;
         equipmentCount: number;
       }
-    | { nodeType: NodeType.Warehouse; label: string; capacity: number }
+    | { nodeType: NodeType.Warehouse; name: string; label: ReactNode; capacity: number }
   >;
 
   const makeRow = (row: LogisticsRow, y: number): LogisticsNode[] => {
@@ -76,9 +77,11 @@ export default function LogisticsPage() {
       return row.items.map((warehouse, index) => ({
         id: warehouse.id,
         position: { x: index * 240, y },
+        style: { width: 220, padding: "6px 8px" },
         data: {
           nodeType: NodeType.Warehouse,
-          label: warehouse.name,
+          name: warehouse.name,
+          label: <WarehouseNodeLabel warehouseId={warehouse.id} />,
           capacity: warehouse.capacity,
         },
       }));
@@ -337,7 +340,9 @@ export default function LogisticsPage() {
           <Modal.Header closeButton>Подтвердите подключение</Modal.Header>
           <Modal.Body className={"text-center"}>
             {sourceWarehouse?.name ?? sourceEnterprise?.name} →{" "}
-            {targetNode?.data.label}
+            {targetNode?.data.nodeType === NodeType.Warehouse
+              ? targetNode.data.name
+              : targetNode?.data.label}
             <Form.Group className="mt-3 text-start">
               <Form.Label>Ресурсы для перевозки</Form.Label>
 
