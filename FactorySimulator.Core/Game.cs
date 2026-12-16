@@ -31,8 +31,7 @@ public class Game
 
   public void Tick()
   {
-    LogisticsSystem.RouteFromWarehouseToEnterprise();
-    LogisticsSystem.RouteFromEnterpriseToWarehouse();
+    LogisticsSystem.Tick();
   }
 
   public void Start()

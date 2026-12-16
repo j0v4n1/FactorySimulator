@@ -70,7 +70,7 @@ public class Enterprise
     Status = status;
   }
 
-  public int Extract(Deposit deposit, int requestedAmount)
+  public decimal Extract(Deposit deposit, decimal requestedAmount)
   {
     if (Status != EnterpriseStatus.Operational || requestedAmount <= 0)
       return 0;

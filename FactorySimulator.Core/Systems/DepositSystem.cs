@@ -33,7 +33,7 @@ public class DepositSystem(Corporation corporation)
     }
   }
 
-  public void Extract(int amount, Guid id)
+  public void Extract(decimal amount, Guid id)
   {
     var deposit = corporation.Deposits.FirstOrDefault(d => d.Id == id);
     if (deposit?.RemainingReserves >= amount) deposit.RemainingReserves -= amount;

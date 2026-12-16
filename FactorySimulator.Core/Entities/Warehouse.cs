@@ -49,11 +49,11 @@ public class Warehouse
   public decimal? RentPrice { get; set; }
   public decimal? BuildPrice { get; set; }
   public List<ResourceAmount> Items { get; set; } = [];
-  private int AvailableCapacity { get; set; }
+  private decimal AvailableCapacity { get; set; }
   public bool IsAvailableAdding { get; set; } = true;
   public List<ResourceAmount> TempStock { get; set; } = [];
 
-  public void AddResource(Resource resource, int amount)
+  public void AddResource(Resource resource, decimal amount)
   {
     AvailableCapacity = Capacity - Items.Sum(item => item.Amount);
 
@@ -73,7 +73,7 @@ public class Warehouse
     Items.Add(new ResourceAmount(resource, amount));
   }
 
-  public int TotalRemainingCapacity()
+  public decimal TotalRemainingCapacity()
   {
     return Capacity - Items.Sum(item => item.Amount);
   }

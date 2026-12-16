@@ -5,7 +5,7 @@ namespace FactorySimulator.Core.Entities;
 public class Deposit
 {
   public Deposit(Guid id, string name, string description, Resource resource, long totalReserves,
-    long remainingReserves, Distance distance, decimal rentPrice, decimal purchasePrice, bool isOwned,
+    decimal remainingReserves, Distance distance, decimal rentPrice, decimal purchasePrice, bool isOwned,
     bool isLeased, Enterprise? enterprise)
   {
     Id = id;
@@ -27,7 +27,7 @@ public class Deposit
   public string Description { get; set; }
   public Resource Resource { get; set; }
   public long TotalReserves { get; set; }
-  public long RemainingReserves { get; set; }
+  public decimal RemainingReserves { get; set; }
   public Distance Distance { get; set; }
   public decimal RentPrice { get; set; }
   public decimal PurchasePrice { get; set; }
@@ -36,7 +36,7 @@ public class Deposit
   public Enterprise? Enterprise { get; set; }
   public bool IsAvailableExtraction => RemainingReserves > 0;
 
-  public void Extract(int amount)
+  public void Extract(decimal amount)
   {
     if (RemainingReserves >= amount && RemainingReserves != 0)
     {
@@ -48,9 +48,9 @@ public class Deposit
     RemainingReserves = 0;
   }
 
-  public int GetExtractableAmount(int requestedAmount)
+  public decimal GetExtractableAmount(decimal requestedAmount)
   {
-    return (int)Math.Min(requestedAmount, RemainingReserves);
+    return Math.Min(requestedAmount, RemainingReserves);
   }
 
 }

@@ -10,5 +10,4 @@ public class EnterpriseToWarehouseRoute(
   public Enterprise Source { get; set; } = enterprise;
   public Warehouse Target { get; set; } = warehouse;
   public List<Resource> Resources { get; set; } = resources;
-  public double FractionalRemainder { get; set; } = 0;
 }
