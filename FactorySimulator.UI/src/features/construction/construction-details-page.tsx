@@ -100,7 +100,7 @@ export default function ConstructionDetailsPage() {
     if (!outputResourceId) return [];
     return deposits.filter(
       (d) =>
-        d.isLeased && !d.enterpriseId && d.resource.id === outputResourceId,
+        d.isLeased && !d.facilityId && d.resource.id === outputResourceId,
     );
   }, [outputResourceId, deposits]);
 

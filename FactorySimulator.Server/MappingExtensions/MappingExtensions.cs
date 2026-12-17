@@ -116,31 +116,31 @@ public static class MappingExtensions
         );
     }
 
-    // ToEnterpriseDomain
-    public static Enterprise ToEnterpriseDomain(
-        this EnterpriseModel enterprise,
+    // ToFacilityDomain
+    public static Facility ToFacilityDomain(
+        this FacilityModel facility,
         List<Recipe> allRecipes,
         List<Construction> allConstructions,
         List<Equipment> allEquipments,
         List<Deposit> allDeposits
     )
     {
-        var construction = allConstructions.First(c => c.Id == enterprise.ConstructionId);
-        var recipe = allRecipes.First(r => r.Id == enterprise.RecipeId);
-        var equipment = allEquipments.First(eq => eq.Id == enterprise.EquipmentId);
-        var deposit = allDeposits.FirstOrDefault(d => d.Id == enterprise.DepositId);
+        var construction = allConstructions.First(c => c.Id == facility.ConstructionId);
+        var recipe = allRecipes.First(r => r.Id == facility.RecipeId);
+        var equipment = allEquipments.First(eq => eq.Id == facility.EquipmentId);
+        var deposit = allDeposits.FirstOrDefault(d => d.Id == facility.DepositId);
 
-        return new Enterprise(
-            enterprise.Id,
-            enterprise.Name,
-            enterprise.EquipmentCount,
-            enterprise.Employees,
-            enterprise.TotalConstructionCost,
+        return new Facility(
+            facility.Id,
+            facility.Name,
+            facility.EquipmentCount,
+            facility.Employees,
+            facility.TotalConstructionCost,
             construction,
             null,
-            enterprise.IsConnect,
-            enterprise.Category,
-            enterprise.Status,
+            facility.IsConnect,
+            facility.Category,
+            facility.Status,
             recipe,
             equipment,
             deposit,
@@ -148,7 +148,7 @@ public static class MappingExtensions
         );
     }
 
-    public static Warehouse ToWarehouseDomain(this WarehouseModel warehouse, Enterprise? warehouseEnterprise,
+    public static Warehouse ToWarehouseDomain(this WarehouseModel warehouse, Facility? warehouseFacility,
         IEnumerable<Resource> allResources)
     {
         return new Warehouse(
@@ -156,7 +156,7 @@ public static class MappingExtensions
             warehouse.Name,
             warehouse.Size,
             warehouse.Type,
-            warehouseEnterprise,
+            warehouseFacility,
             warehouse.Capacity,
             warehouse.Distance,
             warehouse.RentPrice,
@@ -166,19 +166,19 @@ public static class MappingExtensions
                 el.Amount)).ToList());
     }
 
-    public static EnterpriseToWarehouseRoute? ToEnterpriseToWarehouseRoute(this LogisticsRouteModel logisticsRouteModel,
-        IEnumerable<Enterprise> enterprises, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
+    public static FacilityToWarehouseRoute? ToFacilityToWarehouseRoute(this LogisticsRouteModel logisticsRouteModel,
+        IEnumerable<Facility> facilities, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
     {
-        var isSourceTypeEnterprise = logisticsRouteModel.SourceType == NodeType.Enterprise;
-        if (!isSourceTypeEnterprise) return null;
+        var isSourceTypeFacility = logisticsRouteModel.SourceType == NodeType.Facility;
+        if (!isSourceTypeFacility) return null;
         var isTargetTypeWarehouse = logisticsRouteModel.TargetType == NodeType.Warehouse;
         if (!isTargetTypeWarehouse) return null;
 
         var routeId = logisticsRouteModel.Id;
 
-        var enterprise = enterprises.FirstOrDefault(e => e.Id == logisticsRouteModel.SourceId);
+        var facility = facilities.FirstOrDefault(e => e.Id == logisticsRouteModel.SourceId);
 
-        if (enterprise is null) return null;
+        if (facility is null) return null;
 
         var warehouse = warehouses.FirstOrDefault(w => w.Id == logisticsRouteModel.TargetId);
 
@@ -186,16 +186,16 @@ public static class MappingExtensions
 
         var routeResources = resources.Where(r => logisticsRouteModel.ResourceIds.Contains(r.Id)).ToList();
 
-        return new EnterpriseToWarehouseRoute(routeId, enterprise, warehouse, routeResources);
+        return new FacilityToWarehouseRoute(routeId, facility, warehouse, routeResources);
     }
 
-    public static WarehouseToEnterpriseRoute? ToWarehouseToEnterpriseRoute(this LogisticsRouteModel logisticsRouteModel,
-        IEnumerable<Enterprise> enterprises, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
+    public static WarehouseToFacilityRoute? ToWarehouseToFacilityRoute(this LogisticsRouteModel logisticsRouteModel,
+        IEnumerable<Facility> facilities, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
     {
         var isSourceTypeWarehouse = logisticsRouteModel.SourceType == NodeType.Warehouse;
         if (!isSourceTypeWarehouse) return null;
-        var isTargetTypeEnterprise = logisticsRouteModel.TargetType == NodeType.Enterprise;
-        if (!isTargetTypeEnterprise) return null;
+        var isTargetTypeFacility = logisticsRouteModel.TargetType == NodeType.Facility;
+        if (!isTargetTypeFacility) return null;
 
         var routeId = logisticsRouteModel.Id;
 
@@ -203,12 +203,12 @@ public static class MappingExtensions
 
         if (warehouse is null) return null;
 
-        var enterprise = enterprises.FirstOrDefault(e => e.Id == logisticsRouteModel.TargetId);
+        var facility = facilities.FirstOrDefault(e => e.Id == logisticsRouteModel.TargetId);
 
-        if (enterprise is null) return null;
+        if (facility is null) return null;
 
         var routeResources = resources.Where(r => logisticsRouteModel.ResourceIds.Contains(r.Id)).ToList();
 
-        return new WarehouseToEnterpriseRoute(routeId, warehouse, enterprise, routeResources);
+        return new WarehouseToFacilityRoute(routeId, warehouse, facility, routeResources);
     }
 }

@@ -2,10 +2,10 @@
 
 namespace FactorySimulator.Core.Entities;
 
-public class Enterprise
+public class Facility
 {
-    public Enterprise(string name, int equipmentCount, int employees,
-      decimal totalConstructionCost, Construction construction, Enterprise? energyStation, bool isConnect,
+    public Facility(string name, int equipmentCount, int employees,
+      decimal totalConstructionCost, Construction construction, Facility? energyStation, bool isConnect,
       ConstructionCategory category, Recipe recipe, Equipment equipment,
       Deposit? deposit, Warehouse? warehouse)
     {
@@ -18,16 +18,16 @@ public class Enterprise
         PowerSupplyStation = energyStation;
         IsConnect = isConnect;
         Category = category;
-        Status = EnterpriseStatus.UnderConstruction;
+        Status = FacilityStatus.UnderConstruction;
         Recipe = recipe;
         Equipment = equipment;
         Deposit = deposit;
         Warehouse = warehouse;
     }
 
-    public Enterprise(Guid id, string name, int equipmentCount, int employees,
-      decimal totalConstructionCost, Construction construction, Enterprise? energyStation, bool isConnect,
-      ConstructionCategory category, EnterpriseStatus status, Recipe recipe, Equipment equipment,
+    public Facility(Guid id, string name, int equipmentCount, int employees,
+      decimal totalConstructionCost, Construction construction, Facility? energyStation, bool isConnect,
+      ConstructionCategory category, FacilityStatus status, Recipe recipe, Equipment equipment,
       Deposit? deposit, Warehouse? warehouse)
     {
         Id = id;
@@ -53,33 +53,33 @@ public class Enterprise
     public decimal TotalConstructionCost { get; private set; }
     public ConstructionCategory Category { get; private set; }
     public Construction Construction { get; private set; }
-    public Enterprise? PowerSupplyStation { get; set; }
+    public Facility? PowerSupplyStation { get; set; }
     public bool IsConnect { get; set; }
-    public EnterpriseStatus Status { get; set; }
+    public FacilityStatus Status { get; set; }
     public Recipe Recipe { get; }
     public Equipment Equipment { get; }
     public Deposit? Deposit { get; private set; }
     public Warehouse? Warehouse { get; set; }
-    public List<Enterprise> ConnectedEnterprises { get; set; } = [];
+    public List<Facility> ConnectedFacilities { get; set; } = [];
     public bool HasAllResourcesForRecipe { get; set; }
     public List<ResourceAmount> RequiredResourcesForRecipe { get; set; } = [];
     public List<Warehouse> WarehouseSource { get; set; } = [];
 
-    public void ChangeStatus(EnterpriseStatus status)
+    public void ChangeStatus(FacilityStatus status)
     {
         Status = status;
     }
 
     public decimal Extract(Deposit deposit, decimal requestedAmount)
     {
-        if (Status != EnterpriseStatus.Operational || requestedAmount <= 0)
+        if (Status != FacilityStatus.Operational || requestedAmount <= 0)
             return 0;
 
         deposit.Extract(requestedAmount);
 
         if (!deposit.IsAvailableExtraction)
         {
-            Status = EnterpriseStatus.NoResources;
+            Status = FacilityStatus.NoResources;
         }
 
         return requestedAmount;

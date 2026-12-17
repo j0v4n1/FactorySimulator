@@ -14,7 +14,7 @@ import type {
 } from "../../types/types.ts";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
-import { removeEnterprise } from "./corporation-slice.ts";
+import { removeFacility } from "./corporation-slice.ts";
 
 export const fetchGameData = createAsyncThunk(
   "game/fetchGameData",
@@ -77,13 +77,13 @@ const gameSlice = createSlice({
       state.status = "failed";
     });
 
-    builder.addCase(removeEnterprise, (state, action) => {
+    builder.addCase(removeFacility, (state, action) => {
       const deposit = state.deposits.find(
-        (d) => d.enterpriseId === action.payload,
+        (d) => d.facilityId === action.payload,
       );
 
       if (deposit !== undefined) {
-        deposit.enterpriseId = null;
+        deposit.facilityId = null;
       }
     });
   },
@@ -107,15 +107,15 @@ const gameSlice = createSlice({
       }
     },
 
-    addDepositEnterpriseId: (
+    addDepositFacilityId: (
       state,
-      action: PayloadAction<{ depositId: string; enterpriseId: string }>,
+      action: PayloadAction<{ depositId: string; facilityId: string }>,
     ) => {
       const deposit = state.deposits.find(
         (d) => d.id === action.payload.depositId,
       );
       if (deposit) {
-        deposit.enterpriseId = action.payload.enterpriseId;
+        deposit.facilityId = action.payload.facilityId;
       }
     },
     updateDepositRemainingReserves: (
@@ -137,7 +137,7 @@ const gameSlice = createSlice({
 });
 export const {
   updateDepositStatus,
-  addDepositEnterpriseId,
+  addDepositFacilityId,
   updateDepositRemainingReserves,
   setGameRunning,
 } = gameSlice.actions;

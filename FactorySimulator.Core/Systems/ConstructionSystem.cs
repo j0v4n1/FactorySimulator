@@ -5,7 +5,7 @@ namespace FactorySimulator.Core.Systems;
 
 public class ConstructionSystem(Corporation corporation)
 {
-    public bool TryBuildEnterprise(int equipmentCount, int employees,
+    public bool TryBuildFacility(int equipmentCount, int employees,
       decimal constructionCost)
     {
         if (equipmentCount <= 0 || employees <= 0) return false;
@@ -13,23 +13,23 @@ public class ConstructionSystem(Corporation corporation)
         return corporation.TrySpend(constructionCost);
     }
 
-    public Enterprise BuildEnterprise(string name, int equipmentCount, int employees,
-      decimal constructionCost, ConstructionCategory category, Construction construction, Enterprise? energyStation,
+    public Facility BuildFacility(string name, int equipmentCount, int employees,
+      decimal constructionCost, ConstructionCategory category, Construction construction, Facility? energyStation,
       bool isConnect,
       Recipe recipe, Equipment equipment,
       Deposit? deposit, Warehouse? warehouse)
     {
-        var enterpriseCount = corporation.Enterprises.Count;
+        var facilityCount = corporation.Facilities.Count;
 
-        var fullName = $"{name} #{enterpriseCount + 1}";
+        var fullName = $"{name} #{facilityCount + 1}";
 
-        var enterprise = new Enterprise(fullName,
+        var facility = new Facility(fullName,
           equipmentCount,
           employees,
           constructionCost, construction, energyStation, isConnect, category, recipe, equipment, deposit, warehouse);
 
-        corporation.AddEnterprise(enterprise);
+        corporation.AddFacility(facility);
 
-        return enterprise;
+        return facility;
     }
 }

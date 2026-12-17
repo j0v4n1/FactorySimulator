@@ -16,7 +16,7 @@ public static class ConstructionEndpoints
     public static void MapEndpoints(WebApplication app)
     {
         app.MapPost("/api/constructions/build",
-          async (AppDbContext db, BuildEnterpriseRequest buildEnterpriseRequest, Game game,
+          async (AppDbContext db, BuildFacilityRequest buildFacilityRequest, Game game,
             IHubContext<GameHub> hubContext, IServiceScopeFactory scopeFactory) =>
           {
               var recipes = game.GameData.Recipes;
@@ -25,23 +25,23 @@ public static class ConstructionEndpoints
               var selectedConstructions = game.GameData.Constructions;
               var warehouses = game.Corporation.Warehouses;
 
-              var recipe = recipes.First(r => r.Id == buildEnterpriseRequest.RecipeId);
-              var equipment = equipments.First(e => e.Id == buildEnterpriseRequest.EquipmentId);
-              var deposit = deposits.FirstOrDefault(d => d.Id == buildEnterpriseRequest.DepositId);
-              var selectedConstruction = selectedConstructions.First(c => c.Id == buildEnterpriseRequest.ConstructionId);
-              var warehouse = warehouses.FirstOrDefault(w => w.Id == buildEnterpriseRequest.WarehouseId);
+              var recipe = recipes.First(r => r.Id == buildFacilityRequest.RecipeId);
+              var equipment = equipments.First(e => e.Id == buildFacilityRequest.EquipmentId);
+              var deposit = deposits.FirstOrDefault(d => d.Id == buildFacilityRequest.DepositId);
+              var selectedConstruction = selectedConstructions.First(c => c.Id == buildFacilityRequest.ConstructionId);
+              var warehouse = warehouses.FirstOrDefault(w => w.Id == buildFacilityRequest.WarehouseId);
 
-              if (deposit == null && buildEnterpriseRequest.DepositId != null)
+              if (deposit == null && buildFacilityRequest.DepositId != null)
                   return Results.BadRequest("Invalid ID.");
 
               var construction =
-            game.GameData.Constructions.FirstOrDefault(c => c.Id == buildEnterpriseRequest.ConstructionId);
+            game.GameData.Constructions.FirstOrDefault(c => c.Id == buildFacilityRequest.ConstructionId);
 
               if (construction is null)
                   return Results.NotFound("Construction type not found.");
 
-              if (buildEnterpriseRequest.Employees < construction.MinEmployees ||
-              buildEnterpriseRequest.Employees > construction.MaxEmployees)
+              if (buildFacilityRequest.Employees < construction.MinEmployees ||
+              buildFacilityRequest.Employees > construction.MaxEmployees)
                   return Results.BadRequest(
                 "Invalid employee count.");
 
@@ -52,8 +52,8 @@ public static class ConstructionEndpoints
                   return Results.NotFound(
                 "Equipment not found.");
 
-              if (buildEnterpriseRequest.EquipmentCount < construction.AllowedEquipment.MinCount ||
-              buildEnterpriseRequest.EquipmentCount > construction.AllowedEquipment.MaxCount)
+              if (buildFacilityRequest.EquipmentCount < construction.AllowedEquipment.MinCount ||
+              buildFacilityRequest.EquipmentCount > construction.AllowedEquipment.MaxCount)
                   return Results.BadRequest(
                 "Invalid machine count.");
 
@@ -64,53 +64,53 @@ public static class ConstructionEndpoints
                   return Results.BadRequest("Invalid recipe.");
 
               var totalCost = construction.Cost +
-                          equipmentObj.UnitCost * buildEnterpriseRequest.EquipmentCount;
+                          equipmentObj.UnitCost * buildFacilityRequest.EquipmentCount;
 
-              if (buildEnterpriseRequest.DepositId == Guid.Empty)
+              if (buildFacilityRequest.DepositId == Guid.Empty)
                   return Results.BadRequest("Invalid ID.");
 
-              if (!game.ConstructionSystem.TryBuildEnterprise(buildEnterpriseRequest.EquipmentCount,
-                buildEnterpriseRequest.Employees, totalCost))
+              if (!game.ConstructionSystem.TryBuildFacility(buildFacilityRequest.EquipmentCount,
+                buildFacilityRequest.Employees, totalCost))
                   return Results.BadRequest(
                 "Could not build the facility.");
 
               game.Corporation.Spend(totalCost);
 
-              var enterprise = game.ConstructionSystem.BuildEnterprise(construction.Name,
-            buildEnterpriseRequest.EquipmentCount,
-            buildEnterpriseRequest.Employees, totalCost, construction.Category,
+              var facility = game.ConstructionSystem.BuildFacility(construction.Name,
+            buildFacilityRequest.EquipmentCount,
+            buildFacilityRequest.Employees, totalCost, construction.Category,
             selectedConstruction, null, false,
             recipe,
             equipment,
             deposit, warehouse);
 
-              var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == buildEnterpriseRequest.DepositId);
+              var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == buildFacilityRequest.DepositId);
 
               if (deposit != null && depositModel != null)
               {
-                  depositModel.EnterpriseId = enterprise.Id;
+                  depositModel.FacilityId = facility.Id;
                   await db.SaveChangesAsync();
               }
 
-              var enterpriseModel = new EnterpriseModel
+              var facilityModel = new FacilityModel
               {
-                  Id = enterprise.Id,
-                  Name = enterprise.Name,
-                  TotalConstructionCost = enterprise.TotalConstructionCost,
-                  Category = enterprise.Category,
-                  ConstructionId = enterprise.Construction.Id,
+                  Id = facility.Id,
+                  Name = facility.Name,
+                  TotalConstructionCost = facility.TotalConstructionCost,
+                  Category = facility.Category,
+                  ConstructionId = facility.Construction.Id,
                   PowerSupplyStationId = null,
                   IsConnect = false,
-                  EquipmentCount = enterprise.EquipmentCount,
-                  Employees = enterprise.Employees,
-                  Status = enterprise.Status,
-                  RecipeId = buildEnterpriseRequest.RecipeId,
-                  EquipmentId = buildEnterpriseRequest.EquipmentId,
-                  DepositId = buildEnterpriseRequest.DepositId,
-                  WarehouseId = buildEnterpriseRequest.WarehouseId
+                  EquipmentCount = facility.EquipmentCount,
+                  Employees = facility.Employees,
+                  Status = facility.Status,
+                  RecipeId = buildFacilityRequest.RecipeId,
+                  EquipmentId = buildFacilityRequest.EquipmentId,
+                  DepositId = buildFacilityRequest.DepositId,
+                  WarehouseId = buildFacilityRequest.WarehouseId
               };
 
-              await db.Enterprises.AddAsync(enterpriseModel);
+              await db.Facilities.AddAsync(facilityModel);
               await db.SaveChangesAsync();
 
               await hubContext.Clients.All.SendAsync(
@@ -118,7 +118,7 @@ public static class ConstructionEndpoints
             game.Corporation.Balance
           );
 
-              var enterpriseId = enterprise.Id;
+              var facilityId = facility.Id;
 
               _ = Task.Run(async () =>
           {
@@ -126,41 +126,41 @@ public static class ConstructionEndpoints
                 {
                     await Task.Delay(60000);
 
-                    var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == enterpriseId);
+                    var facilityObject = game.Corporation.Facilities.FirstOrDefault(e => e.Id == facilityId);
 
-                    if (enterpriseObject == null) return;
+                    if (facilityObject == null) return;
 
-                    var enterpriseStatus = enterpriseObject.Category == ConstructionCategory.Energy ? EnterpriseStatus.Operational : EnterpriseStatus.AwaitingPowerConnection;
+                    var facilityStatus = facilityObject.Category == ConstructionCategory.Energy ? FacilityStatus.Operational : FacilityStatus.AwaitingPowerConnection;
 
                     var canChangeStatus =
-                  game.Corporation.TryChangeEnterpriseStatus(enterpriseStatus, enterpriseId);
+                  game.Corporation.TryChangeFacilityStatus(facilityStatus, facilityId);
                     if (!canChangeStatus) return;
 
                     using var scope = scopeFactory.CreateScope();
 
                     var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-                    var scopedEnterpriseModel = await scopedDb.Enterprises.FirstOrDefaultAsync(e => e.Id == enterpriseId);
+                    var scopedFacilityModel = await scopedDb.Facilities.FirstOrDefaultAsync(e => e.Id == facilityId);
 
-                    if (scopedEnterpriseModel is null) return;
+                    if (scopedFacilityModel is null) return;
 
-                    if (scopedEnterpriseModel.Category == ConstructionCategory.Energy)
+                    if (scopedFacilityModel.Category == ConstructionCategory.Energy)
                     {
-                        scopedEnterpriseModel.Status = EnterpriseStatus.Operational;
+                        scopedFacilityModel.Status = FacilityStatus.Operational;
                     }
                     else
                     {
-                        scopedEnterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
+                        scopedFacilityModel.Status = FacilityStatus.AwaitingPowerConnection;
                     }
 
                     await scopedDb.SaveChangesAsync();
 
-                    await hubContext.Clients.All.SendAsync("EnterpriseStatusUpdated", new[]
+                    await hubContext.Clients.All.SendAsync("FacilityStatusUpdated", new[]
                 {
               new
             {
-              id = enterpriseObject.Id,
-              status = enterpriseObject.Status
+              id = facilityObject.Id,
+              status = facilityObject.Status
             }
                 });
                 }
@@ -170,7 +170,7 @@ public static class ConstructionEndpoints
                 }
             });
 
-              return Results.Ok(enterprise);
+              return Results.Ok(facility);
           });
     }
 }

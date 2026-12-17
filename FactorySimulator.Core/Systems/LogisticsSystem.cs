@@ -9,48 +9,48 @@ public class LogisticsSystem(Corporation corporation)
 
     public void Tick()
     {
-        foreach (var enterprise in Corporation.Enterprises.Where(e => e.Category == ConstructionCategory.Energy))
+        foreach (var facility in Corporation.Facilities.Where(e => e.Category == ConstructionCategory.Energy))
         {
-            ProcessEnergyRoutes(enterprise);
+            ProcessEnergyRoutes(facility);
         }
 
-        foreach (var enterprise in Corporation.Enterprises.Where(e => e.Category != ConstructionCategory.Energy))
+        foreach (var facility in Corporation.Facilities.Where(e => e.Category != ConstructionCategory.Energy))
         {
-            switch (enterprise.Category)
+            switch (facility.Category)
             {
                 case ConstructionCategory.Extraction:
-                    ProcessExtractionRoutes(enterprise);
+                    ProcessExtractionRoutes(facility);
                     break;
                 case ConstructionCategory.Melting or ConstructionCategory.Production:
-                    ProcessProductionRoutes(enterprise);
+                    ProcessProductionRoutes(facility);
                     break;
             }
         }
     }
 
-    private void ProcessExtractionRoutes(Enterprise enterprise)
+    private void ProcessExtractionRoutes(Facility facility)
     {
-        if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoWarehouseSpace or EnterpriseStatus.NoRoutes or EnterpriseStatus.NoPower)) return;
+        if (facility.Status is not (FacilityStatus.Operational or FacilityStatus.NoResources or FacilityStatus.NoWarehouseSpace or FacilityStatus.NoRoutes or FacilityStatus.NoPower)) return;
 
-        if (!enterprise.IsConnect) return;
+        if (!facility.IsConnect) return;
 
-        var energyStation = enterprise.PowerSupplyStation;
+        var energyStation = facility.PowerSupplyStation;
 
         if (energyStation is null) return;
 
-        if (energyStation.Status != EnterpriseStatus.Operational)
+        if (energyStation.Status != FacilityStatus.Operational)
         {
-            enterprise.Status = EnterpriseStatus.NoPower;
+            facility.Status = FacilityStatus.NoPower;
             return;
         }
 
-        enterprise.Status = EnterpriseStatus.Operational;
+        facility.Status = FacilityStatus.Operational;
 
-        var outgoingRoutes = Corporation.EnterpriseToWarehouseRoutes.Where(outgoingRoute => enterprise.Id == outgoingRoute.Source.Id).ToList();
+        var outgoingRoutes = Corporation.FacilityToWarehouseRoutes.Where(outgoingRoute => facility.Id == outgoingRoute.Source.Id).ToList();
 
         if (outgoingRoutes.Count == 0)
         {
-            enterprise.Status = EnterpriseStatus.NoRoutes;
+            facility.Status = FacilityStatus.NoRoutes;
             return;
         }
 
@@ -58,21 +58,21 @@ public class LogisticsSystem(Corporation corporation)
 
         if (outgoingRoutes.Count == 0)
         {
-            enterprise.Status = EnterpriseStatus.NoWarehouseSpace;
+            facility.Status = FacilityStatus.NoWarehouseSpace;
             return;
         }
 
-        var amountPerRoute = (decimal)enterprise.Equipment.ProductionPerSecond * enterprise.EquipmentCount / outgoingRoutes.Count;
+        var amountPerRoute = (decimal)facility.Equipment.ProductionPerSecond * facility.EquipmentCount / outgoingRoutes.Count;
 
-        var deposit = enterprise.Deposit;
+        var deposit = facility.Deposit;
 
         if (deposit is null || !deposit.IsAvailableExtraction)
         {
-            enterprise.Status = EnterpriseStatus.NoResources;
+            facility.Status = FacilityStatus.NoResources;
             return;
         }
 
-        enterprise.Status = EnterpriseStatus.Operational;
+        facility.Status = FacilityStatus.Operational;
 
         foreach (var outgoingRoute in outgoingRoutes)
         {
@@ -93,7 +93,7 @@ public class LogisticsSystem(Corporation corporation)
 
             var amountToAdd = Math.Min(freeSpace, extractableAmount);
 
-            var extractedAmount = enterprise.Extract(deposit, amountToAdd);
+            var extractedAmount = facility.Extract(deposit, amountToAdd);
 
             if (extractedAmount > 0)
             {
@@ -102,76 +102,76 @@ public class LogisticsSystem(Corporation corporation)
         }
     }
 
-    private void ProcessProductionRoutes(Enterprise enterprise)
+    private void ProcessProductionRoutes(Facility facility)
     {
-        if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoWarehouseSpace or EnterpriseStatus.NoRoutes or EnterpriseStatus.NoPower)) return;
+        if (facility.Status is not (FacilityStatus.Operational or FacilityStatus.NoResources or FacilityStatus.NoWarehouseSpace or FacilityStatus.NoRoutes or FacilityStatus.NoPower)) return;
 
-        if (!enterprise.IsConnect) return;
+        if (!facility.IsConnect) return;
 
-        var energyStation = enterprise.PowerSupplyStation;
+        var energyStation = facility.PowerSupplyStation;
 
         if (energyStation is null) return;
 
-        if (energyStation.Status != EnterpriseStatus.Operational)
+        if (energyStation.Status != FacilityStatus.Operational)
         {
-            enterprise.Status = EnterpriseStatus.NoPower;
+            facility.Status = FacilityStatus.NoPower;
             return;
         }
 
-        enterprise.Status = EnterpriseStatus.Operational;
+        facility.Status = FacilityStatus.Operational;
 
         var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
 
         var deliveryPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
 
-        var incomingRoutes = Corporation.WarehouseToEnterpriseRoutes.Where(el => el.Target == enterprise).ToList();
+        var incomingRoutes = Corporation.WarehouseToFacilityRoutes.Where(el => el.Target == facility).ToList();
 
         if (incomingRoutes.Count == 0)
         {
-            enterprise.Status = EnterpriseStatus.NoRoutes;
+            facility.Status = FacilityStatus.NoRoutes;
             return;
         }
 
-        var outgoingRoutes = Corporation.EnterpriseToWarehouseRoutes.Where(outgoingRoute => enterprise.Id == outgoingRoute.
+        var outgoingRoutes = Corporation.FacilityToWarehouseRoutes.Where(outgoingRoute => facility.Id == outgoingRoute.
         Source.Id).ToList();
 
         if (outgoingRoutes.Count == 0)
         {
-            enterprise.Status = EnterpriseStatus.NoRoutes;
+            facility.Status = FacilityStatus.NoRoutes;
             return;
         }
 
         outgoingRoutes.RemoveAll(r => r.Target.TotalRemainingCapacity() <= 0);
 
-        var requiredResources = CreateRequiredRecipeResourcesList(enterprise, enterprise.EquipmentCount);
+        var requiredResources = CreateRequiredRecipeResourcesList(facility, facility.EquipmentCount);
 
         FillDeductionPlan(incomingRoutes, requiredResources, deductionPlan);
 
-        var equipmentCountByResources = CalculateEquipmentCountByResources(enterprise.Recipe, deductionPlan);
+        var equipmentCountByResources = CalculateEquipmentCountByResources(facility.Recipe, deductionPlan);
 
         if (equipmentCountByResources == 0)
         {
-            enterprise.Status = EnterpriseStatus.NoResources;
+            facility.Status = FacilityStatus.NoResources;
             return;
         }
 
-        var availableEquipmentCount = Math.Min(equipmentCountByResources, enterprise.EquipmentCount);
+        var availableEquipmentCount = Math.Min(equipmentCountByResources, facility.EquipmentCount);
 
-        var rawProduction = enterprise.Equipment.ProductionPerSecond * availableEquipmentCount;
+        var rawProduction = facility.Equipment.ProductionPerSecond * availableEquipmentCount;
 
-        FillDeliveryPlan(outgoingRoutes, rawProduction, enterprise, deliveryPlan);
+        FillDeliveryPlan(outgoingRoutes, rawProduction, facility, deliveryPlan);
 
         if (deliveryPlan.Count == 0 && rawProduction > 0)
         {
-            enterprise.Status = EnterpriseStatus.NoWarehouseSpace;
+            facility.Status = FacilityStatus.NoWarehouseSpace;
             return;
         }
 
         var availableProductionSum = deliveryPlan.Sum(i => i.Amount);
 
-        var productionCycles = availableProductionSum / enterprise.Equipment.ProductionPerSecond;
+        var productionCycles = availableProductionSum / facility.Equipment.ProductionPerSecond;
 
-        var newRecipeResourceList = CreateRequiredRecipeResourcesList(enterprise, productionCycles);
+        var newRecipeResourceList = CreateRequiredRecipeResourcesList(facility, productionCycles);
 
         deductionPlan.Clear();
 
@@ -181,39 +181,39 @@ public class LogisticsSystem(Corporation corporation)
 
         DeliverResources(deliveryPlan);
 
-        enterprise.Status = EnterpriseStatus.Operational;
+        facility.Status = FacilityStatus.Operational;
 
     }
 
-    private void ProcessEnergyRoutes(Enterprise enterprise)
+    private void ProcessEnergyRoutes(Facility facility)
     {
-        if (enterprise.Status is not (EnterpriseStatus.Operational or EnterpriseStatus.NoResources or EnterpriseStatus.NoRoutes)) return;
+        if (facility.Status is not (FacilityStatus.Operational or FacilityStatus.NoResources or FacilityStatus.NoRoutes)) return;
 
-        var incomingRoutes = Corporation.WarehouseToEnterpriseRoutes.Where(el => el.Target == enterprise).ToList();
+        var incomingRoutes = Corporation.WarehouseToFacilityRoutes.Where(el => el.Target == facility).ToList();
 
         if (incomingRoutes.Count == 0)
         {
-            enterprise.Status = EnterpriseStatus.NoRoutes;
+            facility.Status = FacilityStatus.NoRoutes;
             return;
         }
 
         var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
 
-        var requiredResources = CreateRequiredRecipeResourcesList(enterprise, enterprise.EquipmentCount);
+        var requiredResources = CreateRequiredRecipeResourcesList(facility, facility.EquipmentCount);
 
         FillDeductionPlan(incomingRoutes, requiredResources, deductionPlan);
 
-        var equipmentCountByResources = CalculateEquipmentCountByResources(enterprise.Recipe, deductionPlan);
+        var equipmentCountByResources = CalculateEquipmentCountByResources(facility.Recipe, deductionPlan);
 
-        if (equipmentCountByResources < enterprise.EquipmentCount)
+        if (equipmentCountByResources < facility.EquipmentCount)
         {
-            enterprise.Status = EnterpriseStatus.NoResources;
+            facility.Status = FacilityStatus.NoResources;
             return;
         }
 
         DeductResources(deductionPlan);
 
-        enterprise.Status = EnterpriseStatus.Operational;
+        facility.Status = FacilityStatus.Operational;
     }
 
     private void TryCollectResources(List<Resource> routeResources, Warehouse warehouseSource, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan, List<ResourceAmount> requiredRecipeResources)
@@ -264,10 +264,10 @@ public class LogisticsSystem(Corporation corporation)
         return list.Min();
     }
 
-    private List<ResourceAmount> CreateRequiredRecipeResourcesList(Enterprise enterprise, decimal productionCycles)
+    private List<ResourceAmount> CreateRequiredRecipeResourcesList(Facility facility, decimal productionCycles)
     {
         var requiredRecipeResourcesList = new List<ResourceAmount>();
-        foreach (var item in enterprise.Recipe.Inputs)
+        foreach (var item in facility.Recipe.Inputs)
         {
             requiredRecipeResourcesList.Add(
               new ResourceAmount(item.Resource, item.Amount * productionCycles));
@@ -275,7 +275,7 @@ public class LogisticsSystem(Corporation corporation)
         return requiredRecipeResourcesList;
     }
 
-    private void FillDeductionPlan(IEnumerable<WarehouseToEnterpriseRoute> incomingRoutes, List<ResourceAmount> requiredRecipeResources, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan)
+    private void FillDeductionPlan(IEnumerable<WarehouseToFacilityRoute> incomingRoutes, List<ResourceAmount> requiredRecipeResources, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan)
     {
         foreach (var incomingRoute in incomingRoutes)
         {
@@ -283,11 +283,11 @@ public class LogisticsSystem(Corporation corporation)
         }
     }
 
-    private void FillDeliveryPlan(List<EnterpriseToWarehouseRoute> outgoingRoutes, decimal rawProduction, Enterprise enterprise, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deliveryPlan)
+    private void FillDeliveryPlan(List<FacilityToWarehouseRoute> outgoingRoutes, decimal rawProduction, Facility facility, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deliveryPlan)
     {
         if (outgoingRoutes.Count == 0) return;
 
-        List<EnterpriseToWarehouseRoute> unsuitableRoutes = [];
+        List<FacilityToWarehouseRoute> unsuitableRoutes = [];
 
         while (outgoingRoutes.Count > 0)
         {
@@ -313,7 +313,7 @@ public class LogisticsSystem(Corporation corporation)
 
                 if (deliveryAmount > 0)
                 {
-                    deliveryPlan.Add((warehouse, enterprise.Recipe.OutputResource, deliveryAmount));
+                    deliveryPlan.Add((warehouse, facility.Recipe.OutputResource, deliveryAmount));
                 }
             }
 

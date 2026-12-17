@@ -31,7 +31,7 @@ public class GameEndpoints
                   d.PurchasePrice,
                   d.IsOwned,
                   d.IsLeased,
-                  EnterpriseId = d.Enterprise?.Id
+                  FacilityId = d.Facility?.Id
               };
           });
             return Results.Ok(new

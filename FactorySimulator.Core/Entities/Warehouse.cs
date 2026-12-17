@@ -4,7 +4,7 @@ namespace FactorySimulator.Core.Entities;
 
 public class Warehouse
 {
-    public Warehouse(string name, WarehouseSize size, WarehouseTypeEnum warehouseTypeEnum, Enterprise? enterprise,
+    public Warehouse(string name, WarehouseSize size, WarehouseTypeEnum warehouseTypeEnum, Facility? facility,
       int capacity,
       Distance distance, decimal? rentPrice,
       decimal? buildPrice
@@ -14,14 +14,14 @@ public class Warehouse
         Name = name;
         Size = size;
         TypeEnum = warehouseTypeEnum;
-        Enterprise = enterprise;
+        Facility = facility;
         Capacity = capacity;
         Distance = distance;
         RentPrice = rentPrice;
         BuildPrice = buildPrice;
     }
 
-    public Warehouse(Guid id, string name, WarehouseSize size, WarehouseTypeEnum typeEnum, Enterprise? enterprise,
+    public Warehouse(Guid id, string name, WarehouseSize size, WarehouseTypeEnum typeEnum, Facility? facility,
       int capacity,
       Distance distance, decimal? rentPrice, decimal? buildPrice, List<ResourceAmount> items
     )
@@ -30,7 +30,7 @@ public class Warehouse
         Name = name;
         Size = size;
         TypeEnum = typeEnum;
-        Enterprise = enterprise;
+        Facility = facility;
         Capacity = capacity;
         Distance = distance;
         RentPrice = rentPrice;
@@ -43,7 +43,7 @@ public class Warehouse
     public string Name { get; set; }
     public WarehouseTypeEnum TypeEnum { get; set; }
     public WarehouseSize Size { get; set; }
-    public Enterprise? Enterprise { get; set; }
+    public Facility? Facility { get; set; }
     public int Capacity { get; set; }
     public Distance Distance { get; set; }
     public decimal? RentPrice { get; set; }

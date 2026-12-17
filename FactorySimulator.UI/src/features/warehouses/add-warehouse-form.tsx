@@ -26,23 +26,23 @@ import { useSearchParams } from "react-router";
 export default function AddWarehouseForm() {
   const [activeKey, setActiveKey] = useState<string | null>("0");
   const [currentWarehouse, setCurrentWarehouse] = useState<string | null>(null);
-  const [distanceFromEnterprise, setDistanceFromEnterprise] =
+  const [distanceFromFacility, setDistanceFromFacility] =
     useState<Distance>(Distance.Near);
   const [currentWarehouseType, setCurrentWarehouseType] = useState<
     "rent" | "owned"
   >("rent");
   const dispatch = useAppDispatch();
   const warehouses = useAppSelector((state) => state.gameSlice.warehouses);
-  const enterprises = useAppSelector(
-    (state) => state.corporationSlice.enterprises,
+  const facilities = useAppSelector(
+    (state) => state.corporationSlice.facilities,
   );
   const selectedWarehouse = warehouses.find(
     (warehouse) => warehouse.id === currentWarehouse,
   );
   const [searchParams] = useSearchParams();
-  const enterpriseId = searchParams.get("enterpriseId");
-  const validEnterpriseId = enterprises.some((e) => e.id === enterpriseId)
-    ? enterpriseId
+  const facilityId = searchParams.get("facilityId");
+  const validFacilityId = facilities.some((e) => e.id === facilityId)
+    ? facilityId
     : null;
 
   const distanceLabels: Record<number, string> = {
@@ -73,13 +73,13 @@ export default function AddWarehouseForm() {
 
   if (selectedWarehouse !== undefined && selectedWarehouse.rentPrice !== null) {
     calculatedRent =
-      selectedWarehouse.rentPrice * distancePrice[distanceFromEnterprise];
+      selectedWarehouse.rentPrice * distancePrice[distanceFromFacility];
   }
 
   const warehouseApiData = {
     id: selectedWarehouse?.id,
-    enterpriseId: validEnterpriseId,
-    distance: distanceFromEnterprise,
+    facilityId: validFacilityId,
+    distance: distanceFromFacility,
   };
 
   const buildOrRentWarehouse = async () => {
@@ -98,7 +98,7 @@ export default function AddWarehouseForm() {
       <Card
         onClick={() => {
           const defaultDistance = 1;
-          setDistanceFromEnterprise(defaultDistance);
+          setDistanceFromFacility(defaultDistance);
           setCurrentWarehouse(warehouse.id);
         }}
         key={warehouse.id}
@@ -150,7 +150,7 @@ export default function AddWarehouseForm() {
           setActiveKey(nextKey);
           if (nextKey === null || nextKey !== activeKey) {
             setCurrentWarehouse(null);
-            setDistanceFromEnterprise(0);
+            setDistanceFromFacility(0);
           }
           if (nextKey === "0") setCurrentWarehouseType("rent");
           if (nextKey === "1") setCurrentWarehouseType("owned");
@@ -171,7 +171,7 @@ export default function AddWarehouseForm() {
           <Form.Label className="mt-5 w-100">
             <div className="d-flex justify-content-between">
               Distance from the facility:{" "}
-              {distanceLabels[distanceFromEnterprise]}
+              {distanceLabels[distanceFromFacility]}
               <div>
                 Total:{" "}
                 {selectedWarehouse?.type === WarehouseTypeEnum.Rent
@@ -185,10 +185,10 @@ export default function AddWarehouseForm() {
           <Form.Range
             style={{ marginLeft: 1 }}
             disabled={currentWarehouse === null}
-            value={distanceFromEnterprise}
-            id="distance_from_enterprise"
+            value={distanceFromFacility}
+            id="distance_from_facility"
             onChange={(e) => {
-              setDistanceFromEnterprise(Number(e.target.value) as Distance);
+              setDistanceFromFacility(Number(e.target.value) as Distance);
             }}
             min={0}
             max={2}
@@ -219,7 +219,7 @@ export default function AddWarehouseForm() {
             rentPrice={
               selectedWarehouse.type === WarehouseTypeEnum.Rent
                 ? selectedWarehouse.rentPrice *
-                  distancePrice[distanceFromEnterprise]
+                  distancePrice[distanceFromFacility]
                 : null
             }
             buildPrice={selectedWarehouse.buildPrice}

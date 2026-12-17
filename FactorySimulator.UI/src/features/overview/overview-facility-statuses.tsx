@@ -1,29 +1,29 @@
 import { Link } from "react-router";
 import { useAppSelector } from "../../store/hook";
-import { EnterpriseStatus, statusBadge, statusLabel } from "../../types/types";
+import { FacilityStatus, statusBadge, statusLabel } from "../../types/types";
 
-export default function OverviewEnterpriseStatuses() {
-  const { enterprises } = useAppSelector((state) => state.corporationSlice);
+export default function OverviewFacilityStatuses() {
+  const { facilities } = useAppSelector((state) => state.corporationSlice);
 
-  const countsByStatus = new Map<EnterpriseStatus, number>();
+  const countsByStatus = new Map<FacilityStatus, number>();
 
-  for (const { status } of enterprises) {
+  for (const { status } of facilities) {
     const count = countsByStatus.get(status) ?? 0;
     countsByStatus.set(status, count + 1);
   }
 
-  const enterpriseStatuses = Array.from(countsByStatus, ([status, count]) => ({
+  const facilityStatuses = Array.from(countsByStatus, ([status, count]) => ({
     label: statusLabel[status],
     count,
     color: `var(--bs-${statusBadge[status]})`,
   }));
 
-  const enterpriseCount = enterprises.length;
+  const facilityCount = facilities.length;
 
   let segmentStart = 0;
-  const segments = enterpriseStatuses.map(({ color, count }) => {
+  const segments = facilityStatuses.map(({ color, count }) => {
     const start = segmentStart;
-    segmentStart += enterpriseCount > 0 ? (count / enterpriseCount) * 100 : 0;
+    segmentStart += facilityCount > 0 ? (count / facilityCount) * 100 : 0;
     return `${color} ${start}% ${segmentStart}%`;
   });
 
@@ -39,19 +39,19 @@ export default function OverviewEnterpriseStatuses() {
               className="overview-status-chart"
               style={{
                 background:
-                  enterpriseCount > 0
+                  facilityCount > 0
                     ? `conic-gradient(${segments.join(", ")})`
                     : "var(--bs-secondary-bg)",
               }}
               aria-hidden="true"
             >
               <div className="overview-status-chart-center">
-                <span className="fs-2 fw-semibold lh-1">{enterpriseCount}</span>
-                <span className="small text-body-secondary">{enterpriseCount === 1 ? "facility" : "facilities"}</span>
+                <span className="fs-2 fw-semibold lh-1">{facilityCount}</span>
+                <span className="small text-body-secondary">{facilityCount === 1 ? "facility" : "facilities"}</span>
               </div>
             </div>
             <ul className="list-unstyled d-grid gap-2 mb-0 flex-grow-1">
-              {enterpriseStatuses.map(({ label, count, color }) => (
+              {facilityStatuses.map(({ label, count, color }) => (
                 <li className="d-flex align-items-center gap-2" key={label}>
                   <span
                     className="overview-status-dot"
@@ -65,7 +65,7 @@ export default function OverviewEnterpriseStatuses() {
             </ul>
           </div>
           <Link
-            to="/enterprises"
+            to="/facilities"
             className="align-self-start text-decoration-none"
           >
             All facilities{" "}

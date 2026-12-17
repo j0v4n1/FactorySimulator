@@ -1,17 +1,17 @@
 import { Link } from "react-router";
 import OverviewWarehouseCapacity from "./overview-warehouse-capacity.tsx";
-import OverviewEnterpriseStatuses from "./overview-enterprise-statuses.tsx";
+import OverviewFacilityStatuses from "./overview-facility-statuses.tsx";
 import OverviewAttention from "./overview-attention.tsx";
 import OverviewFinanceChart from "./overview-finance-chart.tsx";
 import OverviewDeposits from "./overview-deposits.tsx";
 import OverviewResources from "./overview-resources.tsx";
 import "./overview-page.css";
 import { useAppSelector } from "../../store/hook.ts";
-import { EnterpriseStatus } from "../../types/types.ts";
+import { FacilityStatus } from "../../types/types.ts";
 import { formatNumber } from "../../utils/common-fn.ts";
 
 export default function OverviewPage() {
-  const { enterprises, warehouses, energyStations } = useAppSelector(
+  const { facilities, warehouses, energyStations } = useAppSelector(
     (state) => state.corporationSlice,
   );
 
@@ -35,12 +35,12 @@ export default function OverviewPage() {
       : Math.round((totalOccupancy / totalCapacity) * 100);
 
   const totalPower = energyStations
-    .filter((el) => el.status === EnterpriseStatus.Operational)
+    .filter((el) => el.status === FacilityStatus.Operational)
     .reduce((acc, el) => {
       return acc + el.equipmentCount * el.equipment.productionPerSecond * 1000;
     }, 0);
 
-  const totalPowerConsumption = enterprises
+  const totalPowerConsumption = facilities
     .filter((el) => el.isConnect)
     .reduce((acc, i) => {
       return acc + i.equipmentCount * i.equipment.powerConsumption;
@@ -49,14 +49,14 @@ export default function OverviewPage() {
   const summary = [
     {
       title: "Facilities",
-      value: `${enterprises.reduce((acc, el) => {
-        if (el.status === EnterpriseStatus.Operational) {
+      value: `${facilities.reduce((acc, el) => {
+        if (el.status === FacilityStatus.Operational) {
           return acc + 1;
         }
         return acc;
-      }, 0)} of ${enterprises.length} running`,
+      }, 0)} of ${facilities.length} running`,
       icon: "bi-buildings",
-      to: "/enterprises",
+      to: "/facilities",
     },
     {
       title: "Warehouses",
@@ -102,7 +102,7 @@ export default function OverviewPage() {
 
         <div className="row g-3 mb-3">
           <OverviewWarehouseCapacity />
-          <OverviewEnterpriseStatuses />
+          <OverviewFacilityStatuses />
         </div>
         <OverviewFinanceChart />
         <OverviewDeposits />

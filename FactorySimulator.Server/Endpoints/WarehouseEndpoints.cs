@@ -39,14 +39,14 @@ public static class WarehouseEndpoints
 
             game.Corporation.Spend(total ?? 0m);
 
-            var enterprise = buildWarehouseRequest.EnterpriseId == null
+            var facility = buildWarehouseRequest.FacilityId == null
           ? null
-          : game.Corporation.Enterprises.First(e => e.Id == buildWarehouseRequest.EnterpriseId);
+          : game.Corporation.Facilities.First(e => e.Id == buildWarehouseRequest.FacilityId);
 
             var newWarehouse = game.WarehouseSystem.BuildWarehouse(warehouse.Name,
           warehouse.Type,
           warehouse.Size,
-          enterprise, warehouse.Capacity, buildWarehouseRequest.Distance,
+          facility, warehouse.Capacity, buildWarehouseRequest.Distance,
           warehouse.RentPrice,
           warehouse.BuildPrice);
 
@@ -56,7 +56,7 @@ public static class WarehouseEndpoints
                 Name = newWarehouse.Name,
                 Type = newWarehouse.TypeEnum,
                 Size = newWarehouse.Size,
-                EnterpriseId = newWarehouse.Enterprise?.Id,
+                FacilityId = newWarehouse.Facility?.Id,
                 Capacity = newWarehouse.Capacity,
                 RentPrice = newWarehouse.RentPrice,
                 BuildPrice = newWarehouse.BuildPrice,

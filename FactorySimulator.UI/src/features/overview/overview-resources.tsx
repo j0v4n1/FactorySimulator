@@ -12,18 +12,18 @@ const previewCount = 3;
 export default function OverviewResources() {
   const { routes } = useAppSelector((state) => state.logisticsSlice);
   const { resources } = useAppSelector((state) => state.gameSlice);
-  const { enterprises, energyStations, warehouses } = useAppSelector(
+  const { facilities, energyStations, warehouses } = useAppSelector(
     (state) => state.corporationSlice,
   );
 
-  const enterpriseNodes = [...enterprises, ...energyStations];
+  const facilityNodes = [...facilities, ...energyStations];
 
   const deliveries: ResourceDeliveries[] = resources.map((r) => {
     const filteredRoutes = routes.filter((route) =>
       route.resourceIds.includes(r.id),
     );
 
-    const totalResourceExtraction = enterprises
+    const totalResourceExtraction = facilities
       .filter((e) => e.recipe.outputResource.id === r.id)
       .reduce(
         (acc, el) => acc + el.equipmentCount * el.equipment.productionPerSecond,
@@ -34,12 +34,12 @@ export default function OverviewResources() {
       let source = null;
       let target = null;
 
-      if (route.sourceType === NodeType.Enterprise)
-        source = enterpriseNodes.find((e) => e.id === route.sourceId);
+      if (route.sourceType === NodeType.Facility)
+        source = facilityNodes.find((e) => e.id === route.sourceId);
       if (route.sourceType === NodeType.Warehouse)
         source = warehouses.find((w) => w.id === route.sourceId);
-      if (route.targetType === NodeType.Enterprise)
-        target = enterpriseNodes.find((e) => e.id === route.targetId);
+      if (route.targetType === NodeType.Facility)
+        target = facilityNodes.find((e) => e.id === route.targetId);
       if (route.targetType === NodeType.Warehouse)
         target = warehouses.find((w) => w.id === route.targetId);
 

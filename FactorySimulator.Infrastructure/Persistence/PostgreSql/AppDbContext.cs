@@ -6,7 +6,7 @@ namespace FactorySimulator.Infrastructure.Persistence.PostgreSql;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<ConstructionModel> Constructions { get; set; }
-    public DbSet<EnterpriseModel> Enterprises { get; set; }
+    public DbSet<FacilityModel> Facilities { get; set; }
     public DbSet<EquipmentModel> Equipments { get; set; }
     public DbSet<RecipeModel> Recipes { get; set; }
     public DbSet<ResourceModel> Resources { get; set; }
@@ -27,7 +27,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.OwnsOne(x => x.AllowedEquipment, builder => builder.ToJson());
         });
 
-        modelBuilder.Entity<EnterpriseModel>(entity =>
+        modelBuilder.Entity<FacilityModel>(entity =>
         {
             entity.HasKey(x => x.Id);
             entity.Property(x => x.Id).HasDefaultValueSql("gen_random_uuid()");

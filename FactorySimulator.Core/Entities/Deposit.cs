@@ -6,7 +6,7 @@ public class Deposit
 {
     public Deposit(Guid id, string name, string description, Resource resource, long totalReserves,
       decimal remainingReserves, Distance distance, decimal rentPrice, decimal purchasePrice, bool isOwned,
-      bool isLeased, Enterprise? enterprise)
+      bool isLeased, Facility? facility)
     {
         Id = id;
         Name = name;
@@ -19,7 +19,7 @@ public class Deposit
         PurchasePrice = purchasePrice;
         IsOwned = isOwned;
         IsLeased = isLeased;
-        Enterprise = enterprise;
+        Facility = facility;
     }
 
     public Guid Id { get; set; }
@@ -33,7 +33,7 @@ public class Deposit
     public decimal PurchasePrice { get; set; }
     public bool IsOwned { get; set; }
     public bool IsLeased { get; set; }
-    public Enterprise? Enterprise { get; set; }
+    public Facility? Facility { get; set; }
     public bool IsAvailableExtraction => RemainingReserves > 0;
 
     public void Extract(decimal amount)

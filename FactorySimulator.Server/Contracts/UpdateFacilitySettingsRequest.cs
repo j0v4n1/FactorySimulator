@@ -1,6 +1,6 @@
 ﻿namespace FactorySimulator.Server.Contracts;
 
-public sealed class UpdateEnterpriseSettingsRequest
+public sealed class UpdateFacilitySettingsRequest
 {
     public int? EquipmentCount { get; set; }
     public int? Employees { get; set; }

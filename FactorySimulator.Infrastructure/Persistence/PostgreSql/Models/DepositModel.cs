@@ -35,5 +35,5 @@ public class DepositModel
     public bool IsLeased { get; set; }
 
     // Привязанное добывающее предприятие
-    public Guid? EnterpriseId { get; set; }
+    public Guid? FacilityId { get; set; }
 }

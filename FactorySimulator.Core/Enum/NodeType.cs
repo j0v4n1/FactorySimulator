@@ -2,6 +2,6 @@
 
 public enum NodeType
 {
-    Enterprise,
+    Facility,
     Warehouse
 }

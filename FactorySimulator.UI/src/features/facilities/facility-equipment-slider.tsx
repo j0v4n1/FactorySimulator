@@ -1,52 +1,58 @@
-import { useId, useState } from "react";
-import type { Enterprise } from "../../types/types.ts";
+import { type Dispatch, type SetStateAction, useId, useState } from "react";
+import type { Facility } from "../../types/types.ts";
 import { useAppDispatch } from "../../store/hook.ts";
-import { saveEnterpriseSettings } from "../../store/slices/corporation-slice.ts";
+import { saveFacilitySettings } from "../../store/slices/corporation-slice.ts";
 
 type Props = {
-  enterprise: Enterprise;
+  facility: Facility;
   onConfirm?: (count: number) => void;
+  draftState?: [number | null, Dispatch<SetStateAction<number | null>>];
 };
 
-export default function EnterpriseEmployeesSlider({ enterprise }: Props) {
+export default function FacilityEquipmentSlider({
+  facility,
+  draftState,
+}: Props) {
   const id = useId();
-  const [draftCount, setDraftCount] = useState<number | null>(null);
-  const count = draftCount ?? enterprise.employees;
-  const { minEmployees, maxEmployees } = enterprise.construction;
-
+  const localDraftState = useState<number | null>(null);
+  const [draftCount, setDraftCount] = draftState ?? localDraftState;
+  const count = draftCount ?? facility.equipmentCount;
+  const { minCount, maxCount } = facility.construction.allowedEquipment;
   const dispatch = useAppDispatch();
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-
   return (
     <>
       <label htmlFor={id} className="form-label">
-        Employees: {count}
+        Machines: {count}
       </label>
       <input
         id={id}
         type="range"
         className="form-range"
-        min={minEmployees}
-        max={maxEmployees}
+        min={minCount}
+        max={maxCount}
         value={count}
         onChange={(e) => setDraftCount(e.currentTarget.valueAsNumber)}
       />
       <button
         type="button"
         className="btn btn-primary mt-3"
-        disabled={isSaving || count === enterprise.employees}
+        disabled={isSaving || count === facility.equipmentCount}
         onClick={async () => {
           setIsSaving(true);
           setSaveError(null);
 
           try {
             await dispatch(
-              saveEnterpriseSettings({ id: enterprise.id, employees: count }),
+              saveFacilitySettings({
+                id: facility.id,
+                equipmentCount: count,
+              }),
             ).unwrap();
             setDraftCount((draft) => (draft === count ? null : draft));
           } catch {
-            setSaveError("Could not save the employee count.");
+            setSaveError("Could not save the machine count.");
           } finally {
             setIsSaving(false);
           }

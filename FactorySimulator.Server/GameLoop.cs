@@ -34,10 +34,10 @@ public class GameLoop : BackgroundService
                 })
                 .ToArray();
 
-            var enterpriseStatuses = _game.Corporation.Enterprises.Select(enterprise => new
+            var facilityStatuses = _game.Corporation.Facilities.Select(facility => new
             {
-                enterprise.Id,
-                enterprise.Status
+                facility.Id,
+                facility.Status
             });
 
             var depositRemainingReserves = _game.Corporation.Deposits.Select(deposit => new
@@ -46,7 +46,7 @@ public class GameLoop : BackgroundService
                 deposit.RemainingReserves
             });
 
-            await _hubContext.Clients.All.SendAsync("EnterpriseStatusUpdated", enterpriseStatuses, stoppingToken);
+            await _hubContext.Clients.All.SendAsync("FacilityStatusUpdated", facilityStatuses, stoppingToken);
 
             await _hubContext.Clients.All.SendAsync("depositRemainingReservesUpdated", depositRemainingReserves,
                 stoppingToken);

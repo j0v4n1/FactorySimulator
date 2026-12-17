@@ -8,13 +8,13 @@ import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import { Table } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
-import { setEnterpriseConnection } from "../../store/slices/corporation-slice.ts";
-import { EnterpriseStatus } from "../../types/types.ts";
+import { setFacilityConnection } from "../../store/slices/corporation-slice.ts";
+import { FacilityStatus } from "../../types/types.ts";
 import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
 import { useState } from "react";
 import axios from "axios";
 
-export default function ConnectEnterprisePage() {
+export default function ConnectFacilityPage() {
   const { id } = useParams();
   const dispatch = useAppDispatch();
 
@@ -22,8 +22,8 @@ export default function ConnectEnterprisePage() {
     (state) => state.corporationSlice.energyStations,
   );
 
-  const enterprises = useAppSelector(
-    (state) => state.corporationSlice.enterprises,
+  const facilities = useAppSelector(
+    (state) => state.corporationSlice.facilities,
   );
 
   const currentEnergyStation = energyStations.find((e) => e.id === id);
@@ -42,18 +42,18 @@ export default function ConnectEnterprisePage() {
     return <p>No power plants available</p>;
   }
 
-  const connectEnterpriseToStation = async (
-    enterpriseId: string,
+  const connectFacilityToStation = async (
+    facilityId: string,
     energyStationId: string,
   ) => {
     const res = await api.post("/api/corporation/connect", {
-      enterpriseId,
+      facilityId,
       energyStationId,
     });
     return res.data;
   };
 
-  const totalEnterprisePowerConsumption = enterprises
+  const totalFacilityPowerConsumption = facilities
     .filter((e) => e.isConnect)
     .filter((e) => e.powerSupplyStationId === currentEnergyStation.id)
     .reduce((acc, el) => {
@@ -64,9 +64,9 @@ export default function ConnectEnterprisePage() {
     currentConstruction.allowedEquipment.equipment.productionPerSecond *
       currentEnergyStation.equipmentCount *
       1000 -
-    totalEnterprisePowerConsumption;
+    totalFacilityPowerConsumption;
 
-  const enterpriseList = enterprises.map((e, i) => {
+  const facilityList = facilities.map((e, i) => {
     const currentConstruction = constructions.find(
       (c) => c.id === e.construction.id,
     );
@@ -91,13 +91,13 @@ export default function ConnectEnterprisePage() {
                 setShowPowerAlert(true);
                 return;
               } else {
-                connectEnterpriseToStation(e.id, currentEnergyStation.id)
+                connectFacilityToStation(e.id, currentEnergyStation.id)
                   .then(() => {
                     dispatch(
-                      setEnterpriseConnection({
-                        enterpriseId: e.id,
+                      setFacilityConnection({
+                        facilityId: e.id,
                         isConnect: true,
-                        status: EnterpriseStatus.Operational,
+                        status: FacilityStatus.Operational,
                         powerSupplyStationId: currentEnergyStation.id,
                       }),
                     );
@@ -161,7 +161,7 @@ export default function ConnectEnterprisePage() {
                 <th>Connection</th>
               </tr>
             </thead>
-            <tbody>{enterpriseList}</tbody>
+            <tbody>{facilityList}</tbody>
           </Table>
         </Card.Body>
       </Card>

@@ -2,9 +2,9 @@
 
 namespace FactorySimulator.Core.Systems;
 
-public class EnergySystem(Enterprise enterprise)
+public class EnergySystem(Facility facility)
 {
-    public bool CanConnectToEnergyStation(Enterprise energyStation)
+    public bool CanConnectToEnergyStation(Facility energyStation)
     {
         return false;
     }

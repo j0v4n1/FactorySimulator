@@ -12,17 +12,17 @@ public static class CorporationEndpoints
 {
     private static readonly SemaphoreSlim SettingsLock = new(1, 1);
 
-    private static int CalculateTotalEnterprisesPowerConsumption(IEnumerable<Enterprise> enterprises,
-      Enterprise energyStation)
+    private static int CalculateTotalFacilitiesPowerConsumption(IEnumerable<Facility> facilities,
+      Facility energyStation)
     {
-        var total = enterprises.Where(e => e.IsConnect)
+        var total = facilities.Where(e => e.IsConnect)
           .Where(e => e.PowerSupplyStation?.Id == energyStation.Id)
           .Sum(e => e.Equipment.PowerConsumption * e.EquipmentCount);
 
         return total;
     }
 
-    private static int CalculateTotalEnergyStationPower(Enterprise energyStation)
+    private static int CalculateTotalEnergyStationPower(Facility energyStation)
     {
         return energyStation.EquipmentCount * energyStation.Equipment.ProductionPerSecond * 1000;
     }
@@ -31,7 +31,7 @@ public static class CorporationEndpoints
     {
         app.MapGet("/api/corporation", (Game game) =>
         {
-            var enterprises = game.Corporation.Enterprises.Select(e => new
+            var facilities = game.Corporation.Facilities.Select(e => new
             {
                 e.Id,
                 e.Name,
@@ -40,7 +40,7 @@ public static class CorporationEndpoints
                 e.TotalConstructionCost,
                 e.Construction,
                 PowerSupplyStationId = e.PowerSupplyStation?.Id,
-                ConnectedEnterpriseIds = e.ConnectedEnterprises?.Select(connected => connected.Id).ToArray()
+                ConnectedFacilityIds = e.ConnectedFacilities?.Select(connected => connected.Id).ToArray()
                                    ?? Array.Empty<Guid>(),
                 e.IsConnect,
                 e.Category,
@@ -56,7 +56,7 @@ public static class CorporationEndpoints
                 w.Name,
                 w.Size,
                 Type = w.TypeEnum,
-                EnterpriseId = w.Enterprise?.Id,
+                FacilityId = w.Facility?.Id,
                 w.Capacity,
                 w.Distance,
                 w.RentPrice,
@@ -67,69 +67,69 @@ public static class CorporationEndpoints
             return Results.Ok(new
             {
                 game.Corporation.Balance,
-                enterprises,
+                facilities,
                 warehouses
             });
         });
 
         app.MapPost("/api/corporation/connect", async (Game game, JsonElement body, AppDbContext db) =>
         {
-            var enterpriseId = body.GetProperty("enterpriseId").GetGuid();
+            var facilityId = body.GetProperty("facilityId").GetGuid();
 
             var energyStationId = body.GetProperty("energyStationId").GetGuid();
 
-            var enterpriseModels = await db.Enterprises.ToListAsync();
+            var facilityModels = await db.Facilities.ToListAsync();
 
-            var energyStationModel = enterpriseModels.FirstOrDefault(e => e.Id == energyStationId);
+            var energyStationModel = facilityModels.FirstOrDefault(e => e.Id == energyStationId);
             if (energyStationModel is null) return Results.BadRequest("Power plant not found.");
 
-            var enterpriseModel = enterpriseModels.FirstOrDefault(e => e.Id == enterpriseId);
-            if (enterpriseModel is null) return Results.BadRequest("Facility not found in the database.");
+            var facilityModel = facilityModels.FirstOrDefault(e => e.Id == facilityId);
+            if (facilityModel is null) return Results.BadRequest("Facility not found in the database.");
 
-            var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == enterpriseId);
-            if (enterprise is null) return Results.BadRequest("Facility not found in the current game.");
+            var facility = game.Corporation.Facilities.FirstOrDefault(e => e.Id == facilityId);
+            if (facility is null) return Results.BadRequest("Facility not found in the current game.");
 
-            var energyStation = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == energyStationId);
+            var energyStation = game.Corporation.Facilities.FirstOrDefault(e => e.Id == energyStationId);
             if (energyStation is null || energyStation.Category != ConstructionCategory.Energy)
                 return Results.BadRequest("Power plant not found.");
 
-            var totalEnterprisesPowerConsumption =
-          CalculateTotalEnterprisesPowerConsumption(game.Corporation.Enterprises, energyStation);
+            var totalFacilitiesPowerConsumption =
+          CalculateTotalFacilitiesPowerConsumption(game.Corporation.Facilities, energyStation);
             var totalEnergyStationPower = CalculateTotalEnergyStationPower(energyStation);
-            var totalConnectingEnterprisePowerConsumption = enterprise.Equipment.PowerConsumption * enterprise.EquipmentCount;
+            var totalConnectingFacilityPowerConsumption = facility.Equipment.PowerConsumption * facility.EquipmentCount;
 
             if (totalEnergyStationPower -
-            totalEnterprisesPowerConsumption <
-            totalConnectingEnterprisePowerConsumption)
+            totalFacilitiesPowerConsumption <
+            totalConnectingFacilityPowerConsumption)
                 return Results.Conflict("insufficient_power");
 
-            var connectedIds = energyStationModel.ConnectedEnterpriseIds ??= [];
+            var connectedIds = energyStationModel.ConnectedFacilityIds ??= [];
 
-            if (!connectedIds.Contains(enterpriseId))
-                connectedIds.Add(enterpriseModel.Id);
+            if (!connectedIds.Contains(facilityId))
+                connectedIds.Add(facilityModel.Id);
             else
                 return Results.Conflict("already_connected");
 
-            enterpriseModel.PowerSupplyStationId = energyStationId;
-            enterpriseModel.IsConnect = true;
-            enterpriseModel.Status = EnterpriseStatus.Operational;
+            facilityModel.PowerSupplyStationId = energyStationId;
+            facilityModel.IsConnect = true;
+            facilityModel.Status = FacilityStatus.Operational;
 
-            if (!energyStation.ConnectedEnterprises.Contains(enterprise))
-                energyStation.ConnectedEnterprises.Add(enterprise);
+            if (!energyStation.ConnectedFacilities.Contains(facility))
+                energyStation.ConnectedFacilities.Add(facility);
             else
                 return Results.Conflict("already_connected");
 
             await db.SaveChangesAsync();
 
-            enterprise.PowerSupplyStation = energyStation;
-            enterprise.IsConnect = true;
-            enterprise.Status = EnterpriseStatus.Operational;
+            facility.PowerSupplyStation = energyStation;
+            facility.IsConnect = true;
+            facility.Status = FacilityStatus.Operational;
 
             return Results.Ok();
         });
 
-        app.MapPatch("/api/corporation/enterprises/{id:guid}/employees",
-          async (Guid id, UpdateEnterpriseSettingsRequest request, Game game,
+        app.MapPatch("/api/corporation/facilities/{id:guid}/employees",
+          async (Guid id, UpdateFacilitySettingsRequest request, Game game,
             AppDbContext db, CancellationToken cancellationToken) =>
           {
               if (request.Employees is not int employees)
@@ -139,22 +139,22 @@ public static class CorporationEndpoints
 
               try
               {
-                  var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
-                  if (enterprise is null)
+                  var facility = game.Corporation.Facilities.FirstOrDefault(e => e.Id == id);
+                  if (facility is null)
                       return Results.NotFound("Facility not found.");
 
-                  var construction = enterprise.Construction;
+                  var construction = facility.Construction;
                   if (employees < construction.MinEmployees || employees > construction.MaxEmployees)
                       return Results.BadRequest("Invalid employee count.");
 
-                  var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+                  var model = await db.Facilities.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
                   if (model is null)
                       return Results.NotFound("Facility not found in the database.");
 
                   model.Employees = employees;
                   await db.SaveChangesAsync();
 
-                  enterprise.UpdateSettings(null, employees);
+                  facility.UpdateSettings(null, employees);
                   return Results.NoContent();
               }
               finally
@@ -163,8 +163,8 @@ public static class CorporationEndpoints
               }
           });
 
-        app.MapPatch("/api/corporation/enterprises/{id:guid}/equipment",
-          async (Guid id, UpdateEnterpriseSettingsRequest request, Game game,
+        app.MapPatch("/api/corporation/facilities/{id:guid}/equipment",
+          async (Guid id, UpdateFacilitySettingsRequest request, Game game,
             AppDbContext db, CancellationToken cancellationToken) =>
           {
               if (request.EquipmentCount is not int equipmentCount)
@@ -174,41 +174,41 @@ public static class CorporationEndpoints
 
               try
               {
-                  var enterprises = game.Corporation.Enterprises;
-                  var enterprise = enterprises.FirstOrDefault(e => e.Id == id);
-                  if (enterprise is null)
+                  var facilities = game.Corporation.Facilities;
+                  var facility = facilities.FirstOrDefault(e => e.Id == id);
+                  if (facility is null)
                       return Results.NotFound("Facility not found.");
 
-                  var allowedEquipment = enterprise.Construction.AllowedEquipment;
+                  var allowedEquipment = facility.Construction.AllowedEquipment;
                   if (equipmentCount < allowedEquipment.MinCount || equipmentCount > allowedEquipment.MaxCount)
                       return Results.BadRequest("Invalid machine count.");
 
-                  if (enterprise.Category == ConstructionCategory.Energy)
+                  if (facility.Category == ConstructionCategory.Energy)
                   {
-                      var currentLoad = CalculateTotalEnterprisesPowerConsumption(enterprises, enterprise);
-                      var newStationPower = equipmentCount * enterprise.Equipment.ProductionPerSecond * 1000;
+                      var currentLoad = CalculateTotalFacilitiesPowerConsumption(facilities, facility);
+                      var newStationPower = equipmentCount * facility.Equipment.ProductionPerSecond * 1000;
 
                       if (currentLoad > newStationPower)
                           return Results.Conflict("not_enough_power");
                   }
-                  else if (enterprise.IsConnect && enterprise.PowerSupplyStation is { } station)
+                  else if (facility.IsConnect && facility.PowerSupplyStation is { } station)
                   {
-                      var currentLoad = CalculateTotalEnterprisesPowerConsumption(enterprises, station);
-                      var equipmentDifference = equipmentCount - enterprise.EquipmentCount;
-                      var newLoad = currentLoad + equipmentDifference * enterprise.Equipment.PowerConsumption;
+                      var currentLoad = CalculateTotalFacilitiesPowerConsumption(facilities, station);
+                      var equipmentDifference = equipmentCount - facility.EquipmentCount;
+                      var newLoad = currentLoad + equipmentDifference * facility.Equipment.PowerConsumption;
 
                       if (newLoad > CalculateTotalEnergyStationPower(station))
                           return Results.Conflict("not_enough_power");
                   }
 
-                  var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+                  var model = await db.Facilities.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
                   if (model is null)
                       return Results.NotFound("Facility not found in the database.");
 
                   model.EquipmentCount = equipmentCount;
                   await db.SaveChangesAsync();
 
-                  enterprise.UpdateSettings(equipmentCount, null);
+                  facility.UpdateSettings(equipmentCount, null);
                   return Results.NoContent();
               }
               finally
@@ -217,81 +217,81 @@ public static class CorporationEndpoints
               }
           });
 
-        app.MapDelete("/api/corporation/enterprises/{id:guid}/power-connection", async (Guid id, Game game,
+        app.MapDelete("/api/corporation/facilities/{id:guid}/power-connection", async (Guid id, Game game,
           AppDbContext db) =>
         {
-            var enterpriseModel = await db.Enterprises.FirstOrDefaultAsync(em => em.Id == id);
-            var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
+            var facilityModel = await db.Facilities.FirstOrDefaultAsync(em => em.Id == id);
+            var facilityObject = game.Corporation.Facilities.FirstOrDefault(e => e.Id == id);
 
-            if (enterpriseModel is null || enterpriseObject is null)
+            if (facilityModel is null || facilityObject is null)
             {
                 return Results.NotFound("Facility not found.");
             }
 
-            var energyStationObject = enterpriseObject.PowerSupplyStation;
+            var energyStationObject = facilityObject.PowerSupplyStation;
 
-            if (energyStationObject is null || !enterpriseObject.IsConnect)
+            if (energyStationObject is null || !facilityObject.IsConnect)
             {
                 return Results.NotFound("Power plant not found or facility not connected.");
             }
 
-            var energyStationModel = db.Enterprises.FirstOrDefault(es => energyStationObject.Id == es.Id);
+            var energyStationModel = db.Facilities.FirstOrDefault(es => energyStationObject.Id == es.Id);
 
-            if (energyStationModel is null || !enterpriseModel.IsConnect)
+            if (energyStationModel is null || !facilityModel.IsConnect)
             {
                 return Results.NotFound("Power plant not found or facility not connected.");
             }
 
-            energyStationModel.ConnectedEnterpriseIds?.Remove(enterpriseModel.Id);
-            enterpriseModel.IsConnect = false;
-            enterpriseModel.PowerSupplyStationId = null;
-            enterpriseModel.Status = EnterpriseStatus.AwaitingPowerConnection;
+            energyStationModel.ConnectedFacilityIds?.Remove(facilityModel.Id);
+            facilityModel.IsConnect = false;
+            facilityModel.PowerSupplyStationId = null;
+            facilityModel.Status = FacilityStatus.AwaitingPowerConnection;
 
             await db.SaveChangesAsync();
 
-            energyStationObject.ConnectedEnterprises.Remove(enterpriseObject);
-            enterpriseObject.IsConnect = false;
-            enterpriseObject.PowerSupplyStation = null;
-            enterpriseObject.Status = EnterpriseStatus.AwaitingPowerConnection;
+            energyStationObject.ConnectedFacilities.Remove(facilityObject);
+            facilityObject.IsConnect = false;
+            facilityObject.PowerSupplyStation = null;
+            facilityObject.Status = FacilityStatus.AwaitingPowerConnection;
 
             return Results.StatusCode(204);
 
         });
 
-        app.MapDelete("/api/corporation/enterprises/{id:guid}", async (Guid id, Game game,
+        app.MapDelete("/api/corporation/facilities/{id:guid}", async (Guid id, Game game,
           AppDbContext db) =>
         {
-            var enterpriseModel = await db.Enterprises.FirstOrDefaultAsync(em => em.Id == id);
+            var facilityModel = await db.Facilities.FirstOrDefaultAsync(em => em.Id == id);
             var logistcsRoutes = await db.LogisticsRoutes.ToListAsync();
-            var enterpriseObject = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
+            var facilityObject = game.Corporation.Facilities.FirstOrDefault(e => e.Id == id);
             var logisticsNodePosition = await db.LogisticsNodePositions.FirstOrDefaultAsync(l => l.NodeId == id);
 
             if (logisticsNodePosition is not null) db.LogisticsNodePositions.Remove(logisticsNodePosition);
 
-            if (logistcsRoutes.Any(r => r.TargetId == id && r.TargetType == NodeType.Enterprise) || logistcsRoutes.Any(r => r.SourceId == id && r.SourceType == NodeType.Enterprise))
+            if (logistcsRoutes.Any(r => r.TargetId == id && r.TargetType == NodeType.Facility) || logistcsRoutes.Any(r => r.SourceId == id && r.SourceType == NodeType.Facility))
             {
-                return Results.Conflict("enterprise_has_routes");
+                return Results.Conflict("facility_has_routes");
             }
 
-            if (enterpriseModel is null || enterpriseObject is null)
+            if (facilityModel is null || facilityObject is null)
             {
-                return Results.NotFound("enterprise_not_found");
+                return Results.NotFound("facility_not_found");
             }
 
-            if (game.Corporation.WarehouseToEnterpriseRoutes.Any(r => r.Target.Id == id) || game.Corporation.EnterpriseToWarehouseRoutes.Any(r => r.Source.Id == id))
+            if (game.Corporation.WarehouseToFacilityRoutes.Any(r => r.Target.Id == id) || game.Corporation.FacilityToWarehouseRoutes.Any(r => r.Source.Id == id))
             {
-                return Results.Conflict("enterprise_has_routes");
+                return Results.Conflict("facility_has_routes");
             }
 
-            if (!game.Corporation.CanRemoveEnterprise(enterpriseObject)) return Results.Conflict("enterprise_cant_remove");
+            if (!game.Corporation.CanRemoveFacility(facilityObject)) return Results.Conflict("facility_cant_remove");
 
-            db.Enterprises.Remove(enterpriseModel);
+            db.Facilities.Remove(facilityModel);
 
             await db.SaveChangesAsync();
 
-            game.Corporation.RemoveEnterprise(enterpriseObject);
+            game.Corporation.RemoveFacility(facilityObject);
 
-            return Results.Ok(new { id = enterpriseObject.Id });
+            return Results.Ok(new { id = facilityObject.Id });
 
         });
     }

@@ -1,9 +1,9 @@
 ﻿export enum NodeType {
-  Enterprise,
+  Facility,
   Warehouse,
 }
 
-export enum EnterpriseStatus {
+export enum FacilityStatus {
   UnderConstruction,
   Operational,
   Paused,
@@ -38,12 +38,12 @@ export enum WarehouseTypeEnum {
   Owned,
 }
 
-export type Enterprise = {
+export type Facility = {
   id: string;
   name: string;
   totalConstructionCost: number;
   category: ConstructionCategory;
-  status: EnterpriseStatus;
+  status: FacilityStatus;
   construction: Construction;
   powerSupplyStationId: string | null;
   isConnect: boolean;
@@ -52,10 +52,10 @@ export type Enterprise = {
   recipe: Recipe;
   equipment: Equipment;
   depositId: string | null;
-  ConnectedEnterpriseIds: string[];
+  ConnectedFacilityIds: string[];
 };
 
-export type EnergyStation = Enterprise;
+export type EnergyStation = Facility;
 
 export type Resource = {
   id: string;
@@ -96,7 +96,7 @@ export type Construction = {
 
 export type CorporationData = {
   balance: number;
-  enterprises: Enterprise[];
+  facilities: Facility[];
   warehouses: Warehouse[];
 };
 
@@ -132,7 +132,7 @@ export interface BaseWarehouse {
   id: string;
   name: string;
   size: WarehouseSize;
-  enterpriseId: string | null;
+  facilityId: string | null;
   code: string;
   distance: Distance;
   capacity: number;
@@ -182,7 +182,7 @@ export type Deposit = {
   purchasePrice: number;
   isOwned: boolean;
   isLeased: boolean;
-  enterpriseId: string | null;
+  facilityId: string | null;
 };
 
 export type GameData = {
@@ -211,13 +211,13 @@ export type LogisticsNodePosition = {
   y: number;
 };
 
-export type EnterpriseSettingsUpdate = {
+export type FacilitySettingsUpdate = {
   id: string;
   equipmentCount?: number;
   employees?: number;
 };
 
-export const statusLabel: Record<EnterpriseStatus, string> = {
+export const statusLabel: Record<FacilityStatus, string> = {
   0: "Under construction",
   1: "Running",
   2: "Paused",
@@ -228,7 +228,7 @@ export const statusLabel: Record<EnterpriseStatus, string> = {
   7: "No power",
 };
 
-export const statusBadge: Record<EnterpriseStatus, string> = {
+export const statusBadge: Record<FacilityStatus, string> = {
   0: "info",
   1: "success",
   2: "warning",
@@ -242,7 +242,7 @@ export const statusBadge: Record<EnterpriseStatus, string> = {
 export type WarehousePost = {
   id: string;
   warehouseTypeCode: string;
-  enterpriseId: string | null;
+  facilityId: string | null;
   rentPrice: number | null;
   warehousePrice: number | null;
   capacity: number;

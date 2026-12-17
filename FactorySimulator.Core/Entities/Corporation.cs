@@ -5,20 +5,20 @@ namespace FactorySimulator.Core.Entities;
 public class Corporation
 {
     private readonly List<Deposit> _deposits = [];
-    private readonly List<EnterpriseToWarehouseRoute> _enterpriseToWarehouseRoutes = [];
-    private readonly List<Enterprise> _enterprises = [];
-    private readonly List<WarehouseToEnterpriseRoute> _warehouseToEnterpriseRoutes = [];
+    private readonly List<FacilityToWarehouseRoute> _facilityToWarehouseRoutes = [];
+    private readonly List<Facility> _facilities = [];
+    private readonly List<WarehouseToFacilityRoute> _warehouseToFacilityRoutes = [];
     private readonly List<Warehouse> _warehouses = [];
     public decimal Balance { get; private set; } = 600_000_000m;
     public IReadOnlyCollection<Deposit> Deposits => _deposits.AsReadOnly();
     public IReadOnlyCollection<Warehouse> Warehouses => _warehouses.AsReadOnly();
-    public IReadOnlyCollection<Enterprise> Enterprises => _enterprises.AsReadOnly();
+    public IReadOnlyCollection<Facility> Facilities => _facilities.AsReadOnly();
 
-    public IReadOnlyCollection<EnterpriseToWarehouseRoute> EnterpriseToWarehouseRoutes =>
-      _enterpriseToWarehouseRoutes.AsReadOnly();
+    public IReadOnlyCollection<FacilityToWarehouseRoute> FacilityToWarehouseRoutes =>
+      _facilityToWarehouseRoutes.AsReadOnly();
 
-    public IReadOnlyCollection<WarehouseToEnterpriseRoute> WarehouseToEnterpriseRoutes =>
-      _warehouseToEnterpriseRoutes.AsReadOnly();
+    public IReadOnlyCollection<WarehouseToFacilityRoute> WarehouseToFacilityRoutes =>
+      _warehouseToFacilityRoutes.AsReadOnly();
 
     public bool TrySpend(decimal amount)
     {
@@ -33,10 +33,10 @@ public class Corporation
         Balance -= amount;
     }
 
-    public void AddEnterprise(Enterprise enterprise)
+    public void AddFacility(Facility facility)
     {
-        ArgumentNullException.ThrowIfNull(enterprise);
-        _enterprises.Add(enterprise);
+        ArgumentNullException.ThrowIfNull(facility);
+        _facilities.Add(facility);
     }
 
     public void AddWarehouse(Warehouse warehouse)
@@ -51,10 +51,10 @@ public class Corporation
         _deposits.Add(deposit);
     }
 
-    public void LoadEnterprises(IEnumerable<Enterprise> loadedEnterprises)
+    public void LoadFacilities(IEnumerable<Facility> loadedFacilities)
     {
-        _enterprises.Clear();
-        _enterprises.AddRange(loadedEnterprises);
+        _facilities.Clear();
+        _facilities.AddRange(loadedFacilities);
     }
 
     public void LoadDeposits(IEnumerable<Deposit> loadedDeposits)
@@ -69,58 +69,58 @@ public class Corporation
         _warehouses.AddRange(loadedWarehouses);
     }
 
-    public void AddEnterpriseToWarehouseRoute(EnterpriseToWarehouseRoute enterpriseToWarehouseRoute)
+    public void AddFacilityToWarehouseRoute(FacilityToWarehouseRoute facilityToWarehouseRoute)
     {
-        _enterpriseToWarehouseRoutes.Add(enterpriseToWarehouseRoute);
+        _facilityToWarehouseRoutes.Add(facilityToWarehouseRoute);
     }
 
-    public void AddWarehouseToEnterpriseRoute(WarehouseToEnterpriseRoute warehouseToEnterpriseRoute)
+    public void AddWarehouseToFacilityRoute(WarehouseToFacilityRoute warehouseToFacilityRoute)
     {
-        _warehouseToEnterpriseRoutes.Add(warehouseToEnterpriseRoute);
+        _warehouseToFacilityRoutes.Add(warehouseToFacilityRoute);
     }
 
-    public bool TryChangeEnterpriseStatus(EnterpriseStatus status, Guid enterpriseId)
+    public bool TryChangeFacilityStatus(FacilityStatus status, Guid facilityId)
     {
-        var enterprise = _enterprises.Find(e => e.Id == enterpriseId);
+        var facility = _facilities.Find(e => e.Id == facilityId);
 
-        if (enterprise is null) return false;
+        if (facility is null) return false;
 
-        enterprise.ChangeStatus(status);
+        facility.ChangeStatus(status);
 
         return true;
     }
 
-    public bool CanRemoveEnterprise(Enterprise enterprise)
+    public bool CanRemoveFacility(Facility facility)
     {
 
-        return _enterprises.Contains(enterprise);
+        return _facilities.Contains(facility);
     }
 
-    public void RemoveEnterprise(Enterprise enterprise)
+    public void RemoveFacility(Facility facility)
     {
-        _enterprises.Remove(enterprise);
+        _facilities.Remove(facility);
     }
 
-    public bool CanRemoveEnterpriseToWarehouseRoute(EnterpriseToWarehouseRoute route)
+    public bool CanRemoveFacilityToWarehouseRoute(FacilityToWarehouseRoute route)
     {
 
-        return _enterpriseToWarehouseRoutes.Contains(route);
+        return _facilityToWarehouseRoutes.Contains(route);
     }
 
-    public void RemoveEnterpriseToWarehouseRoute(EnterpriseToWarehouseRoute route)
+    public void RemoveFacilityToWarehouseRoute(FacilityToWarehouseRoute route)
     {
-        _enterpriseToWarehouseRoutes.Remove(route);
+        _facilityToWarehouseRoutes.Remove(route);
     }
 
-    public bool CanRemoveWarehouseToEnterpriseRoute(WarehouseToEnterpriseRoute route)
+    public bool CanRemoveWarehouseToFacilityRoute(WarehouseToFacilityRoute route)
     {
 
-        return _warehouseToEnterpriseRoutes.Contains(route);
+        return _warehouseToFacilityRoutes.Contains(route);
     }
 
-    public void RemoveWarehouseToEnterpriseRoute(WarehouseToEnterpriseRoute route)
+    public void RemoveWarehouseToFacilityRoute(WarehouseToFacilityRoute route)
     {
-        _warehouseToEnterpriseRoutes.Remove(route);
+        _warehouseToFacilityRoutes.Remove(route);
     }
 
 

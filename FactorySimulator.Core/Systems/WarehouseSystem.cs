@@ -21,21 +21,21 @@ public class WarehouseSystem(Corporation corporation)
     }
 
     public Warehouse BuildWarehouse(string name, WarehouseTypeEnum warehouseTypeEnum, WarehouseSize size,
-      Enterprise? enterprise,
+      Facility? facility,
       int capacity,
-      Distance distanceFromEnterprise,
+      Distance distanceFromFacility,
       decimal? rentPrice, decimal? warehousePrice)
     {
         var fullName = $"{name} #{corporation.Warehouses.Count + 1}";
 
-        var warehouse = new Warehouse(fullName, size, warehouseTypeEnum, enterprise, capacity,
-          distanceFromEnterprise,
+        var warehouse = new Warehouse(fullName, size, warehouseTypeEnum, facility, capacity,
+          distanceFromFacility,
           rentPrice, warehousePrice);
 
         corporation.AddWarehouse(warehouse);
 
 
-        enterprise?.Warehouse = warehouse;
+        facility?.Warehouse = warehouse;
 
         return warehouse;
     }

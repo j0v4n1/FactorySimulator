@@ -5,18 +5,18 @@ import { useRef } from "react";
 import { useAppDispatch } from "../../store/hook.ts";
 import {
     addEnergyStation,
-    addEnterprise,
+    addFacility,
 } from "../../store/slices/corporation-slice.ts";
 import {
     ConstructionCategory,
     type Deposit,
-    type Enterprise,
+    type Facility,
     type Equipment,
     type Recipe,
 } from "../../types/types.ts";
 import { formatNumber } from "../../utils/common-fn.ts";
 import type { AxiosResponse } from "axios";
-import { addDepositEnterpriseId } from "../../store/slices/game-slice.ts";
+import { addDepositFacilityId } from "../../store/slices/game-slice.ts";
 
 type ModalProps = {
     category: ConstructionCategory;
@@ -53,7 +53,7 @@ export default function ConfirmConstructionModal({
 
     const modalRef = useRef<HTMLDivElement>(null);
 
-    const buildEnterprise = () => {
+    const buildFacility = () => {
         if (typeof recipe !== "string") {
             api.post("/api/constructions/build", {
                 constructionId,
@@ -64,17 +64,17 @@ export default function ConfirmConstructionModal({
                 depositId,
                 warehouseId: null,
             })
-                .then((response: AxiosResponse<Enterprise>) => {
+                .then((response: AxiosResponse<Facility>) => {
                     if (category === ConstructionCategory.Energy) {
                         dispatch(addEnergyStation(response.data));
                     } else {
-                        dispatch(addEnterprise(response.data));
+                        dispatch(addFacility(response.data));
                     }
                     if (depositId !== null) {
                         dispatch(
-                            addDepositEnterpriseId({
+                            addDepositFacilityId({
                                 depositId,
-                                enterpriseId: response.data.id,
+                                facilityId: response.data.id,
                             }),
                         );
                     }
@@ -140,7 +140,7 @@ export default function ConfirmConstructionModal({
                             Cancel
                         </button>
                         <button
-                            onClick={buildEnterprise}
+                            onClick={buildFacility}
                             type="submit"
                             className="btn btn-primary"
                         >

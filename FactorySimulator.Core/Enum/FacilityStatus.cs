@@ -1,6 +1,6 @@
 ﻿namespace FactorySimulator.Core.Enum;
 
-public enum EnterpriseStatus
+public enum FacilityStatus
 {
     UnderConstruction,
     Operational,

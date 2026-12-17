@@ -8,7 +8,7 @@ public class WarehouseModel
     public string Name { get; set; } = string.Empty;
     public WarehouseTypeEnum Type { get; set; }
     public WarehouseSize Size { get; set; }
-    public Guid? EnterpriseId { get; set; }
+    public Guid? FacilityId { get; set; }
     public int Capacity { get; set; }
     public decimal? RentPrice { get; set; }
     public Distance Distance { get; set; }

@@ -1,6 +1,6 @@
 ﻿namespace FactorySimulator.Server.Contracts;
 
-public class BuildEnterpriseRequest
+public class BuildFacilityRequest
 {
     public Guid ConstructionId { get; set; }
     public int EquipmentCount { get; set; }

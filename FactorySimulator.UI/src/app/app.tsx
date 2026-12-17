@@ -7,13 +7,13 @@ import {
   fetchCorporationData,
   updateAllWarehouseStocks,
   updateBalance,
-  updateEnterpriseStatus,
+  updateFacilityStatus,
 } from "../store/slices/corporation-slice.ts";
 import {
   fetchGameData,
   updateDepositRemainingReserves,
 } from "../store/slices/game-slice.ts";
-import type { EnterpriseStatus, Item } from "../types/types.ts";
+import type { FacilityStatus, Item } from "../types/types.ts";
 import {
   fetchLogisticsPositions,
   fetchLogisticsRoutes,
@@ -69,9 +69,9 @@ function App() {
     });
 
     connection.on(
-      "EnterpriseStatusUpdated",
-      (payload: { id: string; status: EnterpriseStatus }[]) => {
-        dispatch(updateEnterpriseStatus(payload));
+      "FacilityStatusUpdated",
+      (payload: { id: string; status: FacilityStatus }[]) => {
+        dispatch(updateFacilityStatus(payload));
       },
     );
 
@@ -96,7 +96,7 @@ function App() {
 
     return () => {
       connection.off("BalanceUpdated");
-      connection.off("EnterpriseStatusUpdated");
+      connection.off("FacilityStatusUpdated");
       connection.off("WarehouseStocksUpdated");
       void connection.stop();
     };

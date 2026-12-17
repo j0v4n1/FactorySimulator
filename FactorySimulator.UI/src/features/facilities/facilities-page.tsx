@@ -1,25 +1,26 @@
-import "./enterprises-page.css";
+import "./facilities-page.css";
+import { constructionImages } from "../../data/constructionImages.ts";
 import { NavLink } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import Badge from "react-bootstrap/Badge";
 import { useState } from "react";
 import {
-  type Enterprise,
-  EnterpriseStatus,
+  type Facility,
+  FacilityStatus,
   statusBadge,
   statusLabel,
 } from "../../types/types.ts";
 import api from "../../utils/api.ts";
-import { removeEnterprise } from "../../store/slices/corporation-slice.ts";
+import { removeFacility } from "../../store/slices/corporation-slice.ts";
 import type { AxiosResponse } from "axios";
 import axios from "axios";
 import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 
-export default function EnterprisesPage() {
-  const enterprises = useAppSelector(
-    (state) => state.corporationSlice.enterprises,
+export default function FacilitiesPage() {
+  const facilities = useAppSelector(
+    (state) => state.corporationSlice.facilities,
   );
 
   const dispatch = useAppDispatch();
@@ -31,66 +32,76 @@ export default function EnterprisesPage() {
     name: string;
   } | null>(null);
 
-  const deleteEnterprise = async (id: string) => {
+  const deleteFacility = async (id: string) => {
     try {
       const res: AxiosResponse<{ id: string }> = await api.delete(
-        `/api/corporation/enterprises/${id}`,
+        `/api/corporation/facilities/${id}`,
       );
-      dispatch(removeEnterprise(res.data.id));
+      dispatch(removeFacility(res.data.id));
     } catch (err) {
       if (
         axios.isAxiosError(err) &&
-        err.response?.data === "enterprise_has_routes"
+        err.response?.data === "facility_has_routes"
       ) {
         setShowPowerAlert(true);
       }
     }
   };
 
-  const enterprisesList = (enterprises: Enterprise[]) =>
-    enterprises
+  const facilitiesList = (facilities: Facility[]) =>
+    facilities
       .toSorted((a, b) => {
         return a.name.localeCompare(b.name, "en", { numeric: true });
       })
-      .map((enterprise) => {
+      .map((facility) => {
+        const image = constructionImages[facility.construction.imageKey];
         return (
-          <div key={enterprise.id} className="card" style={{ width: "18 rem" }}>
+          <div key={facility.id} className="card" style={{ width: "18 rem" }}>
             <div className="card-body">
-              <div className="d-flex justify-content-between align-items-center">
-                <div className="d-flex flex-column align-items-start gap-2 mb-3">
-                  <h5 className="card-title mb-0">{enterprise.name}</h5>
+              <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div className="d-flex flex-column align-items-start gap-2 text-break">
+                  <h5 className="card-title mb-0">{facility.name}</h5>
                   <Badge
-                    bg={statusBadge[enterprise.status]}
+                    bg={statusBadge[facility.status]}
                     className="mw-100 text-wrap text-start"
                   >
-                    {statusLabel[enterprise.status]}
+                    {statusLabel[facility.status]}
                   </Badge>
+                  <h6 className="card-subtitle mt-1 mb-0 text-body-secondary">
+                    {facility.recipe.name}
+                  </h6>
                 </div>
+                {image && (
+                  <img
+                    src={image}
+                    alt=""
+                    width={76}
+                    height={76}
+                    className="object-fit-contain rounded flex-shrink-0"
+                  />
+                )}
               </div>
-              <h6 className="card-subtitle mb-2 text-body-secondary">
-                {enterprise.recipe.name}
-              </h6>
               <ul className="list-group list-group-flush">
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Equipment</span>{" "}
                   <span className="fw-bold">
-                    {enterprise.equipmentCount}
+                    {facility.equipmentCount}
                   </span>
                 </li>
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Employees</span>{" "}
-                  <span className="fw-bold">{enterprise.employees}</span>
+                  <span className="fw-bold">{facility.employees}</span>
                 </li>
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Production</span>{" "}
                   <span className="fw-bold">
-                    {enterprise.equipmentCount * 2} units/s
+                    {facility.equipmentCount * 2} units/s
                   </span>
                 </li>
               </ul>
               <div className="d-flex justify-content-between flex-wrap gap-2 mt-5">
                 <NavLink
-                  to={`/enterprises/${enterprise.id}`}
+                  to={`/facilities/${facility.id}`}
                   className="btn btn-primary"
                 >
                   Details
@@ -100,8 +111,8 @@ export default function EnterprisesPage() {
                   variant="outline-danger"
                   onClick={() =>
                     setPendingDelete({
-                      id: enterprise.id,
-                      name: enterprise.name,
+                      id: facility.id,
+                      name: facility.name,
                     })
                   }
                 >
@@ -113,58 +124,58 @@ export default function EnterprisesPage() {
         );
       });
 
-  const operationalEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === EnterpriseStatus.Operational;
+  const operationalFacilities = facilities.filter((facility) => {
+    return facility.status === FacilityStatus.Operational;
   });
 
-  const underConstructionEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === EnterpriseStatus.UnderConstruction;
+  const underConstructionFacilities = facilities.filter((facility) => {
+    return facility.status === FacilityStatus.UnderConstruction;
   });
 
-  const pausedEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === EnterpriseStatus.Paused;
+  const pausedFacilities = facilities.filter((facility) => {
+    return facility.status === FacilityStatus.Paused;
   });
 
-  const noResourcesEnterprises = enterprises.filter((enterprise) => {
-    return enterprise.status === EnterpriseStatus.NoResources;
+  const noResourcesFacilities = facilities.filter((facility) => {
+    return facility.status === FacilityStatus.NoResources;
   });
 
-  const awaitingPowerConnectionEnterprises = enterprises.filter(
-    (enterprise) => {
-      return enterprise.status === EnterpriseStatus.AwaitingPowerConnection;
+  const awaitingPowerConnectionFacilities = facilities.filter(
+    (facility) => {
+      return facility.status === FacilityStatus.AwaitingPowerConnection;
     },
   );
 
   const tabs = [
-    { id: "all", label: "All facilities", enterprises },
+    { id: "all", label: "All facilities", facilities },
     {
       id: "operational",
       label: "Running",
-      enterprises: operationalEnterprises,
+      facilities: operationalFacilities,
     },
     {
       id: "under_construction",
       label: "Under construction",
-      enterprises: underConstructionEnterprises,
+      facilities: underConstructionFacilities,
     },
 
-    { id: "paused", label: "Paused", enterprises: pausedEnterprises },
+    { id: "paused", label: "Paused", facilities: pausedFacilities },
     {
       id: "no_resources",
       label: "Out of resources",
-      enterprises: noResourcesEnterprises,
+      facilities: noResourcesFacilities,
     },
     {
       id: "awaitingPowerConnection",
       label: "Awaiting connection",
-      enterprises: awaitingPowerConnectionEnterprises,
+      facilities: awaitingPowerConnectionFacilities,
     },
   ];
 
   const currentTab = tabs.find((tab) => tab.id === activeTab);
-  const displayedEnterprises = currentTab
-    ? currentTab.enterprises
-    : enterprises;
+  const displayedFacilities = currentTab
+    ? currentTab.facilities
+    : facilities;
 
   const buttons = tabs.map((tab) => {
     return (
@@ -176,7 +187,7 @@ export default function EnterprisesPage() {
         type="button"
         className={`btn btn-dark mt-1 mb-1 me-1 ${activeTab === tab.id ? "active" : ""}`}
       >
-        {tab.label} <Badge bg="secondary">{tab.enterprises.length}</Badge>
+        {tab.label} <Badge bg="secondary">{tab.facilities.length}</Badge>
       </button>
     );
   });
@@ -208,7 +219,7 @@ export default function EnterprisesPage() {
 
               const { id } = pendingDelete;
               setPendingDelete(null);
-              void deleteEnterprise(id);
+              void deleteFacility(id);
             }}
           >
             Confirm deletion
@@ -235,7 +246,7 @@ export default function EnterprisesPage() {
         </div>
         <div className="buttons">{buttons}</div>
         <div className="cards construction-cards">
-          {enterprisesList(displayedEnterprises)}
+          {facilitiesList(displayedFacilities)}
         </div>
       </div>
     </>

@@ -3,7 +3,7 @@ import Card from "react-bootstrap/esm/Card";
 import Button from "react-bootstrap/esm/Button";
 import { useNavigate } from "react-router";
 import {
-  type Enterprise,
+  type Facility,
   type Resource,
   type ConstructionLocationState,
   statusBadge,
@@ -17,12 +17,12 @@ import { formatNumber } from "../../utils/common-fn.ts";
 import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
-import { removeEnterprise } from "../../store/slices/corporation-slice.ts";
+import { removeFacility } from "../../store/slices/corporation-slice.ts";
 import api from "../../utils/api.ts";
 import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
 import axios from "axios";
 type TabEnergyStationsListProps = {
-  energyStations: Enterprise[];
+  energyStations: Facility[];
 };
 
 export default function EnergyStationsListTab({
@@ -36,12 +36,12 @@ export default function EnergyStationsListTab({
   );
 
   const dispatch = useAppDispatch();
-  const [pendingDelete, setPendingDelete] = useState<Enterprise | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<Facility | null>(null);
   const [showPowerAlert, setShowPowerAlert] = useState(false);
 
   const coalResource = resources.find((r) => r.imageKey === "coal");
   const waterResource = resources.find((r) => r.imageKey === "water");
-  const totalResourceRequired = (e: Enterprise, resource: Resource) => {
+  const totalResourceRequired = (e: Facility, resource: Resource) => {
     const recipeResource = e.recipe.inputs.filter(
       (r) => r.resource.id === resource?.id,
     );
@@ -54,14 +54,14 @@ export default function EnergyStationsListTab({
   const deleteStation = async (id: string) => {
     try {
       const { data } = await api.delete<{ id: string }>(
-        `/api/corporation/enterprises/${id}`,
+        `/api/corporation/facilities/${id}`,
       );
 
-      dispatch(removeEnterprise(data.id));
+      dispatch(removeFacility(data.id));
     } catch (err) {
       if (
         axios.isAxiosError(err) &&
-        err.response?.data === "enterprise_has_routes"
+        err.response?.data === "facility_has_routes"
       ) {
         setShowPowerAlert(true);
       }

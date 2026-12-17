@@ -7,9 +7,9 @@ import {
   ConstructionCategory,
   type CorporationData,
   type EnergyStation,
-  type Enterprise,
-  type EnterpriseSettingsUpdate,
-  EnterpriseStatus,
+  type Facility,
+  type FacilitySettingsUpdate,
+  FacilityStatus,
   type Item,
   type Resource,
   type Warehouse,
@@ -27,10 +27,10 @@ export const fetchCorporationData = createAsyncThunk(
   },
 );
 
-export const saveEnterpriseSettings = createAsyncThunk(
-  "corporation/saveEnterpriseSettings",
-  async ({ id, equipmentCount, employees }: EnterpriseSettingsUpdate) => {
-    const url = `/api/corporation/enterprises/${id}`;
+export const saveFacilitySettings = createAsyncThunk(
+  "corporation/saveFacilitySettings",
+  async ({ id, equipmentCount, employees }: FacilitySettingsUpdate) => {
+    const url = `/api/corporation/facilities/${id}`;
 
     if (equipmentCount !== undefined) {
       await api.patch(`${url}/equipment`, { equipmentCount });
@@ -47,7 +47,7 @@ type CorporationStatus = "idle" | "loading" | "succeeded" | "failed";
 type CorporationState = {
   balance: number;
   warehouses: Warehouse[];
-  enterprises: Enterprise[];
+  facilities: Facility[];
   energyStations: EnergyStation[];
   status: CorporationStatus;
 };
@@ -55,7 +55,7 @@ type CorporationState = {
 const initialState: CorporationState = {
   balance: 0,
   warehouses: [],
-  enterprises: [],
+  facilities: [],
   energyStations: [],
   status: "idle",
 };
@@ -75,16 +75,16 @@ const corporationSlice = createSlice({
 
         state.balance = action.payload.balance;
 
-        const enterprises = action.payload.enterprises;
+        const facilities = action.payload.facilities;
 
-        state.enterprises = [];
+        state.facilities = [];
         state.energyStations = [];
 
-        enterprises.forEach((e) => {
+        facilities.forEach((e) => {
           if (e.category === ConstructionCategory.Energy) {
             state.energyStations.push(e);
           } else {
-            state.enterprises.push(e);
+            state.facilities.push(e);
           }
         });
 
@@ -98,19 +98,19 @@ const corporationSlice = createSlice({
       state.status = "failed";
     });
 
-    builder.addCase(saveEnterpriseSettings.fulfilled, (state, { payload }) => {
-      const enterprise =
-        state.enterprises.find((item) => item.id === payload.id) ??
+    builder.addCase(saveFacilitySettings.fulfilled, (state, { payload }) => {
+      const facility =
+        state.facilities.find((item) => item.id === payload.id) ??
         state.energyStations.find((item) => item.id === payload.id);
 
-      if (!enterprise) return;
+      if (!facility) return;
 
       if (payload.equipmentCount !== undefined) {
-        enterprise.equipmentCount = payload.equipmentCount;
+        facility.equipmentCount = payload.equipmentCount;
       }
 
       if (payload.employees !== undefined) {
-        enterprise.employees = payload.employees;
+        facility.employees = payload.employees;
       }
     });
   },
@@ -119,19 +119,19 @@ const corporationSlice = createSlice({
     updateBalance: (state, action: PayloadAction<number>) => {
       state.balance = action.payload;
     },
-    updateEnterpriseStatus: (
+    updateFacilityStatus: (
       state,
       action: PayloadAction<{ id: string; status: number }[]>,
     ) => {
       action.payload.map((item) => {
-        const enterprise = state.enterprises.find((e) => e.id === item.id);
+        const facility = state.facilities.find((e) => e.id === item.id);
 
         const energyStation = state.energyStations.find(
           (e) => e.id === item.id,
         );
 
-        if (enterprise !== undefined) {
-          enterprise.status = item.status;
+        if (facility !== undefined) {
+          facility.status = item.status;
           return;
         }
 
@@ -180,50 +180,50 @@ const corporationSlice = createSlice({
         }
       }
     },
-    addEnterprise: (state, action: PayloadAction<Enterprise>) => {
-      state.enterprises.push(action.payload);
+    addFacility: (state, action: PayloadAction<Facility>) => {
+      state.facilities.push(action.payload);
     },
-    removeEnterprise: (state, action: PayloadAction<string>) => {
+    removeFacility: (state, action: PayloadAction<string>) => {
       const id = action.payload;
 
-      state.enterprises = state.enterprises.filter((e) => e.id !== id);
+      state.facilities = state.facilities.filter((e) => e.id !== id);
       state.energyStations = state.energyStations.filter((e) => e.id !== id);
     },
     addWarehouse: (state, action: PayloadAction<Warehouse>) => {
       state.warehouses.push(action.payload);
     },
-    addEnergyStation: (state, action: PayloadAction<Enterprise>) => {
+    addEnergyStation: (state, action: PayloadAction<Facility>) => {
       state.energyStations.push(action.payload);
     },
-    setEnterpriseConnection: (
+    setFacilityConnection: (
       state,
       action: PayloadAction<{
-        enterpriseId: string;
+        facilityId: string;
         isConnect: boolean;
-        status: EnterpriseStatus;
+        status: FacilityStatus;
         powerSupplyStationId: string | null;
       }>,
     ) => {
-      const currentEnterprise = state.enterprises.find(
-        (e) => e.id === action.payload.enterpriseId,
+      const currentFacility = state.facilities.find(
+        (e) => e.id === action.payload.facilityId,
       );
-      if (currentEnterprise === undefined) return;
-      currentEnterprise.isConnect = action.payload.isConnect;
-      currentEnterprise.status = action.payload.status;
-      currentEnterprise.powerSupplyStationId =
+      if (currentFacility === undefined) return;
+      currentFacility.isConnect = action.payload.isConnect;
+      currentFacility.status = action.payload.status;
+      currentFacility.powerSupplyStationId =
         action.payload.powerSupplyStationId;
     },
   },
 });
 export const {
   updateBalance,
-  addEnterprise,
+  addFacility,
   addWarehouse,
   addEnergyStation,
-  updateEnterpriseStatus,
-  setEnterpriseConnection,
+  updateFacilityStatus,
+  setFacilityConnection,
   updateAllWarehouseStocks,
-  removeEnterprise,
+  removeFacility,
   updateCurrentWarehouseStocks,
 } = corporationSlice.actions;
 export default corporationSlice.reducer;

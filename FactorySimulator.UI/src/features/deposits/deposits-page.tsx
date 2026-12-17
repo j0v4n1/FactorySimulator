@@ -11,7 +11,7 @@ import { resourceImages } from "../../data/resourcesImages.ts";
 
 export default function DepositsPage() {
   const deposits = useAppSelector((state) => state.gameSlice.deposits);
-  const inOperation = deposits.filter((d) => d.enterpriseId !== null);
+  const inOperation = deposits.filter((d) => d.facilityId !== null);
   const ownedDeposits = deposits.filter((d) => d.isOwned);
   const rentDeposits = deposits
     .filter((d) => !d.isOwned)

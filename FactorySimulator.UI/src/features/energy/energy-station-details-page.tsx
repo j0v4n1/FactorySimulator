@@ -8,10 +8,10 @@ import Container from "react-bootstrap/Container";
 import { formatNumber } from "../../utils/common-fn.ts";
 import Button from "react-bootstrap/Button";
 import Badge from "react-bootstrap/esm/Badge";
-import EnterpriseEmployeesSlider from "../enterprises/enterprise-employees-slider.tsx";
-import EnterpriseEquipmentSlider from "../enterprises/enterprise-equipment-slider.tsx";
-import { setEnterpriseConnection } from "../../store/slices/corporation-slice.ts";
-import { type Enterprise, EnterpriseStatus } from "../../types/types.ts";
+import FacilityEmployeesSlider from "../facilities/facility-employees-slider.tsx";
+import FacilityEquipmentSlider from "../facilities/facility-equipment-slider.tsx";
+import { setFacilityConnection } from "../../store/slices/corporation-slice.ts";
+import { type Facility, FacilityStatus } from "../../types/types.ts";
 import api from "../../utils/api.ts";
 import { useState } from "react";
 
@@ -24,8 +24,8 @@ export default function EnergyStationDetailsPage() {
     (state) => state.corporationSlice.energyStations,
   );
 
-  const enterprises = useAppSelector(
-    (state) => state.corporationSlice.enterprises,
+  const facilities = useAppSelector(
+    (state) => state.corporationSlice.facilities,
   );
 
   const constructions = useAppSelector(
@@ -49,11 +49,11 @@ export default function EnergyStationDetailsPage() {
     equipmentCount * currentEnergyStation.equipment.productionPerSecond * 1000;
 
   function getAvailableStationPower(
-    station: Enterprise,
-    enterprises: Enterprise[],
+    station: Facility,
+    facilities: Facility[],
     stationPower: number,
   ): number {
-    const totalConsumption = enterprises
+    const totalConsumption = facilities
       .filter((e) => e.isConnect && e.powerSupplyStationId === station.id)
       .reduce(
         (sum, e) => sum + e.equipmentCount * e.equipment.powerConsumption,
@@ -63,18 +63,18 @@ export default function EnergyStationDetailsPage() {
     return stationPower - totalConsumption;
   }
 
-  const connectedEnterprises = enterprises.map((e, i) => {
-    const disconnectEnterprise = async (enterpriseId: string) => {
+  const connectedFacilities = facilities.map((e, i) => {
+    const disconnectFacility = async (facilityId: string) => {
       try {
         await api.delete(
-          `/api/corporation/enterprises/${enterpriseId}/power-connection`,
+          `/api/corporation/facilities/${facilityId}/power-connection`,
         );
 
         dispatch(
-          setEnterpriseConnection({
-            enterpriseId,
+          setFacilityConnection({
+            facilityId,
             isConnect: false,
-            status: EnterpriseStatus.AwaitingPowerConnection,
+            status: FacilityStatus.AwaitingPowerConnection,
             powerSupplyStationId: null,
           }),
         );
@@ -101,7 +101,7 @@ export default function EnergyStationDetailsPage() {
             <Button
               variant="outline-danger"
               size="sm"
-              onClick={() => disconnectEnterprise(e.id)}
+              onClick={() => disconnectFacility(e.id)}
             >
               Disconnect
             </Button>
@@ -127,7 +127,7 @@ export default function EnergyStationDetailsPage() {
               {formatNumber(
                 getAvailableStationPower(
                   currentEnergyStation,
-                  enterprises,
+                  facilities,
                   stationPower,
                 ),
               )}{" "}
@@ -135,10 +135,10 @@ export default function EnergyStationDetailsPage() {
             </Col>
           </Row>
         </Container>
-        <EnterpriseEmployeesSlider enterprise={currentEnergyStation} />
+        <FacilityEmployeesSlider facility={currentEnergyStation} />
         <div className={"mt-5"}>
-          <EnterpriseEquipmentSlider
-            enterprise={currentEnergyStation}
+          <FacilityEquipmentSlider
+            facility={currentEnergyStation}
             draftState={equipmentDraftState}
           />
         </div>
@@ -155,7 +155,7 @@ export default function EnergyStationDetailsPage() {
               <th>Disconnect</th>
             </tr>
           </thead>
-          <tbody>{connectedEnterprises}</tbody>
+          <tbody>{connectedFacilities}</tbody>
         </Table>
         <Button
           onClick={() => {

@@ -1,15 +1,15 @@
-import "./enterprise-view-tab.css";
+import "./facility-view-tab.css";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import type { Enterprise } from "../../types/types.ts";
+import type { Facility } from "../../types/types.ts";
 import ProgressBar from "react-bootstrap/ProgressBar";
 
 type ModalProps = {
-  enterprise: Enterprise;
+  facility: Facility;
 };
 
-export default function EnterpriseViewTab({ enterprise }: ModalProps) {
+export default function FacilityViewTab({ facility }: ModalProps) {
   return (
     <>
       <div className="fs-5 mb-4">Production statistics</div>
@@ -21,16 +21,16 @@ export default function EnterpriseViewTab({ enterprise }: ModalProps) {
         <Row className="mb-2">
           <Col className="fs-5">Output per game hour</Col>
           <Col className="fs-5">
-            {enterprise.equipment.productionPerSecond *
-              enterprise.equipmentCount}{" "}
+            {facility.equipment.productionPerSecond *
+              facility.equipmentCount}{" "}
             units
           </Col>
         </Row>
         <Row className="mb-2">
           <Col className="fs-5">Output per game day</Col>
           <Col className="fs-5">
-            {enterprise.equipment.productionPerSecond *
-              enterprise.equipmentCount *
+            {facility.equipment.productionPerSecond *
+              facility.equipmentCount *
               24}{" "}
             units
           </Col>
@@ -40,11 +40,11 @@ export default function EnterpriseViewTab({ enterprise }: ModalProps) {
           <Col className="fs-5">100%</Col>
         </Row>
       </Container>
-      <div className="enterprise-view-tab__border-wrapper mt-5">
+      <div className="facility-view-tab__border-wrapper mt-5">
         <div className="fs-5 mb-4 mt-4">Main equipment</div>
         <Row className="mb-4">
-          <Col className="fs-5">{enterprise.equipment.name}</Col>
-          <Col className="fs-5">{enterprise.equipmentCount} / 100</Col>
+          <Col className="fs-5">{facility.equipment.name}</Col>
+          <Col className="fs-5">{facility.equipmentCount} / 100</Col>
         </Row>
         <div className="w-75 m-auto">
           <ProgressBar now={60} />

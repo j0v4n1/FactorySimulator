@@ -77,7 +77,7 @@ namespace FactorySimulator.Infrastructure.Migrations
                     b.Property<int>("Distance")
                         .HasColumnType("integer");
 
-                    b.Property<Guid?>("EnterpriseId")
+                    b.Property<Guid?>("FacilityId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsLeased")
@@ -110,7 +110,7 @@ namespace FactorySimulator.Infrastructure.Migrations
                     b.ToTable("Deposits");
                 });
 
-            modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.EnterpriseModel", b =>
+            modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.FacilityModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -120,7 +120,7 @@ namespace FactorySimulator.Infrastructure.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("integer");
 
-                    b.PrimitiveCollection<List<Guid>>("ConnectedEnterpriseIds")
+                    b.PrimitiveCollection<List<Guid>>("ConnectedFacilityIds")
                         .HasColumnType("uuid[]");
 
                     b.Property<Guid>("ConstructionId")
@@ -162,7 +162,7 @@ namespace FactorySimulator.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Enterprises");
+                    b.ToTable("Facilities");
                 });
 
             modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.EquipmentModel", b =>
@@ -306,7 +306,7 @@ namespace FactorySimulator.Infrastructure.Migrations
                     b.Property<int>("Distance")
                         .HasColumnType("integer");
 
-                    b.Property<Guid?>("EnterpriseId")
+                    b.Property<Guid?>("FacilityId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Name")

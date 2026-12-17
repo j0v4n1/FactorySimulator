@@ -15,7 +15,7 @@ public class GameInitializer(
     {
         var constructionModels = await db.Constructions.ToListAsync();
         var depositModels = await db.Deposits.ToListAsync();
-        var enterpriseModels = await db.Enterprises.ToListAsync();
+        var facilityModels = await db.Facilities.ToListAsync();
         var equipmentModels = await db.Equipments.ToListAsync();
         var recipeModels = await db.Recipes.ToListAsync();
         var resourceModels = await db.Resources.ToListAsync();
@@ -30,83 +30,83 @@ public class GameInitializer(
         var constructions = constructionModels.Select(cm => cm.ToConstructionDomain(recipes, equipments))
           .ToList();
         var deposits = depositModels.Select(dm => dm.ToDepositDomain(resources)).ToList();
-        var enterprises = enterpriseModels.Select(e =>
-          e.ToEnterpriseDomain(recipes, constructions, equipments, deposits)).ToList();
+        var facilities = facilityModels.Select(e =>
+          e.ToFacilityDomain(recipes, constructions, equipments, deposits)).ToList();
         var warehouseTypes = warehouseTypeModels.Select(wm => wm.ToWarehouseTypeDomain(resources)).ToList();
 
-        enterprises.ForEach(e =>
+        facilities.ForEach(e =>
         {
-            var enterpriseModel = enterpriseModels.Find(enterpriseModel => enterpriseModel.Id == e.Id);
-            if (enterpriseModel is null) return;
+            var facilityModel = facilityModels.Find(facilityModel => facilityModel.Id == e.Id);
+            if (facilityModel is null) return;
             var energyStation =
-          enterprises.FirstOrDefault(enterprise => enterprise.Id == enterpriseModel.PowerSupplyStationId);
+          facilities.FirstOrDefault(facility => facility.Id == facilityModel.PowerSupplyStationId);
             if (energyStation is null) return;
             e.PowerSupplyStation = energyStation;
-            var connectedEnterprises =
-          enterprises.Where(enterprise => enterpriseModel.ConnectedEnterpriseIds?.Contains(enterprise.Id) == true)
+            var connectedFacilities =
+          facilities.Where(facility => facilityModel.ConnectedFacilityIds?.Contains(facility.Id) == true)
             .ToList();
-            energyStation.ConnectedEnterprises = [];
-            energyStation.ConnectedEnterprises = connectedEnterprises;
+            energyStation.ConnectedFacilities = [];
+            energyStation.ConnectedFacilities = connectedFacilities;
         });
 
-        enterprises.ForEach(e =>
+        facilities.ForEach(e =>
         {
-            var enterpriseModel = enterpriseModels.Find(enterpriseModel => enterpriseModel.Id == e.Id);
-            if (enterpriseModel is null) return;
-            var connectedEnterprises =
-          enterprises.Where(enterprise => enterpriseModel.ConnectedEnterpriseIds?.Contains(enterprise.Id) == true)
+            var facilityModel = facilityModels.Find(facilityModel => facilityModel.Id == e.Id);
+            if (facilityModel is null) return;
+            var connectedFacilities =
+          facilities.Where(facility => facilityModel.ConnectedFacilityIds?.Contains(facility.Id) == true)
             .ToList();
-            e.ConnectedEnterprises = connectedEnterprises;
+            e.ConnectedFacilities = connectedFacilities;
         });
 
         var warehouses = warehouseModels.Select(warehouse =>
         {
-            var warehouseEnterprise = enterprises.FirstOrDefault(e => e.Id == warehouse.EnterpriseId);
+            var warehouseFacility = facilities.FirstOrDefault(e => e.Id == warehouse.FacilityId);
 
-            return warehouse.ToWarehouseDomain(warehouseEnterprise, resources);
+            return warehouse.ToWarehouseDomain(warehouseFacility, resources);
         }).ToList();
 
         warehouses.ForEach(w =>
         {
-            var enterprise = w.Enterprise;
-            if (enterprise is null) return;
-            enterprise.Warehouse = w;
+            var facility = w.Facility;
+            if (facility is null) return;
+            facility.Warehouse = w;
         });
 
         var leasedAndPurchasedDeposits = deposits.Where(d => d.IsLeased || d.IsOwned).ToList();
 
-        var logisticsEnterpriseToWarehouseRoutes = logisticsRoutes.Where(lr =>
-          lr is { SourceType: NodeType.Enterprise, TargetType: NodeType.Warehouse });
+        var logisticsFacilityToWarehouseRoutes = logisticsRoutes.Where(lr =>
+          lr is { SourceType: NodeType.Facility, TargetType: NodeType.Warehouse });
 
-        foreach (var routeModel in logisticsEnterpriseToWarehouseRoutes)
+        foreach (var routeModel in logisticsFacilityToWarehouseRoutes)
         {
-            var route = routeModel.ToEnterpriseToWarehouseRoute(enterprises, warehouses, resources);
+            var route = routeModel.ToFacilityToWarehouseRoute(facilities, warehouses, resources);
             if (route is null)
             {
                 Console.WriteLine(routeModel);
                 continue;
             }
 
-            game.Corporation.AddEnterpriseToWarehouseRoute(route);
+            game.Corporation.AddFacilityToWarehouseRoute(route);
         }
 
-        var logisticsWarehouseToEnterpriseRoute = logisticsRoutes.Where(lr =>
-          lr is { SourceType: NodeType.Warehouse, TargetType: NodeType.Enterprise });
+        var logisticsWarehouseToFacilityRoute = logisticsRoutes.Where(lr =>
+          lr is { SourceType: NodeType.Warehouse, TargetType: NodeType.Facility });
 
-        foreach (var routeModel in logisticsWarehouseToEnterpriseRoute)
+        foreach (var routeModel in logisticsWarehouseToFacilityRoute)
         {
-            var route = routeModel.ToWarehouseToEnterpriseRoute(enterprises, warehouses, resources);
+            var route = routeModel.ToWarehouseToFacilityRoute(facilities, warehouses, resources);
             if (route is null)
             {
                 Console.WriteLine(routeModel);
                 continue;
             }
 
-            game.Corporation.AddWarehouseToEnterpriseRoute(route);
+            game.Corporation.AddWarehouseToFacilityRoute(route);
         }
 
         game.LoadGameData(new GameData(constructions, deposits, equipments, recipes, resources, warehouseTypes));
-        game.Corporation.LoadEnterprises(enterprises);
+        game.Corporation.LoadFacilities(facilities);
         game.Corporation.LoadWarehouses(warehouses);
         game.Corporation.LoadDeposits(leasedAndPurchasedDeposits);
     }

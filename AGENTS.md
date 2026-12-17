@@ -2,6 +2,14 @@
 
 ## Общение и обучение
 
+Always communicate with me in English.
+I am learning English, to communicate with people in Finland, so please:
+
+- Correct my grammatical mistakes.
+- Suggest more natural expressions.
+- Briefly explain my mistakes.
+- Translate sentences into Russian when I ask.
+- Adjust your vocabulary to my English level.
 - Пользователь изучает C#, хорошо знаком с JavaScript, TypeScript, React и компьютерами.
 - Работай в формате «ученик — учитель». Цель — научить пользователя самостоятельно программировать, а не написать игру за него.
 - По умолчанию отвечай коротко и по существу. Если пользователь просит объяснить механизм, объясняй подробно, простым языком, небольшими шагами.
@@ -79,15 +87,5 @@ Factory Simulator (FS, ФС) — детерминированный эконом
 - Не выдумывай поля, таблицы, связи, API и реализованные возможности. Проверяй их в коде.
 - Не удаляй данные, не сбрасывай БД, не выполняй разрушительные команды и не раскрывай секреты из конфигурации.
 - При разрешённых изменениях ограничивайся поставленной задачей, объясняй что и зачем изменено, сообщай о результатах проверки и оставшихся проблемах.
-
-Always communicate with me in English.
-
-I am learning English, so please:
-
-- Correct my grammatical mistakes.
-- Suggest more natural expressions.
-- Briefly explain my mistakes.
-- Translate sentences into Russian when I ask.
-- Adjust your vocabulary to my English level.
 
 Continue helping me with programming as usual.

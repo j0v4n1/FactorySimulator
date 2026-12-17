@@ -1,13 +1,13 @@
 ﻿namespace FactorySimulator.Core.Entities;
 
-public class EnterpriseToWarehouseRoute(
+public class WarehouseToFacilityRoute(
   Guid routeId,
-  Enterprise enterprise,
   Warehouse warehouse,
+  Facility facility,
   List<Resource> resources)
 {
     public Guid RouteId { get; set; } = routeId;
-    public Enterprise Source { get; set; } = enterprise;
-    public Warehouse Target { get; set; } = warehouse;
+    public Warehouse Source { get; set; } = warehouse;
+    public Facility Target { get; set; } = facility;
     public List<Resource> Resources { get; set; } = resources;
 }

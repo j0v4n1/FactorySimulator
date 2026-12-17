@@ -17,7 +17,7 @@ import { Form, Modal } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
 import {
-  type Enterprise,
+  type Facility,
   type LogisticsRoute,
   NodeType,
   type Warehouse,
@@ -33,8 +33,8 @@ import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
 import WarehouseNodeLabel from "./warehouse-node-label.tsx";
 
 export default function LogisticsPage() {
-  const enterprises = useAppSelector(
-    (state) => state.corporationSlice.enterprises,
+  const facilities = useAppSelector(
+    (state) => state.corporationSlice.facilities,
   );
   const energyStations = useAppSelector(
     (state) => state.corporationSlice.energyStations,
@@ -60,12 +60,12 @@ export default function LogisticsPage() {
   });
 
   type LogisticsRow =
-    | { nodeType: NodeType.Enterprise; items: Enterprise[] }
+    | { nodeType: NodeType.Facility; items: Facility[] }
     | { nodeType: NodeType.Warehouse; items: Warehouse[] };
 
   type LogisticsNode = Node<
     | {
-        nodeType: NodeType.Enterprise;
+        nodeType: NodeType.Facility;
         label: ReactNode;
         equipmentCount: number;
       }
@@ -87,20 +87,20 @@ export default function LogisticsPage() {
       }));
     }
 
-    return row.items.map((enterprise, index) => {
-      const resource = enterprise.recipe.outputResource;
+    return row.items.map((facility, index) => {
+      const resource = facility.recipe.outputResource;
       const image = resourceImages[resource.imageKey];
 
       return {
-        id: enterprise.id,
+        id: facility.id,
         position: { x: index * 240, y },
         data: {
-          nodeType: NodeType.Enterprise,
-          name: enterprise.name,
-          equipmentCount: enterprise.equipmentCount,
+          nodeType: NodeType.Facility,
+          name: facility.name,
+          equipmentCount: facility.equipmentCount,
           label: (
             <div>
-              <div className="fw-semibold">{enterprise.name}</div>
+              <div className="fw-semibold">{facility.name}</div>
               <div className="d-flex align-items-center justify-content-center gap-1 mt-1">
                 {image && (
                   <img
@@ -123,8 +123,8 @@ export default function LogisticsPage() {
   const initialNodes = [
     ...makeRow(
       {
-        nodeType: NodeType.Enterprise,
-        items: [...enterprises, ...energyStations],
+        nodeType: NodeType.Facility,
+        items: [...facilities, ...energyStations],
       },
       0,
     ),
@@ -195,16 +195,16 @@ export default function LogisticsPage() {
     (warehouse) => warehouse.id === sourceId,
   );
 
-  const sourceEnterprise = enterprises.find(
-    (enterprise) => enterprise.id === sourceId,
+  const sourceFacility = facilities.find(
+    (facility) => facility.id === sourceId,
   );
 
   const availableResources = sourceWarehouse
     ? sourceWarehouse.items
         .filter((item) => item.amount > 0)
         .map((item) => item.resource)
-    : sourceEnterprise
-      ? [sourceEnterprise.recipe.outputResource]
+    : sourceFacility
+      ? [sourceFacility.recipe.outputResource]
       : [];
 
   const targetNode = nodes.find(
@@ -339,7 +339,7 @@ export default function LogisticsPage() {
         >
           <Modal.Header closeButton>Confirm connection</Modal.Header>
           <Modal.Body className={"text-center"}>
-            {sourceWarehouse?.name ?? sourceEnterprise?.name} →{" "}
+            {sourceWarehouse?.name ?? sourceFacility?.name} →{" "}
             {targetNode?.data.nodeType === NodeType.Warehouse
               ? targetNode.data.name
               : targetNode?.data.label}
@@ -374,7 +374,7 @@ export default function LogisticsPage() {
                     sourceId: pendingConnection.source,
                     sourceType: sourceWarehouse
                       ? NodeType.Warehouse
-                      : NodeType.Enterprise,
+                      : NodeType.Facility,
                     targetId: pendingConnection.target,
                     targetType: targetNode?.data.nodeType,
                     resourceIds: selectedResourceIds,

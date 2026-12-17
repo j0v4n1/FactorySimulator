@@ -6,7 +6,7 @@ import { useAppSelector } from "../../store/hook.ts";
 
 export default function OverviewDeposits() {
   const { deposits } = useAppSelector((state) => state.gameSlice);
-  const { enterprises } = useAppSelector((state) => state.corporationSlice);
+  const { facilities } = useAppSelector((state) => state.corporationSlice);
 
   return (
     <section className="card mb-3" aria-labelledby="overview-deposits">
@@ -34,7 +34,7 @@ export default function OverviewDeposits() {
           </thead>
           <tbody>
             {deposits.map((deposit) => {
-              const totalExtractionPerSec = enterprises
+              const totalExtractionPerSec = facilities
                 .filter((e) => e.depositId === deposit.id)
                 .reduce((acc, el) => {
                   return (

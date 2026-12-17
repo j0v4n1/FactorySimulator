@@ -21,14 +21,14 @@ public class LogisticsEndpoints
               if (request.ResourceIds.Any(id => !game.GameData.Resources.Any(r => r.Id == id)))
                   return Results.BadRequest("One of the resources could not be found.");
 
-              var enterpriseSource = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == request.SourceId);
+              var facilitySource = game.Corporation.Facilities.FirstOrDefault(e => e.Id == request.SourceId);
               var warehouseSource = game.Corporation.Warehouses.FirstOrDefault(w => w.Id == request.SourceId);
-              var enterpriseTarget = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == request.TargetId);
+              var facilityTarget = game.Corporation.Facilities.FirstOrDefault(e => e.Id == request.TargetId);
               var warehouseTarget = game.Corporation.Warehouses.FirstOrDefault(w => w.Id == request.TargetId);
 
-              if (enterpriseSource is not null && warehouseTarget is not null)
+              if (facilitySource is not null && warehouseTarget is not null)
               {
-                  if (request.SourceType == NodeType.Enterprise)
+                  if (request.SourceType == NodeType.Facility)
                       if (request.TargetType == NodeType.Warehouse)
                       {
                           var logisticsRoute = await db.LogisticsRoutes.FirstOrDefaultAsync(lr =>
@@ -50,14 +50,14 @@ public class LogisticsEndpoints
                               await db.LogisticsRoutes.AddAsync(newLogisticsRouteModel);
                               await db.SaveChangesAsync();
 
-                              var newLogisticsRouteGameObj = newLogisticsRouteModel.ToEnterpriseToWarehouseRoute(
-                            game.Corporation.Enterprises,
+                              var newLogisticsRouteGameObj = newLogisticsRouteModel.ToFacilityToWarehouseRoute(
+                            game.Corporation.Facilities,
                             game.Corporation.Warehouses, game.GameData.Resources);
 
                               if (newLogisticsRouteGameObj is null)
                                   return Results.BadRequest("Could not create the logistics route.");
 
-                              game.Corporation.AddEnterpriseToWarehouseRoute(newLogisticsRouteGameObj);
+                              game.Corporation.AddFacilityToWarehouseRoute(newLogisticsRouteGameObj);
 
                               return Results.Ok(new { newLogisticsRoute = newLogisticsRouteModel });
                           }
@@ -66,9 +66,9 @@ public class LogisticsEndpoints
                   return Results.BadRequest("56");
               }
 
-              if (warehouseSource is not null && enterpriseTarget is not null)
+              if (warehouseSource is not null && facilityTarget is not null)
                   if (request.SourceType == NodeType.Warehouse)
-                      if (request.TargetType == NodeType.Enterprise)
+                      if (request.TargetType == NodeType.Facility)
                       {
                           var logisticsRoute = await db.LogisticsRoutes.FirstOrDefaultAsync(lr =>
                         lr.SourceId == request.SourceId &&
@@ -90,14 +90,14 @@ public class LogisticsEndpoints
                               await db.LogisticsRoutes.AddAsync(newLogisticsRoute);
                               await db.SaveChangesAsync();
 
-                              var newLogisticsRouteGameObj = newLogisticsRoute.ToWarehouseToEnterpriseRoute(
-                           game.Corporation.Enterprises,
+                              var newLogisticsRouteGameObj = newLogisticsRoute.ToWarehouseToFacilityRoute(
+                           game.Corporation.Facilities,
                            game.Corporation.Warehouses, game.GameData.Resources);
 
                               if (newLogisticsRouteGameObj is null)
                                   return Results.BadRequest("Could not create the logistics route.");
 
-                              game.Corporation.AddWarehouseToEnterpriseRoute(newLogisticsRouteGameObj);
+                              game.Corporation.AddWarehouseToFacilityRoute(newLogisticsRouteGameObj);
 
                               return Results.Ok(new { newLogisticsRoute });
                           }
@@ -115,18 +115,18 @@ public class LogisticsEndpoints
 
         app.MapPost("/api/logistics/positions", async (LogisticsPositionsRequest request, AppDbContext db, Game game) =>
         {
-            var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == request.NodeId);
+            var facility = game.Corporation.Facilities.FirstOrDefault(e => e.Id == request.NodeId);
             var warehouse = game.Corporation.Warehouses.FirstOrDefault(w => w.Id == request.NodeId);
 
-            if (enterprise is not null)
-                if (request.NodeType == NodeType.Enterprise)
+            if (facility is not null)
+                if (request.NodeType == NodeType.Facility)
                 {
                     var logisticNodePositions = await db.LogisticsNodePositions.ToListAsync();
                     var node = logisticNodePositions.FirstOrDefault(l =>
                   l.NodeId == request.NodeId && l.NodeType == request.NodeType);
-                    var isEnterprise = request.NodeType == NodeType.Enterprise;
+                    var isFacility = request.NodeType == NodeType.Facility;
 
-                    if (node is null && isEnterprise)
+                    if (node is null && isFacility)
                     {
                         var newLogisticNodePositionModel = new LogisticsNodePositionModel
                         {
@@ -194,8 +194,8 @@ public class LogisticsEndpoints
                 return Results.NotFound("not_found_route");
             }
 
-            var entToWareRoute = game.Corporation.EnterpriseToWarehouseRoutes.FirstOrDefault(r => r.RouteId == id);
-            var wareToEntRoute = game.Corporation.WarehouseToEnterpriseRoutes.FirstOrDefault(r => r.RouteId == id);
+            var entToWareRoute = game.Corporation.FacilityToWarehouseRoutes.FirstOrDefault(r => r.RouteId == id);
+            var wareToEntRoute = game.Corporation.WarehouseToFacilityRoutes.FirstOrDefault(r => r.RouteId == id);
 
             if (entToWareRoute is null && wareToEntRoute is null)
             {
@@ -204,11 +204,11 @@ public class LogisticsEndpoints
 
             if (wareToEntRoute is not null)
             {
-                if (game.Corporation.CanRemoveWarehouseToEnterpriseRoute(wareToEntRoute))
+                if (game.Corporation.CanRemoveWarehouseToFacilityRoute(wareToEntRoute))
                 {
                     db.LogisticsRoutes.Remove(routeModel);
                     await db.SaveChangesAsync();
-                    game.Corporation.RemoveWarehouseToEnterpriseRoute(wareToEntRoute);
+                    game.Corporation.RemoveWarehouseToFacilityRoute(wareToEntRoute);
                     return Results.Ok(routeModel.Id);
                 }
                 else
@@ -219,11 +219,11 @@ public class LogisticsEndpoints
 
             if (entToWareRoute is not null)
             {
-                if (game.Corporation.CanRemoveEnterpriseToWarehouseRoute(entToWareRoute))
+                if (game.Corporation.CanRemoveFacilityToWarehouseRoute(entToWareRoute))
                 {
                     db.LogisticsRoutes.Remove(routeModel);
                     await db.SaveChangesAsync();
-                    game.Corporation.RemoveEnterpriseToWarehouseRoute(entToWareRoute);
+                    game.Corporation.RemoveFacilityToWarehouseRoute(entToWareRoute);
                     return Results.Ok(routeModel.Id);
                 }
                 else

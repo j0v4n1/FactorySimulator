@@ -8,15 +8,15 @@ import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import EnterpriseViewTab from "./enterprise-view-tab.tsx";
+import FacilityViewTab from "./facility-view-tab.tsx";
 import WarehouseCard from "../warehouses/warehouse-card.tsx";
-import EnterpriseEmployeesSlider from "./enterprise-employees-slider.tsx";
-import EnterpriseEquipmentSlider from "./enterprise-equipment-slider.tsx";
+import FacilityEmployeesSlider from "./facility-employees-slider.tsx";
+import FacilityEquipmentSlider from "./facility-equipment-slider.tsx";
 
-export default function EnterpriseDetailsPage() {
+export default function FacilityDetailsPage() {
   const { id } = useParams();
 
-  const { enterprises, warehouses } = useAppSelector((state) => {
+  const { facilities, warehouses } = useAppSelector((state) => {
     return state.corporationSlice;
   });
 
@@ -32,20 +32,20 @@ export default function EnterpriseDetailsPage() {
     (warehouse) => warehouse.id === logisticRoute?.targetId,
   );
 
-  const enterprise = enterprises.find((item) => {
+  const facility = facilities.find((item) => {
     return item.id === id;
   });
 
-  if (!enterprise) {
+  if (!facility) {
     return <p>Facility or equipment not found</p>;
   }
 
   return (
     <Card className="text-center" style={{ width: "100%" }}>
       <Card.Header className="d-flex justify-content-between">
-        {enterprise.name}
-        <Badge bg={statusBadge[enterprise.status]}>
-          {statusLabel[enterprise.status]}
+        {facility.name}
+        <Badge bg={statusBadge[facility.status]}>
+          {statusLabel[facility.status]}
         </Badge>
       </Card.Header>
       <Card.Body>
@@ -56,14 +56,14 @@ export default function EnterpriseDetailsPage() {
           </Row>
           <Row>
             <Col className="fs-2 text-success">
-              {enterprise.equipment.productionPerSecond *
-                enterprise.equipmentCount}{" "}
+              {facility.equipment.productionPerSecond *
+                facility.equipmentCount}{" "}
               units/s
             </Col>
             <Col className="fs-2 ">
               {(
-                enterprise.equipment.powerConsumption *
-                enterprise.equipmentCount
+                facility.equipment.powerConsumption *
+                facility.equipmentCount
               ).toLocaleString("en-US")}{" "}
               kW
             </Col>
@@ -74,7 +74,7 @@ export default function EnterpriseDetailsPage() {
           </Row>
           <Row>
             <Col className="fs-2">
-              {enterprise.employees} / {enterprise.construction.maxEmployees}{" "}
+              {facility.employees} / {facility.construction.maxEmployees}{" "}
               people
             </Col>
             <Col className="fs-2 ">100%</Col>
@@ -87,13 +87,13 @@ export default function EnterpriseDetailsPage() {
           justify
         >
           <Tab eventKey="view" title="Overview">
-            <EnterpriseViewTab enterprise={enterprise} />
+            <FacilityViewTab facility={facility} />
           </Tab>
           <Tab eventKey="production" title="Production">
             Tab content for Profile
           </Tab>
           <Tab eventKey="equipment" title="Equipment">
-            <EnterpriseEquipmentSlider enterprise={enterprise} />
+            <FacilityEquipmentSlider facility={facility} />
           </Tab>
           <Tab eventKey="warehouse" title="Warehouse">
             {warehouseRoute.length === 0
@@ -105,7 +105,7 @@ export default function EnterpriseDetailsPage() {
                 })}
           </Tab>
           <Tab eventKey="employees" title="Staff">
-            <EnterpriseEmployeesSlider enterprise={enterprise} />
+            <FacilityEmployeesSlider facility={facility} />
           </Tab>
           <Tab eventKey="finance" title="Finances">
             Tab content for Contact
