@@ -8,14 +8,14 @@ public static class MappingExtensions
 {
     // ToRecipeDomain
     public static Recipe ToRecipeDomain(
-      this RecipeModel rm,
-      List<Resource> allResources)
+        this RecipeModel rm,
+        List<Resource> allResources)
     {
         var inputs = rm.Inputs.Select(input =>
-          new ResourceAmount(
-            allResources.First(res => res.Id == input.ResourceId),
-            input.Amount
-          )).ToList();
+            new ResourceAmount(
+                allResources.First(res => res.Id == input.ResourceId),
+                input.Amount
+            )).ToList();
 
         var outputResource = allResources.First(r => r.Id == rm.OutputResourceId);
 
@@ -24,21 +24,22 @@ public static class MappingExtensions
 
     // ToConstructionDomain
     public static Construction ToConstructionDomain(this ConstructionModel cm, IEnumerable<Recipe> allRecipes,
-      IEnumerable<Equipment> allEquipments)
+        IEnumerable<Equipment> allEquipments)
     {
         var recipes = allRecipes.Where(r => cm.AllowedRecipeIds.Contains(r.Id)).ToList();
         var equipment = allEquipments.First(eq => eq.Id == cm.AllowedEquipment.EquipmentId);
-        var allowedEquipment = new AllowedEquipment(cm.AllowedEquipment.MaxCount, cm.AllowedEquipment.MinCount, equipment);
+        var allowedEquipment =
+            new AllowedEquipment(cm.AllowedEquipment.MaxCount, cm.AllowedEquipment.MinCount, equipment);
         return new Construction(
-          cm.Id,
-          cm.Name,
-          cm.Description,
-          cm.Category,
-          cm.Cost,
-          cm.ImageKey,
-          cm.MinEmployees,
-          cm.MaxEmployees,
-          recipes, allowedEquipment
+            cm.Id,
+            cm.Name,
+            cm.Description,
+            cm.Category,
+            cm.Cost,
+            cm.ImageKey,
+            cm.MinEmployees,
+            cm.MaxEmployees,
+            recipes, allowedEquipment
         );
     }
 
@@ -46,36 +47,36 @@ public static class MappingExtensions
     public static Equipment ToEquipmentDomain(this EquipmentModel em)
     {
         return new Equipment(
-          em.Id,
-          em.Name,
-          em.Description,
-          em.PowerConsumption,
-          em.UnitCost,
-          em.ProductionPerSecond,
-          em.ReducedProductionPerSecond
+            em.Id,
+            em.Name,
+            em.Description,
+            em.PowerConsumption,
+            em.UnitCost,
+            em.ProductionPerSecond,
+            em.ReducedProductionPerSecond
         );
     }
 
     // ToDepositDomain
     public static Deposit ToDepositDomain(
-      this DepositModel dm,
-      List<Resource> allResources)
+        this DepositModel dm,
+        List<Resource> allResources)
     {
         var resource = allResources.First(r => r.Id == dm.ResourceId);
 
         return new Deposit(
-          dm.Id,
-          dm.Name,
-          dm.Description,
-          resource,
-          dm.TotalReserves,
-          dm.RemainingReserves,
-          dm.Distance,
-          dm.RentPrice,
-          dm.PurchasePrice,
-          dm.IsOwned,
-          dm.IsLeased,
-          null
+            dm.Id,
+            dm.Name,
+            dm.Description,
+            resource,
+            dm.TotalReserves,
+            dm.RemainingReserves,
+            dm.Distance,
+            dm.RentPrice,
+            dm.PurchasePrice,
+            dm.IsOwned,
+            dm.IsLeased,
+            null
         );
     }
 
@@ -83,45 +84,45 @@ public static class MappingExtensions
     public static Resource ToResourceDomain(this ResourceModel rm)
     {
         return new Resource(
-          rm.Id,
-          rm.Name,
-          rm.ImageKey,
-          rm.Description,
-          rm.BasePrice
+            rm.Id,
+            rm.Name,
+            rm.ImageKey,
+            rm.Description,
+            rm.BasePrice
         );
     }
 
     // ToWarehouseTypeDomain
     public static WarehouseType ToWarehouseTypeDomain(
-      this WarehouseTypesModel wtm,
-      List<Resource> allResources)
+        this WarehouseTypesModel wtm,
+        List<Resource> allResources)
     {
         var resourceAmount = wtm.ConstructionResources?.Select(cr =>
-          new ResourceAmount(
-            allResources.First(r => r.Id == cr.ResourceId),
-            cr.Amount
-          )).ToList();
+            new ResourceAmount(
+                allResources.First(r => r.Id == cr.ResourceId),
+                cr.Amount
+            )).ToList();
 
         return new WarehouseType(
-          wtm.Id,
-          wtm.Name,
-          wtm.Type,
-          wtm.Size,
-          wtm.Benefit,
-          resourceAmount,
-          wtm.Capacity,
-          wtm.RentPrice,
-          wtm.BuildPrice
+            wtm.Id,
+            wtm.Name,
+            wtm.Type,
+            wtm.Size,
+            wtm.Benefit,
+            resourceAmount,
+            wtm.Capacity,
+            wtm.RentPrice,
+            wtm.BuildPrice
         );
     }
 
     // ToEnterpriseDomain
     public static Enterprise ToEnterpriseDomain(
-      this EnterpriseModel enterprise,
-      List<Recipe> allRecipes,
-      List<Construction> allConstructions,
-      List<Equipment> allEquipments,
-      List<Deposit> allDeposits
+        this EnterpriseModel enterprise,
+        List<Recipe> allRecipes,
+        List<Construction> allConstructions,
+        List<Equipment> allEquipments,
+        List<Deposit> allDeposits
     )
     {
         var construction = allConstructions.First(c => c.Id == enterprise.ConstructionId);
@@ -130,43 +131,43 @@ public static class MappingExtensions
         var deposit = allDeposits.FirstOrDefault(d => d.Id == enterprise.DepositId);
 
         return new Enterprise(
-          enterprise.Id,
-          enterprise.Name,
-          enterprise.EquipmentCount,
-          enterprise.Employees,
-          enterprise.TotalConstructionCost,
-          construction,
-          null,
-          enterprise.IsConnect,
-          enterprise.Category,
-          enterprise.Status,
-          recipe,
-          equipment,
-          deposit,
-          null
+            enterprise.Id,
+            enterprise.Name,
+            enterprise.EquipmentCount,
+            enterprise.Employees,
+            enterprise.TotalConstructionCost,
+            construction,
+            null,
+            enterprise.IsConnect,
+            enterprise.Category,
+            enterprise.Status,
+            recipe,
+            equipment,
+            deposit,
+            null
         );
     }
 
     public static Warehouse ToWarehouseDomain(this WarehouseModel warehouse, Enterprise? warehouseEnterprise,
-      IEnumerable<Resource> allResources)
+        IEnumerable<Resource> allResources)
     {
         return new Warehouse(
-          warehouse.Id,
-          warehouse.Name,
-          warehouse.Size,
-          warehouse.Type,
-          warehouseEnterprise,
-          warehouse.Capacity,
-          warehouse.Distance,
-          warehouse.RentPrice,
-          warehouse.BuildPrice,
-          warehouse.Items.Select(el => new ResourceAmount(
-            allResources.First(resource => resource.Id == el.ResourceId),
-            el.Amount)).ToList());
+            warehouse.Id,
+            warehouse.Name,
+            warehouse.Size,
+            warehouse.Type,
+            warehouseEnterprise,
+            warehouse.Capacity,
+            warehouse.Distance,
+            warehouse.RentPrice,
+            warehouse.BuildPrice,
+            warehouse.Items.Select(el => new ResourceAmount(
+                allResources.First(resource => resource.Id == el.ResourceId),
+                el.Amount)).ToList());
     }
 
     public static EnterpriseToWarehouseRoute? ToEnterpriseToWarehouseRoute(this LogisticsRouteModel logisticsRouteModel,
-      IEnumerable<Enterprise> enterprises, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
+        IEnumerable<Enterprise> enterprises, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
     {
         var isSourceTypeEnterprise = logisticsRouteModel.SourceType == NodeType.Enterprise;
         if (!isSourceTypeEnterprise) return null;
@@ -189,7 +190,7 @@ public static class MappingExtensions
     }
 
     public static WarehouseToEnterpriseRoute? ToWarehouseToEnterpriseRoute(this LogisticsRouteModel logisticsRouteModel,
-      IEnumerable<Enterprise> enterprises, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
+        IEnumerable<Enterprise> enterprises, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
     {
         var isSourceTypeWarehouse = logisticsRouteModel.SourceType == NodeType.Warehouse;
         if (!isSourceTypeWarehouse) return null;

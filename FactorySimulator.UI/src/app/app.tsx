@@ -5,9 +5,9 @@ import Header from "./layout/header.tsx";
 import Main from "./layout/main.tsx";
 import {
   fetchCorporationData,
+  updateAllWarehouseStocks,
   updateBalance,
   updateEnterpriseStatus,
-  updateWarehouseStocks,
 } from "../store/slices/corporation-slice.ts";
 import {
   fetchGameData,
@@ -85,7 +85,7 @@ function App() {
     connection.on(
       "WarehouseStocksUpdated",
       (payload: { id: string; items: Item[] }[]) => {
-        dispatch(updateWarehouseStocks(payload));
+        dispatch(updateAllWarehouseStocks(payload));
       },
     );
 

@@ -11,6 +11,7 @@ import {
   type EnterpriseSettingsUpdate,
   EnterpriseStatus,
   type Item,
+  type Resource,
   type Warehouse,
 } from "../../types/types.ts";
 import api from "../../utils/api.ts";
@@ -140,7 +141,7 @@ const corporationSlice = createSlice({
         }
       });
     },
-    updateWarehouseStocks: (
+    updateAllWarehouseStocks: (
       state,
       action: PayloadAction<{ id: string; items: Item[] }[]>,
     ) => {
@@ -153,6 +154,31 @@ const corporationSlice = createSlice({
           return;
         }
       });
+    },
+    updateCurrentWarehouseStocks: (
+      state,
+      action: PayloadAction<{
+        warehouseId: string;
+        resource: Resource;
+        amount: number;
+      }>,
+    ) => {
+      const warehouse = state.warehouses.find(
+        (warehouse) => warehouse.id === action.payload.warehouseId,
+      );
+      if (warehouse !== undefined) {
+        const item = warehouse.items.find(
+          (i) => i.resource.id === action.payload.resource.id,
+        );
+        if (item === undefined) {
+          warehouse.items.push({
+            resource: action.payload.resource,
+            amount: action.payload.amount,
+          });
+        } else {
+          item.amount = action.payload.amount;
+        }
+      }
     },
     addEnterprise: (state, action: PayloadAction<Enterprise>) => {
       state.enterprises.push(action.payload);
@@ -196,7 +222,8 @@ export const {
   addEnergyStation,
   updateEnterpriseStatus,
   setEnterpriseConnection,
-  updateWarehouseStocks,
+  updateAllWarehouseStocks,
   removeEnterprise,
+  updateCurrentWarehouseStocks,
 } = corporationSlice.actions;
 export default corporationSlice.reducer;

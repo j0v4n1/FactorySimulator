@@ -71,6 +71,7 @@ public class Warehouse
             }
 
         Items.Add(new ResourceAmount(resource, amount));
+        IsAvailableAdding = true;
     }
 
     public decimal TotalRemainingCapacity()

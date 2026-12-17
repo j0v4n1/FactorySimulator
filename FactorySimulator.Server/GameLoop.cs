@@ -25,14 +25,14 @@ public class GameLoop : BackgroundService
             _game.Tick();
 
             var warehouseStocks = _game.Corporation.Warehouses
-              .Select(warehouse => new
-              {
-                  warehouse.Id,
-                  Items = warehouse.Items
-                  .Select(item => new { item.Resource, item.Amount })
-                  .ToArray()
-              })
-              .ToArray();
+                .Select(warehouse => new
+                {
+                    warehouse.Id,
+                    Items = warehouse.Items
+                        .Select(item => new { item.Resource, item.Amount })
+                        .ToArray()
+                })
+                .ToArray();
 
             var enterpriseStatuses = _game.Corporation.Enterprises.Select(enterprise => new
             {
@@ -49,12 +49,12 @@ public class GameLoop : BackgroundService
             await _hubContext.Clients.All.SendAsync("EnterpriseStatusUpdated", enterpriseStatuses, stoppingToken);
 
             await _hubContext.Clients.All.SendAsync("depositRemainingReservesUpdated", depositRemainingReserves,
-              stoppingToken);
+                stoppingToken);
 
             await _hubContext.Clients.All.SendAsync(
-              "WarehouseStocksUpdated",
-              warehouseStocks,
-              stoppingToken
+                "WarehouseStocksUpdated",
+                warehouseStocks,
+                stoppingToken
             );
         }
     }

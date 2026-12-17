@@ -15,13 +15,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("ReactApp", policy =>
-    {
-        policy.WithOrigins("http://localhost:5173")
-        .AllowAnyHeader()
-        .AllowAnyMethod()
-        .AllowCredentials();
-    });
+  options.AddPolicy("ReactApp", policy =>
+  {
+    policy.WithOrigins("http://localhost:5173")
+      .AllowAnyHeader()
+      .AllowAnyMethod()
+      .AllowCredentials();
+  });
 });
 
 builder.Services.AddSignalR();
@@ -34,10 +34,10 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var initializer = scope.ServiceProvider
-      .GetRequiredService<GameInitializer>();
+  var initializer = scope.ServiceProvider
+    .GetRequiredService<GameInitializer>();
 
-    await initializer.InitializeAsync();
+  await initializer.InitializeAsync();
 }
 
 app.MapHub<GameHub>("/gameHub");
@@ -58,5 +58,7 @@ WarehouseEndpoints.MapEndpoints(app);
 DepositsEndpoints.MapEndpoints(app);
 
 LogisticsEndpoints.MapEndpoints(app);
+
+MarketEndpoints.MapEndpoints(app);
 
 app.Run();
