@@ -39,7 +39,7 @@ function App() {
         if (active) setStartupStatus("ready");
       })
       .catch((error) => {
-        console.error("Не удалось загрузить данные игры", error);
+        console.error("Could not load game data", error);
         if (active) setStartupStatus("failed");
       });
 
@@ -106,7 +106,7 @@ function App() {
     return (
       <div className="d-flex justify-content-center align-items-center vh-100">
         <div className="spinner-border" role="status">
-          <span className="visually-hidden">Загрузка данных игры</span>
+          <span className="visually-hidden">Loading game data</span>
         </div>
       </div>
     );
@@ -114,7 +114,7 @@ function App() {
   if (startupStatus === "failed") {
     return (
       <div className="alert alert-danger m-3" role="alert">
-        Не удалось загрузить данные игры. Обнови страницу, чтобы повторить.
+        Could not load game data. Refresh the page to try again.
       </div>
     );
   }

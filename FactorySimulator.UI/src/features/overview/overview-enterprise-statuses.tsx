@@ -32,7 +32,7 @@ export default function OverviewEnterpriseStatuses() {
       <div className="card h-100">
         <div className="card-body d-flex flex-column gap-4">
           <h2 className="h5 mb-0" id="overview-statuses">
-            Статусы предприятий
+            Facility status
           </h2>
           <div className="d-flex flex-wrap justify-content-center align-items-center gap-4 my-auto">
             <div
@@ -47,7 +47,7 @@ export default function OverviewEnterpriseStatuses() {
             >
               <div className="overview-status-chart-center">
                 <span className="fs-2 fw-semibold lh-1">{enterpriseCount}</span>
-                <span className="small text-body-secondary">предприятий</span>
+                <span className="small text-body-secondary">{enterpriseCount === 1 ? "facility" : "facilities"}</span>
               </div>
             </div>
             <ul className="list-unstyled d-grid gap-2 mb-0 flex-grow-1">
@@ -68,7 +68,7 @@ export default function OverviewEnterpriseStatuses() {
             to="/enterprises"
             className="align-self-start text-decoration-none"
           >
-            Все предприятия{" "}
+            All facilities{" "}
             <i className="bi bi-arrow-right" aria-hidden="true" />
           </Link>
         </div>

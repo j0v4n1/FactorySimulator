@@ -227,8 +227,8 @@ export default function LogisticsPage() {
         setShowPowerAlert(true);
 
         setTextAndTitlePowerAlert({
-          title: "Не удалось найти маршрут",
-          text: "На сервере не удалось найти указанный маршрут по переданному ID, перезагрузите страницу и попробуй ещё раз. Если ошибка сохранится обратитесь к системному администратору.",
+          title: "Route not found",
+          text: "Route not found. Refresh the page and try again. If the problem persists, contact support.",
         });
       }
 
@@ -239,8 +239,8 @@ export default function LogisticsPage() {
         setShowPowerAlert(true);
 
         setTextAndTitlePowerAlert({
-          title: "Ошибка поиска маршрута",
-          text: "На сервере не удалось найти указанный маршрут по переданному ID, перезагрузите страницу и попробуй ещё раз. Если ошибка сохранится обратитесь к системному администратору.",
+          title: "Route lookup failed",
+          text: "Route not found. Refresh the page and try again. If the problem persists, contact support.",
         });
       }
 
@@ -248,8 +248,8 @@ export default function LogisticsPage() {
         setShowPowerAlert(true);
 
         setTextAndTitlePowerAlert({
-          title: "Некорректный запроса",
-          text: "Не удалось удалить маршрут. Попробуй ещё раз.",
+          title: "Invalid request",
+          text: "Could not delete the route. Try again.",
         });
       }
     }
@@ -323,7 +323,7 @@ export default function LogisticsPage() {
                 size="sm"
                 onClick={() => deleteRoute(selectedRouteId)}
               >
-                Удалить маршрут
+                Delete route
               </Button>
             </Panel>
           )}
@@ -337,14 +337,14 @@ export default function LogisticsPage() {
           show
           onHide={() => setPendingConnection(null)}
         >
-          <Modal.Header closeButton>Подтвердите подключение</Modal.Header>
+          <Modal.Header closeButton>Confirm connection</Modal.Header>
           <Modal.Body className={"text-center"}>
             {sourceWarehouse?.name ?? sourceEnterprise?.name} →{" "}
             {targetNode?.data.nodeType === NodeType.Warehouse
               ? targetNode.data.name
               : targetNode?.data.label}
             <Form.Group className="mt-3 text-start">
-              <Form.Label>Ресурсы для перевозки</Form.Label>
+              <Form.Label>Resources to transport</Form.Label>
 
               {availableResources.map((resource) => (
                 <Form.Check
@@ -398,10 +398,10 @@ export default function LogisticsPage() {
                   setPendingConnection(null);
                 }}
               >
-                Подключить
+                Connect
               </Button>
               <Button onClick={() => setPendingConnection(null)}>
-                Отменить
+                Cancel
               </Button>
             </div>
           </Modal.Body>

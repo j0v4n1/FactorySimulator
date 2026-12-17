@@ -39,7 +39,7 @@ export default function EnergyStationDetailsPage() {
   );
 
   if (currentEnergyStation === undefined || currentConstruction === undefined) {
-    return <p>НЕТ ЭЛЕКТРОСТАНЦИЙ</p>;
+    return <p>No power plants available</p>;
   }
 
   const equipmentCount =
@@ -79,7 +79,7 @@ export default function EnergyStationDetailsPage() {
           }),
         );
       } catch (error) {
-        console.error("Не удалось отключить предприятие", error);
+        console.error("Could not disconnect the facility", error);
       }
     };
 
@@ -91,10 +91,10 @@ export default function EnergyStationDetailsPage() {
           <td>{e.name}</td>
           <th>
             {formatNumber(e.equipmentCount * e.equipment.powerConsumption)}{" "}
-            кВт/ч.
+            kW
           </th>
           <th>
-            <Badge bg="success">Подключено</Badge>
+            <Badge bg="success">Connected</Badge>
           </th>
           <td>
             {" "}
@@ -103,7 +103,7 @@ export default function EnergyStationDetailsPage() {
               size="sm"
               onClick={() => disconnectEnterprise(e.id)}
             >
-              Отключить
+              Disconnect
             </Button>
           </td>
         </tr>
@@ -115,14 +115,14 @@ export default function EnergyStationDetailsPage() {
     <Card className="w-100 me-3 mb-5">
       <Card.Header className="fs-3">{currentEnergyStation.name}</Card.Header>
       <Card.Body>
-        <Card.Title className="text-muted fs-6">Энерогосеть</Card.Title>
+        <Card.Title className="text-muted fs-6">Power grid</Card.Title>
         <Container className="mt-3">
           <Row className="text-muted">
-            <Col>Выработка</Col>
-            <Col>Свободная мощность</Col>
+            <Col>Output</Col>
+            <Col>Spare capacity</Col>
           </Row>
           <Row className="mb-3 fs-3">
-            <Col className="text-success">{formatNumber(stationPower)} кВт</Col>
+            <Col className="text-success">{formatNumber(stationPower)} kW</Col>
             <Col>
               {formatNumber(
                 getAvailableStationPower(
@@ -131,7 +131,7 @@ export default function EnergyStationDetailsPage() {
                   stationPower,
                 ),
               )}{" "}
-              кВт
+              kW
             </Col>
           </Row>
         </Container>
@@ -143,16 +143,16 @@ export default function EnergyStationDetailsPage() {
           />
         </div>
         <Card.Title className="text-muted fs-6 mt-5 mb-3">
-          Подключенные предприятия
+          Connected facilities
         </Card.Title>
         <Table striped bordered hover>
           <thead>
             <tr className="align-middle">
               <th>#</th>
-              <th>Предприятие</th>
-              <th>Потребление</th>
-              <th>Статус</th>
-              <th>Отключение</th>
+              <th>Facility</th>
+              <th>Consumption</th>
+              <th>Status</th>
+              <th>Disconnect</th>
             </tr>
           </thead>
           <tbody>{connectedEnterprises}</tbody>
@@ -162,7 +162,7 @@ export default function EnergyStationDetailsPage() {
             navigate(`/energy/connect/${currentEnergyStation.id}`);
           }}
         >
-          + Подключить предприятие
+          + Connect facility
         </Button>
       </Card.Body>
     </Card>

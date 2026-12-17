@@ -218,14 +218,14 @@ export type EnterpriseSettingsUpdate = {
 };
 
 export const statusLabel: Record<EnterpriseStatus, string> = {
-  0: "Строится",
-  1: "Работает",
-  2: "Остановлено",
-  3: "Нет ресурсов",
-  4: "Ожидает подключения",
-  5: "Нет места на складе",
-  6: "Нет маршрутов",
-  7: "Нет электричества",
+  0: "Under construction",
+  1: "Running",
+  2: "Paused",
+  3: "Out of resources",
+  4: "Awaiting connection",
+  5: "Insufficient storage",
+  6: "No routes",
+  7: "No power",
 };
 
 export const statusBadge: Record<EnterpriseStatus, string> = {

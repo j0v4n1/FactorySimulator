@@ -11,17 +11,17 @@ export default function EnergyStationsPage() {
   const [activeTab, setActiveTab] = useState("energy_stations");
 
   const tabsLabels = [
-    { id: "view", label: "Обзор", element: <EnergyOverviewTab /> },
+    { id: "view", label: "Overview", element: <EnergyOverviewTab /> },
     {
       id: "energy_stations",
-      label: "Электростанции",
+      label: "Power plants",
       element: <EnergyStationsListTab energyStations={energyStations} />,
     },
     {
       id: "consumers",
-      label: "Потребители",
+      label: "Consumers",
     },
-    { id: "power_grid", label: "Энергосеть" },
+    { id: "power_grid", label: "Power grid" },
   ];
 
   const currentTab = tabsLabels.find((tab) => tab.id === activeTab);
@@ -51,7 +51,7 @@ export default function EnergyStationsPage() {
           id="floatingInput"
           placeholder=" "
         />
-        <label htmlFor="floatingInput">Поиск ...</label>
+        <label htmlFor="floatingInput">Search…</label>
       </div>
       <div className="buttons">{tabs}</div>
       <div className="w-100">{displayedElement}</div>

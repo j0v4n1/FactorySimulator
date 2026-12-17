@@ -18,7 +18,7 @@ export default function AlertDismissible({
     <Modal
       show={show}
       onHide={() => setShow(false)}
-      aria-label="Недостаточно мощности"
+      aria-label="Insufficient power"
     >
       <Modal.Header closeButton>
         <Modal.Title className="text-danger">{title}</Modal.Title>

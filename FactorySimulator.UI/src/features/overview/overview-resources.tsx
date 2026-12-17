@@ -67,10 +67,10 @@ export default function OverviewResources() {
       <div className="card-body">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h2 className="h5 mb-0" id="overview-deliveries">
-            Поступления ресурсов
+            Resource deliveries
           </h2>
           <Link to="/warehouses" className="text-decoration-none">
-            Все склады
+            All warehouses
           </Link>
         </div>
         <OverviewDeliveriesTable resources={visibleDeliveries} />
@@ -78,7 +78,7 @@ export default function OverviewResources() {
           <Accordion className="mt-3">
             <Accordion.Item eventKey="remaining-resources">
               <Accordion.Header>
-                Остальные ресурсы ({remainingDeliveries.length})
+                More resources ({remainingDeliveries.length})
               </Accordion.Header>
               <Accordion.Body>
                 <OverviewDeliveriesTable resources={remainingDeliveries} />

@@ -37,7 +37,7 @@ export default function EnterpriseDetailsPage() {
   });
 
   if (!enterprise) {
-    return <p>Ошибка поиска предприятия или оборудования</p>;
+    return <p>Facility or equipment not found</p>;
   }
 
   return (
@@ -51,31 +51,31 @@ export default function EnterpriseDetailsPage() {
       <Card.Body>
         <Container>
           <Row>
-            <Col className="fs-5 text-muted">Производство</Col>
-            <Col className="fs-5 text-muted">Потребление энергии</Col>
+            <Col className="fs-5 text-muted">Production</Col>
+            <Col className="fs-5 text-muted">Power consumption</Col>
           </Row>
           <Row>
             <Col className="fs-2 text-success">
               {enterprise.equipment.productionPerSecond *
                 enterprise.equipmentCount}{" "}
-              ед/с
+              units/s
             </Col>
             <Col className="fs-2 ">
               {(
                 enterprise.equipment.powerConsumption *
                 enterprise.equipmentCount
-              ).toLocaleString("ru-RU")}{" "}
-              кВт
+              ).toLocaleString("en-US")}{" "}
+              kW
             </Col>
           </Row>
           <Row className="mt-5">
-            <Col className="fs-5 text-muted">Сотрудники</Col>
-            <Col className="fs-5 text-muted">Состояние</Col>
+            <Col className="fs-5 text-muted">Employees</Col>
+            <Col className="fs-5 text-muted">Condition</Col>
           </Row>
           <Row>
             <Col className="fs-2">
               {enterprise.employees} / {enterprise.construction.maxEmployees}{" "}
-              чел.
+              people
             </Col>
             <Col className="fs-2 ">100%</Col>
           </Row>
@@ -86,28 +86,28 @@ export default function EnterpriseDetailsPage() {
           className="mt-5 mb-3 "
           justify
         >
-          <Tab eventKey="view" title="Обзор">
+          <Tab eventKey="view" title="Overview">
             <EnterpriseViewTab enterprise={enterprise} />
           </Tab>
-          <Tab eventKey="production" title="Производство">
+          <Tab eventKey="production" title="Production">
             Tab content for Profile
           </Tab>
-          <Tab eventKey="equipment" title="Оборудование">
+          <Tab eventKey="equipment" title="Equipment">
             <EnterpriseEquipmentSlider enterprise={enterprise} />
           </Tab>
-          <Tab eventKey="warehouse" title="Склад">
+          <Tab eventKey="warehouse" title="Warehouse">
             {warehouseRoute.length === 0
-              ? "Подключенных складов нет"
+              ? "No connected warehouses"
               : warehouseRoute.map((warehouse) => {
                   return (
                     <WarehouseCard key={warehouse.id} warehouse={warehouse} />
                   );
                 })}
           </Tab>
-          <Tab eventKey="employees" title="Персонал">
+          <Tab eventKey="employees" title="Staff">
             <EnterpriseEmployeesSlider enterprise={enterprise} />
           </Tab>
-          <Tab eventKey="finance" title="Финансы">
+          <Tab eventKey="finance" title="Finances">
             Tab content for Contact
           </Tab>
         </Tabs>

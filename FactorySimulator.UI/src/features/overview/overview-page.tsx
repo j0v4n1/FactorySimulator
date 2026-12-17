@@ -48,25 +48,25 @@ export default function OverviewPage() {
 
   const summary = [
     {
-      title: "Предприятия",
+      title: "Facilities",
       value: `${enterprises.reduce((acc, el) => {
         if (el.status === EnterpriseStatus.Operational) {
           return acc + 1;
         }
         return acc;
-      }, 0)} из ${enterprises.length} работают`,
+      }, 0)} of ${enterprises.length} running`,
       icon: "bi-buildings",
       to: "/enterprises",
     },
     {
-      title: "Склады",
-      value: `${percent}% занято`,
+      title: "Warehouses",
+      value: `${percent}% used`,
       icon: "bi-box-seam",
       to: "/warehouses",
     },
     {
-      title: "Энергетика",
-      value: `${formatNumber(totalPower - totalPowerConsumption)} кВт свободно`,
+      title: "Power",
+      value: `${formatNumber(totalPower - totalPowerConsumption)} kW available`,
       icon: "bi-lightning-charge",
       to: "/energy",
     },
@@ -75,7 +75,7 @@ export default function OverviewPage() {
   return (
     <main className="overview-page page-scroll-common">
       <div className="container-fluid px-0 py-4">
-        <h1 className="h3 mb-4">Обзор корпорации</h1>
+        <h1 className="h3 mb-4">Company overview</h1>
 
         <div className="row g-3 mb-3">
           {summary.map(({ title, value, icon, to }) => (

@@ -50,9 +50,9 @@ export default function MarketPage() {
     <main className="page-scroll-common flex-grow-1" style={{ minWidth: 0 }}>
       <div className="container-fluid px-0 pb-4">
         <header className="mb-4">
-          <h1 className="h3 mb-2">Рынок</h1>
+          <h1 className="h3 mb-2">Market</h1>
           <p className="text-body-secondary mb-0">
-            Продажа ресурсов со складов.
+            Sell resources from your warehouses.
           </p>
         </header>
 
@@ -79,7 +79,7 @@ export default function MarketPage() {
               disabled={!hasChanges}
               onClick={() => setDraftAmounts({})}
             >
-              Сбросить
+              Reset
             </button>
             <button
               type="button"
@@ -87,7 +87,7 @@ export default function MarketPage() {
               disabled={!hasChanges}
               onClick={saveAmounts}
             >
-              Сохранить
+              Save
             </button>
           </div>
         </div>

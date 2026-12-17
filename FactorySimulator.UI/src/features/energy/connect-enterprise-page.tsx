@@ -39,7 +39,7 @@ export default function ConnectEnterprisePage() {
   const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
 
   if (currentEnergyStation === undefined || currentConstruction === undefined) {
-    return <p>НЕТ ЭЛЕКТРОСТАНЦИЙ</p>;
+    return <p>No power plants available</p>;
   }
 
   const connectEnterpriseToStation = async (
@@ -82,7 +82,7 @@ export default function ConnectEnterprisePage() {
       <tr className="align-middle" key={e.id}>
         <td>{i + 1}</td>
         <td>{e.name}</td>
-        <th>{formatNumber(e.equipmentCount * powerConsumption)} кВт/час.</th>
+        <th>{formatNumber(e.equipmentCount * powerConsumption)} kW</th>
         <th>
           <Button
             disabled={e.isConnect}
@@ -119,7 +119,7 @@ export default function ConnectEnterprisePage() {
               }
             }}
           >
-            {e.isConnect ? "Подключено" : "Подключить"}
+            {e.isConnect ? "Connected" : "Connect"}
           </Button>
         </th>
       </tr>
@@ -130,36 +130,35 @@ export default function ConnectEnterprisePage() {
     <>
       {showPowerAlert && (
         <AlertDismissible
-          title="Недостаточно мощности"
-          text="У этой электростанции недостаточно свободной мощности для подключения
-        предприятия."
+          title="Insufficient power"
+          text="This power plant does not have enough spare capacity to connect this facility."
           show={showPowerAlert}
           setShow={setShowPowerAlert}
         />
       )}
       <Card className="w-100 me-3 mb-5">
-        <Card.Header className="fs-3">Подключение предприятия</Card.Header>
+        <Card.Header className="fs-3">Connect a facility</Card.Header>
         <Card.Body>
           <Container className="mt-3">
             <Row className="text-muted">
-              <Col>Электростанция</Col>
-              <Col>Доступная мощность</Col>
+              <Col>Power plant</Col>
+              <Col>Available capacity</Col>
             </Row>
             <Row className="mb-3 fs-3">
               <Col>{currentEnergyStation.name}</Col>
-              <Col>{formatNumber(availableStationPower)} кВт/ч.</Col>
+              <Col>{formatNumber(availableStationPower)} kW</Col>
             </Row>
           </Container>
           <Card.Title className="text-muted fs-6 mt-5 mb-3">
-            Доступные предприятия
+            Available facilities
           </Card.Title>
           <Table striped bordered hover>
             <thead>
               <tr>
                 <th>#</th>
-                <th>Название предприятия</th>
-                <th>Потребление</th>
-                <th>Подключение</th>
+                <th>Facility name</th>
+                <th>Consumption</th>
+                <th>Connection</th>
               </tr>
             </thead>
             <tbody>{enterpriseList}</tbody>

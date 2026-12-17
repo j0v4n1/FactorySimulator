@@ -20,16 +20,16 @@ export default function ConstructionDetailsPage() {
 
   const recipePopover = (
     <Popover id="popover-basic">
-      <Popover.Header as="h3">ВНИМАНИЕ!</Popover.Header>
-      <Popover.Body>Перед строительством надо выбрать рецепт!</Popover.Body>
+      <Popover.Header as="h3">Selection required</Popover.Header>
+      <Popover.Body>Select a recipe before you start construction.</Popover.Body>
     </Popover>
   );
 
   const depositPopover = (
     <Popover id="popover-basic">
-      <Popover.Header as="h3">ВНИМАНИЕ!</Popover.Header>
+      <Popover.Header as="h3">Selection required</Popover.Header>
       <Popover.Body>
-        Перед строительством надо выбрать месторождение!
+        Select a deposit before you start construction.
       </Popover.Body>
     </Popover>
   );
@@ -42,7 +42,7 @@ export default function ConstructionDetailsPage() {
           placement="left"
           overlay={recipePopover}
         >
-          <Button variant="primary">Построить</Button>
+          <Button variant="primary">Build</Button>
         </OverlayTrigger>
       );
     } else if (deposit === null && isDepositRequired(construction!)) {
@@ -52,7 +52,7 @@ export default function ConstructionDetailsPage() {
           placement="left"
           overlay={depositPopover}
         >
-          <Button variant="primary">Построить</Button>
+          <Button variant="primary">Build</Button>
         </OverlayTrigger>
       );
     } else {
@@ -62,9 +62,9 @@ export default function ConstructionDetailsPage() {
           className="btn btn-primary"
           data-bs-toggle="modal"
           data-bs-target="#exampleModal"
-          data-bs-content="Выберите рецепт"
+          data-bs-content="Select a recipe"
         >
-          Построить
+          Build
         </button>
       );
     }
@@ -76,7 +76,7 @@ export default function ConstructionDetailsPage() {
   const [deposit, setDeposit] = useState<Deposit | null>(null);
 
   const formatNumber = (value: number) =>
-    new Intl.NumberFormat("ru-RU").format(value);
+    new Intl.NumberFormat("en-US").format(value);
 
   const constructions = useAppSelector(
     (state) => state.gameSlice.constructions,
@@ -111,13 +111,13 @@ export default function ConstructionDetailsPage() {
   const noAvailableDeposits = (
     <li>
       <button type="button" className="dropdown-item">
-        Нет доступных месторождений
+        No deposits available
       </button>
     </li>
   );
 
   if (!construction || !currentEquipment) {
-    return <p>Ошибка поиска предприятия или оборудования</p>;
+    return <p>Facility or equipment not found</p>;
   }
   const allowedRecipes = construction.allowedRecipes.map((recipe) => {
     return (
@@ -147,14 +147,14 @@ export default function ConstructionDetailsPage() {
     <div className="card w-100 me-3 mb-3 mt-3">
       <div className="card-header d-flex justify-content-between">
         {construction.name}
-        <span className="badge text-bg-success">Доступен</span>
+        <span className="badge text-bg-success">Available</span>
       </div>
 
       <div className="card-body">
         <p className="card-text">{construction.description}</p>
 
         <label htmlFor="employees" className="form-label">
-          Количество сотрудников: {employees}
+          Employees: {employees}
         </label>
         <input
           type="range"
@@ -167,7 +167,7 @@ export default function ConstructionDetailsPage() {
         />
 
         <label htmlFor="equipment" className="form-label">
-          Количество оборудования: {equipmentCount}
+          Machines: {equipmentCount}
         </label>
         <input
           type="range"
@@ -185,7 +185,7 @@ export default function ConstructionDetailsPage() {
             data-bs-toggle="dropdown"
             aria-expanded="false"
           >
-            {recipe ? recipe.name : "Выберите рецепт"}
+            {recipe ? recipe.name : "Select a recipe"}
           </button>
           <ul className="dropdown-menu">{allowedRecipes}</ul>
         </div>
@@ -198,7 +198,7 @@ export default function ConstructionDetailsPage() {
               data-bs-toggle="dropdown"
               aria-expanded="false"
             >
-              {deposit ? deposit.name : "Выберите месторождение"}
+              {deposit ? deposit.name : "Select a deposit"}
             </button>
             <ul className="dropdown-menu">
               {filteredDeposits.length > 0
@@ -225,42 +225,41 @@ export default function ConstructionDetailsPage() {
         )}
         <ul className="list-group list-group-flush">
           <li className="list-group-item d-flex justify-content-between">
-            <span className="fw-bold">Показатель</span>{" "}
-            <span className="fw-bold">Значение</span>
+            <span className="fw-bold">Metric</span>{" "}
+            <span className="fw-bold">Value</span>
           </li>
 
           <li className="list-group-item d-flex justify-content-between">
-            <span>Стоимость 1 оборудования</span>{" "}
-            <span>{formatNumber(currentEquipment.unitCost)} ₽</span>
+            <span>Cost per machine</span>{" "}
+            <span>${formatNumber(currentEquipment.unitCost)}</span>
           </li>
           <li className="list-group-item d-flex justify-content-between">
-            <span>Производительность</span>{" "}
+            <span>Output</span>{" "}
             <span>
               {construction.category === ConstructionCategory.Energy
-                ? `${currentEquipment.productionPerSecond * equipmentCount * 1000} кВт/час.`
-                : `${currentEquipment.productionPerSecond * equipmentCount} шт/ч`}
+                ? `${currentEquipment.productionPerSecond * equipmentCount * 1000} kW`
+                : `${currentEquipment.productionPerSecond * equipmentCount} units/h`}
             </span>
           </li>
           {construction.category === ConstructionCategory.Energy ? null : (
             <li className="list-group-item d-flex justify-content-between">
-              <span>Энергопотребление</span>{" "}
+              <span>Power consumption</span>{" "}
               <span>
-                {currentEquipment.powerConsumption * equipmentCount} кВт
+                {currentEquipment.powerConsumption * equipmentCount} kW
               </span>
             </li>
           )}
           <li className="list-group-item d-flex justify-content-between">
-            <span>Содержание</span>{" "}
-            <span>{formatNumber(35000 * employees)} ₽/месяц</span>
+            <span>Upkeep</span>{" "}
+            <span>${formatNumber(35000 * employees)}/month</span>
           </li>
         </ul>
         <div className="d-flex justify-content-between mt-3 border-top pt-3">
           <span>
-            Итоговая стоимость{" "}
-            {formatNumber(
+            Total cost{" "}
+            ${formatNumber(
               construction.cost + equipmentCount * currentEquipment.unitCost,
-            )}{" "}
-            ₽
+            )}
           </span>
           {buildButton()}
           {recipe && (

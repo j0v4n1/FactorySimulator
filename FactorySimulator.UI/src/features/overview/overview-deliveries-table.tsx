@@ -1,6 +1,6 @@
 import Table from "react-bootstrap/Table";
 import OverviewResourceLabel from "./overview-resource-label.tsx";
-import { formatNumber } from "../../utils/common-fn.ts";
+import { formatUnits } from "../../utils/common-fn.ts";
 
 export type ResourceDeliveries = {
   resource: { name: string; imageKey: string };
@@ -16,11 +16,11 @@ export default function OverviewDeliveriesTable({
     <Table responsive className="align-middle mb-0">
       <thead>
         <tr>
-          <th scope="col">Ресурс</th>
-          <th scope="col">Откуда</th>
-          <th scope="col">Куда</th>
+          <th scope="col">Resource</th>
+          <th scope="col">From</th>
+          <th scope="col">To</th>
           <th scope="col" className="text-end">
-            Поступление
+            Delivered
           </th>
         </tr>
       </thead>
@@ -40,7 +40,7 @@ export default function OverviewDeliveriesTable({
               <td>{source}</td>
               <td>{target}</td>
               <td className="text-end text-nowrap">
-                {formatNumber(amount)} ед.
+                {formatUnits(amount)}
               </td>
             </tr>
           ))}

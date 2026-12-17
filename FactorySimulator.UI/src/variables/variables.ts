@@ -1,10 +1,10 @@
 export const warehouseTypeLabels: Record<string, string> = {
-  owned: "Личный",
-  rent: "Арендованный",
+  owned: "Owned",
+  rent: "Rented",
 };
 
 export const warehouseSizeLabels: Record<string, string> = {
-  small: "малый склад",
-  medium: "средний склад",
-  large: "большой склад",
+  small: "small warehouse",
+  medium: "medium warehouse",
+  large: "large warehouse",
 };

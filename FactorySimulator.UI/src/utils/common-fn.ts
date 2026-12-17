@@ -1,9 +1,12 @@
 ﻿export function convertNumToLocale(num: number) {
-  return num.toLocaleString();
+  return num.toLocaleString("en-US");
 }
 
 export const formatNumber = (value: number) =>
-  new Intl.NumberFormat("ru-RU").format(value);
+  new Intl.NumberFormat("en-US").format(value);
+
+export const formatUnits = (value: number) =>
+  `${formatNumber(value)} ${value === 1 ? "unit" : "units"}`;
 
 export const capitalizeFirst = (str: string): string => {
   if (!str) return "";
@@ -16,12 +19,12 @@ export const delay = (ms: number) =>
 export const convertDistance = (distance: number): string => {
   switch (distance) {
     case 0:
-      return "Близко";
+      return "Near";
     case 1:
-      return "Средняя удалённость";
+      return "Medium";
     case 2:
-      return "Далеко";
+      return "Far";
     default:
-      throw new Error("Неизвестная удалённость");
+      throw new Error("Unknown distance");
   }
 };

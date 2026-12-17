@@ -81,17 +81,17 @@ public static class CorporationEndpoints
             var enterpriseModels = await db.Enterprises.ToListAsync();
 
             var energyStationModel = enterpriseModels.FirstOrDefault(e => e.Id == energyStationId);
-            if (energyStationModel is null) return Results.BadRequest("Не найдена электростанция в БД по ID");
+            if (energyStationModel is null) return Results.BadRequest("Power plant not found.");
 
             var enterpriseModel = enterpriseModels.FirstOrDefault(e => e.Id == enterpriseId);
-            if (enterpriseModel is null) return Results.BadRequest("Не найдено предприятие в БД по ID");
+            if (enterpriseModel is null) return Results.BadRequest("Facility not found in the database.");
 
             var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == enterpriseId);
-            if (enterprise is null) return Results.BadRequest("Не найдено предприятие в ОП по ID");
+            if (enterprise is null) return Results.BadRequest("Facility not found in the current game.");
 
             var energyStation = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == energyStationId);
             if (energyStation is null || energyStation.Category != ConstructionCategory.Energy)
-                return Results.BadRequest("Не найдена электростанция");
+                return Results.BadRequest("Power plant not found.");
 
             var totalEnterprisesPowerConsumption =
           CalculateTotalEnterprisesPowerConsumption(game.Corporation.Enterprises, energyStation);
@@ -133,7 +133,7 @@ public static class CorporationEndpoints
             AppDbContext db, CancellationToken cancellationToken) =>
           {
               if (request.Employees is not int employees)
-                  return Results.BadRequest("Укажи количество сотрудников");
+                  return Results.BadRequest("Enter the number of employees.");
 
               await SettingsLock.WaitAsync(cancellationToken);
 
@@ -141,15 +141,15 @@ public static class CorporationEndpoints
               {
                   var enterprise = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == id);
                   if (enterprise is null)
-                      return Results.NotFound("Предприятие не найдено");
+                      return Results.NotFound("Facility not found.");
 
                   var construction = enterprise.Construction;
                   if (employees < construction.MinEmployees || employees > construction.MaxEmployees)
-                      return Results.BadRequest("Недопустимое количество сотрудников");
+                      return Results.BadRequest("Invalid employee count.");
 
                   var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
                   if (model is null)
-                      return Results.NotFound("Предприятие не найдено в БД");
+                      return Results.NotFound("Facility not found in the database.");
 
                   model.Employees = employees;
                   await db.SaveChangesAsync();
@@ -168,7 +168,7 @@ public static class CorporationEndpoints
             AppDbContext db, CancellationToken cancellationToken) =>
           {
               if (request.EquipmentCount is not int equipmentCount)
-                  return Results.BadRequest("Укажи количество оборудования");
+                  return Results.BadRequest("Enter the number of machines.");
 
               await SettingsLock.WaitAsync(cancellationToken);
 
@@ -177,11 +177,11 @@ public static class CorporationEndpoints
                   var enterprises = game.Corporation.Enterprises;
                   var enterprise = enterprises.FirstOrDefault(e => e.Id == id);
                   if (enterprise is null)
-                      return Results.NotFound("Предприятие не найдено");
+                      return Results.NotFound("Facility not found.");
 
                   var allowedEquipment = enterprise.Construction.AllowedEquipment;
                   if (equipmentCount < allowedEquipment.MinCount || equipmentCount > allowedEquipment.MaxCount)
-                      return Results.BadRequest("Недопустимое количество оборудования");
+                      return Results.BadRequest("Invalid machine count.");
 
                   if (enterprise.Category == ConstructionCategory.Energy)
                   {
@@ -203,7 +203,7 @@ public static class CorporationEndpoints
 
                   var model = await db.Enterprises.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
                   if (model is null)
-                      return Results.NotFound("Предприятие не найдено в БД");
+                      return Results.NotFound("Facility not found in the database.");
 
                   model.EquipmentCount = equipmentCount;
                   await db.SaveChangesAsync();
@@ -225,21 +225,21 @@ public static class CorporationEndpoints
 
             if (enterpriseModel is null || enterpriseObject is null)
             {
-                return Results.NotFound("Предприятие не найдено");
+                return Results.NotFound("Facility not found.");
             }
 
             var energyStationObject = enterpriseObject.PowerSupplyStation;
 
             if (energyStationObject is null || !enterpriseObject.IsConnect)
             {
-                return Results.NotFound("Не найдена станция или предприятие не подключено");
+                return Results.NotFound("Power plant not found or facility not connected.");
             }
 
             var energyStationModel = db.Enterprises.FirstOrDefault(es => energyStationObject.Id == es.Id);
 
             if (energyStationModel is null || !enterpriseModel.IsConnect)
             {
-                return Results.NotFound("Не найдена станция в БД или предприятие не подключено");
+                return Results.NotFound("Power plant not found or facility not connected.");
             }
 
             energyStationModel.ConnectedEnterpriseIds?.Remove(enterpriseModel.Id);

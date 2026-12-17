@@ -44,56 +44,56 @@ export default function DepositsPage() {
       </td>
       <th>
         {`${formatNumber(d.remainingReserves)} / ${formatNumber(d.totalReserves)}`}{" "}
-        ед.
+        units
       </th>
       <th>
         <Badge bg={d.isOwned || d.isLeased ? "success" : "warning"}>
-          {d.isOwned ? "Куплено" : d.isLeased ? "Арендовано" : "Доступно"}
+          {d.isOwned ? "Owned" : d.isLeased ? "Leased" : "Available"}
         </Badge>
       </th>
     </tr>
   ));
   return (
     <Card className="w-100 me-3 mb-5">
-      <Card.Header className="fs-3">Месторождения</Card.Header>
+      <Card.Header className="fs-3">Deposits</Card.Header>
       <Card.Body>
         <Card.Title className="text-muted fs-6">
-          Управление ресурсной базой корпорации
+          Manage your company's resource deposits
         </Card.Title>
         <Container className="mt-3">
           <Row className="text-muted">
-            <Col>Доступно</Col>
-            <Col>В эксплуатации</Col>
+            <Col>Available</Col>
+            <Col>In operation</Col>
           </Row>
           <Row className="mb-3 fs-3">
             <Col className="text-success">{deposits.length}</Col>
             <Col>{inOperation.length}</Col>
           </Row>
           <Row className="text-muted">
-            <Col>Собственные</Col>
-            <Col>Арендуемые</Col>
+            <Col>Owned</Col>
+            <Col>Rented</Col>
           </Row>
           <Row className="mb-3 fs-3">
             <Col>{ownedDeposits.length}</Col>
             <Col>{rentDeposits.length}</Col>
           </Row>
           <Row className="text-muted">
-            <Col>Арендные платежи</Col>
+            <Col>Rent payments</Col>
           </Row>
           <Row className=" fs-3">
-            <Col>{formatNumber(totalRentPrice)} ₽/мес.</Col>
+            <Col>${formatNumber(totalRentPrice)}/month</Col>
           </Row>
         </Container>
         <Card.Title className="text-muted fs-6 mt-5 mb-3">
-          Доступные месторождения по ресурсам
+          Available deposits by resource
         </Card.Title>
         <Table striped bordered hover>
           <thead>
             <tr>
               <th>#</th>
-              <th>Ресурс</th>
-              <th>Количество</th>
-              <th>Доступность</th>
+              <th>Resource</th>
+              <th>Quantity</th>
+              <th>Availability</th>
             </tr>
           </thead>
           <tbody>{depositsList}</tbody>

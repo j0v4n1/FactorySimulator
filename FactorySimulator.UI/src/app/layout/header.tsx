@@ -20,8 +20,8 @@ export default function Header() {
     } catch {
       setError(
         isRunning
-          ? "Не удалось остановить симуляцию"
-          : "Не удалось запустить симуляцию",
+          ? "Could not pause the simulation"
+          : "Could not start the simulation",
       );
     } finally {
       setIsPending(false);
@@ -44,7 +44,7 @@ export default function Header() {
       <div className="logo">Factory Simulator</div>
       <div className="d-flex flex-wrap justify-content-end align-items-center gap-2 gap-sm-3">
         <div className="balance text-nowrap">
-          Баланс: {new Intl.NumberFormat("ru-RU").format(balance)} ₽
+          Balance: ${new Intl.NumberFormat("en-US").format(balance)}
         </div>
         <button
           type="button"
@@ -57,7 +57,7 @@ export default function Header() {
             className={isRunning ? "bi bi-stop-fill" : "bi bi-play-fill"}
             aria-hidden="true"
           />
-          {isRunning ? "Остановка" : "Запуск"}
+          {isRunning ? "Pause" : "Start"}
         </button>
         {error && (
           <span className="small text-danger-emphasis" role="alert">

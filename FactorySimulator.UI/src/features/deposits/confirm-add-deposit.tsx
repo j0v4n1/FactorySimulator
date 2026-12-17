@@ -1,4 +1,4 @@
-﻿import { formatNumber } from "../../utils/common-fn.ts";
+﻿import { formatNumber, formatUnits } from "../../utils/common-fn.ts";
 
 type ConfirmAddDepositProps = {
   resourceType: string;
@@ -16,12 +16,12 @@ export default function ConfirmAddDeposit({
 }: ConfirmAddDepositProps) {
   return (
     <div>
-      <div>Тип ресурса: {resourceType}</div>
-      <div>Общее количество запасов: {formatNumber(totalReserves)} ед.</div>
+      <div>Resource type: {resourceType}</div>
+      <div>Total reserves: {formatUnits(totalReserves)}</div>
       {type === "rent" ? (
-        <div>Аренда: {formatNumber(rentPrice!)} ₽/месяц</div>
+        <div>Rent: ${formatNumber(rentPrice!)}/month</div>
       ) : type === "purchase" ? (
-        <div>Стоимость выкупа: {formatNumber(purchasePrice)} ₽</div>
+        <div>Purchase price: ${formatNumber(purchasePrice)}</div>
       ) : null}
     </div>
   );

@@ -21,7 +21,7 @@ public class ConstructionSystem(Corporation corporation)
     {
         var enterpriseCount = corporation.Enterprises.Count;
 
-        var fullName = $"{name} №{enterpriseCount + 1}";
+        var fullName = $"{name} #{enterpriseCount + 1}";
 
         var enterprise = new Enterprise(fullName,
           equipmentCount,

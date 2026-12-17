@@ -16,15 +16,15 @@ export default function RecipeIngredientsTable({
   return (
     <table className="table align-middle mb-3">
       <caption className="caption-top text-body fs-5 fw-semibold px-3">
-        Необходимые ингредиенты
+        Required ingredients
       </caption>
       <thead>
         <tr>
           <th scope="col" className="px-3">
-            Ресурс
+            Resource
           </th>
           <th scope="col" className="px-3 text-end">
-            Количество
+            Quantity
           </th>
         </tr>
       </thead>
@@ -40,7 +40,7 @@ export default function RecipeIngredientsTable({
                 </span>
               </th>
               <td className="px-3 text-end text-nowrap">
-                {formatNumber(amount * equipmentCount)} ед./ч
+                {formatNumber(amount * equipmentCount)} units/h
               </td>
             </tr>
           );

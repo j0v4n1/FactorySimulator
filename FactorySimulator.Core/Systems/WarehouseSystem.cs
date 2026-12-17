@@ -26,7 +26,7 @@ public class WarehouseSystem(Corporation corporation)
       Distance distanceFromEnterprise,
       decimal? rentPrice, decimal? warehousePrice)
     {
-        var fullName = $"{name} №{corporation.Warehouses.Count + 1}";
+        var fullName = $"{name} #{corporation.Warehouses.Count + 1}";
 
         var warehouse = new Warehouse(fullName, size, warehouseTypeEnum, enterprise, capacity,
           distanceFromEnterprise,

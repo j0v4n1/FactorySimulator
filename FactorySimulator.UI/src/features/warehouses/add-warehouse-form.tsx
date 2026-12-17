@@ -46,9 +46,9 @@ export default function AddWarehouseForm() {
     : null;
 
   const distanceLabels: Record<number, string> = {
-    0: "Близко",
-    1: "Средняя удалённость",
-    2: "Далеко",
+    0: "Near",
+    1: "Medium",
+    2: "Far",
   };
 
   const distancePrice: Record<number, number> = {
@@ -89,7 +89,7 @@ export default function AddWarehouseForm() {
       dispatch(addWarehouse(res.data));
       dispatch(closeModal());
     } catch {
-      // Ошибка уже выведена в консоль глобальным интерцептором
+      // The global interceptor already logged the error.
     }
   };
 
@@ -113,25 +113,25 @@ export default function AddWarehouseForm() {
           <Container>
             <Row className="d-flex justify-content-between mb-3">
               <Col className="p-0" xs="auto">
-                Вместительность
+                Capacity
               </Col>
               <Col className="p-0" xs="auto">
-                {warehouse.capacity.toLocaleString("ru-RU")} ед.
+                {warehouse.capacity.toLocaleString("en-US")} units
               </Col>
             </Row>
             <Row className="d-flex justify-content-between">
               <Col className="p-0" xs="auto">
                 {warehouse.type === WarehouseTypeEnum.Rent
-                  ? "Арендная плата"
-                  : "Стоимость покупки"}
+                  ? "Rent"
+                  : "Purchase price"}
               </Col>
               {warehouse.type === WarehouseTypeEnum.Rent ? (
                 <Col className="p-0" xs="auto">
-                  {warehouse.rentPrice!.toLocaleString("ru-RU")} р/мес.
+                  ${warehouse.rentPrice!.toLocaleString("en-US")}/month
                 </Col>
               ) : (
                 <Col className="p-0" xs="auto">
-                  {warehouse.buildPrice!.toLocaleString("ru-RU")} р.
+                  ${warehouse.buildPrice!.toLocaleString("en-US")}
                 </Col>
               )}
             </Row>
@@ -142,7 +142,7 @@ export default function AddWarehouseForm() {
 
   return (
     <div>
-      <h2 className="mt-3 mb-3">Новый склад</h2>
+      <h2 className="mt-3 mb-3">New warehouse</h2>
       <Accordion
         activeKey={activeKey}
         onSelect={(eventKey) => {
@@ -158,11 +158,11 @@ export default function AddWarehouseForm() {
         defaultActiveKey="0"
       >
         <Accordion.Item eventKey="0">
-          <Accordion.Header>Арендовать склад</Accordion.Header>
+          <Accordion.Header>Rent a warehouse</Accordion.Header>
           <Accordion.Body>{warehousesCards(rentWarehouses)}</Accordion.Body>
         </Accordion.Item>
         <Accordion.Item eventKey="1">
-          <Accordion.Header>Построить склад</Accordion.Header>
+          <Accordion.Header>Build a warehouse</Accordion.Header>
           <Accordion.Body>{warehousesCards(ownedWarehouses)}</Accordion.Body>
         </Accordion.Item>
       </Accordion>
@@ -170,15 +170,14 @@ export default function AddWarehouseForm() {
         <>
           <Form.Label className="mt-5 w-100">
             <div className="d-flex justify-content-between">
-              Удалённость от предприятия:{" "}
+              Distance from the facility:{" "}
               {distanceLabels[distanceFromEnterprise]}
               <div>
-                Итого:{" "}
+                Total:{" "}
                 {selectedWarehouse?.type === WarehouseTypeEnum.Rent
-                  ? calculatedRent.toLocaleString("ru-RU") + " р/мес."
+                  ? "$" + calculatedRent.toLocaleString("en-US") + "/month"
                   : selectedWarehouse?.type === WarehouseTypeEnum.Owned
-                    ? selectedWarehouse?.buildPrice!.toLocaleString("ru-RU") +
-                      " р"
+                    ? "$" + selectedWarehouse?.buildPrice!.toLocaleString("en-US")
                     : ""}
               </div>
             </div>
@@ -201,7 +200,7 @@ export default function AddWarehouseForm() {
           dispatch(
             openModal({
               size: "sm",
-              title: "Подтвердите данные",
+              title: "Confirm details",
             }),
           );
         }}
@@ -209,7 +208,7 @@ export default function AddWarehouseForm() {
         disabled={currentWarehouse === null}
         size="sm"
       >
-        {currentWarehouseType === "rent" ? "Арендовать" : "Построить"}
+        {currentWarehouseType === "rent" ? "Rent" : "Build"}
       </Button>
       {selectedWarehouse && (
         <AppModal confirmAction={buildOrRentWarehouse}>

@@ -1,6 +1,6 @@
 import { Button } from "react-bootstrap";
 import { resourceImages } from "../../data/resourcesImages.ts";
-import { formatNumber } from "../../utils/common-fn.ts";
+import { formatNumber, formatUnits } from "../../utils/common-fn.ts";
 import { NavLink } from "react-router";
 
 export type MarketOffer = {
@@ -41,15 +41,15 @@ export default function MarketOfferRow({
           <div>
             <h2 className="h5 mb-1">{offer.name}</h2>
             <div className="small text-body-secondary">
-              На складах {formatNumber(offer.stock)} ед.
+              In stock: {formatUnits(offer.stock)}
             </div>
           </div>
         </div>
         <span className="text-body-secondary text-nowrap">
           <span className="fw-semibold text-body">
-            {formatNumber(offer.price)} ₽
+            ${formatNumber(offer.price)}
           </span>{" "}
-          / ед.
+          per unit
         </span>
       </div>
 
@@ -58,11 +58,11 @@ export default function MarketOfferRow({
           htmlFor={sliderId}
           className="form-label text-body-secondary mb-0"
         >
-          Объём продажи
+          Quantity to sell
           <span className="visually-hidden"> — {offer.name}</span>
         </label>
         <span className="fw-semibold text-nowrap">
-          {formatNumber(amount)} ед.
+          {formatUnits(amount)}
         </span>
       </div>
       <input
@@ -76,17 +76,17 @@ export default function MarketOfferRow({
       />
 
       <div className="d-flex justify-content-between align-items-center gap-2 mt-2">
-        <span className="text-body-secondary">Выручка</span>
+        <span className="text-body-secondary">Revenue</span>
         <output
           htmlFor={sliderId}
           className="fw-semibold text-success-emphasis text-nowrap"
         >
           {revenue > 0 ? "+" : ""}
-          {formatNumber(revenue)} ₽
+          ${formatNumber(revenue)}
         </output>
       </div>
       <NavLink to={offer.id}>
-        <Button className="mt-3">Покупка</Button>
+        <Button className="mt-3">Buy</Button>
       </NavLink>
     </li>
   );

@@ -12,36 +12,36 @@ type ModalProps = {
 export default function EnterpriseViewTab({ enterprise }: ModalProps) {
   return (
     <>
-      <div className="fs-5 mb-4">Производственная статистика</div>
+      <div className="fs-5 mb-4">Production statistics</div>
       <Container>
         <Row className="mb-3">
-          <Col className="fs-5 fw-bold">Показатель</Col>
-          <Col className="fs-5 fw-bold">Значение</Col>
+          <Col className="fs-5 fw-bold">Metric</Col>
+          <Col className="fs-5 fw-bold">Value</Col>
         </Row>
         <Row className="mb-2">
-          <Col className="fs-5">Добыча за час игры</Col>
+          <Col className="fs-5">Output per game hour</Col>
           <Col className="fs-5">
             {enterprise.equipment.productionPerSecond *
               enterprise.equipmentCount}{" "}
-            ед.
+            units
           </Col>
         </Row>
         <Row className="mb-2">
-          <Col className="fs-5">Добыча за сутки игры</Col>
+          <Col className="fs-5">Output per game day</Col>
           <Col className="fs-5">
             {enterprise.equipment.productionPerSecond *
               enterprise.equipmentCount *
               24}{" "}
-            ед.
+            units
           </Col>
         </Row>
         <Row className="mb-2">
-          <Col className="fs-5">Эффективность</Col>
+          <Col className="fs-5">Efficiency</Col>
           <Col className="fs-5">100%</Col>
         </Row>
       </Container>
       <div className="enterprise-view-tab__border-wrapper mt-5">
-        <div className="fs-5 mb-4 mt-4">Основное оборудование</div>
+        <div className="fs-5 mb-4 mt-4">Main equipment</div>
         <Row className="mb-4">
           <Col className="fs-5">{enterprise.equipment.name}</Col>
           <Col className="fs-5">{enterprise.equipmentCount} / 100</Col>

@@ -83,7 +83,7 @@ public class LogisticsSystem(Corporation corporation)
             var resource = deposit.Resource;
 
             if (!outgoingRoute.Resources.Contains(resource))
-                throw new Exception("Ресурс в маршруте не совпадает с ресурсом у предприятия");
+                throw new Exception("The route does not carry the resource produced by this facility.");
 
             decimal productionAmount = amountPerRoute * multiplier;
 

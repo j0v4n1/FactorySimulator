@@ -1,6 +1,6 @@
 import { resourceImages } from "../../data/resourcesImages.ts";
 import { useAppSelector } from "../../store/hook.ts";
-import { formatNumber } from "../../utils/common-fn.ts";
+import { formatUnits } from "../../utils/common-fn.ts";
 
 export default function WarehouseNodeLabel({
   warehouseId,
@@ -44,7 +44,7 @@ export default function WarehouseNodeLabel({
                   className="ms-auto text-nowrap"
                   style={{ fontVariantNumeric: "tabular-nums" }}
                 >
-                  {formatNumber(amount)} ед.
+                  {formatUnits(amount)}
                 </span>
               </li>
             );

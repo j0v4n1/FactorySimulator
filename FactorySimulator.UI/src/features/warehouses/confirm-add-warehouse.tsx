@@ -1,4 +1,4 @@
-﻿import { capitalizeFirst, formatNumber } from "../../utils/common-fn.ts";
+﻿import { capitalizeFirst, formatNumber, formatUnits } from "../../utils/common-fn.ts";
 import { WarehouseSize, WarehouseTypeEnum } from "../../types/types.ts";
 
 type confirmAddWarehouseProps = {
@@ -17,23 +17,23 @@ export default function ConfirmAddWarehouse({
   buildPrice,
 }: confirmAddWarehouseProps) {
   const warehouseTypeLabels: Record<string, string> = {
-    rent: "Арендуемый",
-    owned: "Личный",
+    rent: "Rented",
+    owned: "Owned",
   };
   const warehouseSizeLabels: Record<string, string> = {
-    small: "малый склад",
-    medium: "средний склад",
-    large: "большой склад",
+    small: "small warehouse",
+    medium: "medium warehouse",
+    large: "large warehouse",
   };
   return (
     <div>
-      <div>Тип склада: {warehouseTypeLabels[type]}</div>
-      <div>Размер: {capitalizeFirst(warehouseSizeLabels[size])}</div>
-      <div>Вместительность: {formatNumber(capacity)} ед.</div>
+      <div>Warehouse type: {warehouseTypeLabels[type]}</div>
+      <div>Size: {capitalizeFirst(warehouseSizeLabels[size])}</div>
+      <div>Capacity: {formatUnits(capacity)}</div>
       {type === WarehouseTypeEnum.Rent ? (
-        <div>Аренда: {formatNumber(rentPrice!)} ₽/месяц</div>
+        <div>Rent: ${formatNumber(rentPrice!)}/month</div>
       ) : type === WarehouseTypeEnum.Owned ? (
-        <div>Стоимость: {formatNumber(buildPrice!)} ₽</div>
+        <div>Cost: ${formatNumber(buildPrice!)}</div>
       ) : null}
     </div>
   );

@@ -39,8 +39,8 @@ export default function EnergyStationsListTab({
   const [pendingDelete, setPendingDelete] = useState<Enterprise | null>(null);
   const [showPowerAlert, setShowPowerAlert] = useState(false);
 
-  const coalResource = resources.find((r) => r.name === "Уголь");
-  const waterResource = resources.find((r) => r.name === "Вода");
+  const coalResource = resources.find((r) => r.imageKey === "coal");
+  const waterResource = resources.find((r) => r.imageKey === "water");
   const totalResourceRequired = (e: Enterprise, resource: Resource) => {
     const recipeResource = e.recipe.inputs.filter(
       (r) => r.resource.id === resource?.id,
@@ -80,7 +80,7 @@ export default function EnergyStationsListTab({
           <Card.Body>
             <Container>
               <Row>
-                <Col className="text-center">Статус</Col>
+                <Col className="text-center">Status</Col>
                 <Col className="text-center">
                   <Badge bg={statusBadge[e.status]}>
                     {statusLabel[e.status]}
@@ -88,36 +88,36 @@ export default function EnergyStationsListTab({
                 </Col>
               </Row>
               <Row className="mt-3">
-                <Col className="text-center">Мощность</Col>
+                <Col className="text-center">Capacity</Col>
                 <Col className="text-center">
                   {formatNumber(
                     e.equipmentCount * e.equipment.productionPerSecond * 1000,
                   )}{" "}
-                  кВт
+                  kW
                 </Col>
               </Row>
               <Row className="mt-3">
-                <Col className="text-center">Уголь</Col>
+                <Col className="text-center">Coal</Col>
                 <Col className="text-center">
                   {e.equipmentCount * totalResourceRequired(e, coalResource!)}{" "}
-                  ед./сек
+                  units/s
                 </Col>
               </Row>
               <Row className="mt-3">
-                <Col className="text-center">Вода</Col>
+                <Col className="text-center">Water</Col>
                 <Col className="text-center">
                   {e.equipmentCount * totalResourceRequired(e, waterResource!)}{" "}
-                  ед./сек
+                  units/s
                 </Col>
               </Row>
               <Row className="mt-3">
-                <Col className="text-center">Сотрудники</Col>
+                <Col className="text-center">Employees</Col>
                 <Col className="text-center">
                   {e.employees} / {currentConstruction?.maxEmployees}
                 </Col>
               </Row>
               <Row className="mt-3">
-                <Col className="text-center">Оборудование</Col>
+                <Col className="text-center">Equipment</Col>
                 <Col className="text-center">
                   {e.equipmentCount} /{" "}
                   {currentConstruction?.allowedEquipment.maxCount}
@@ -131,7 +131,7 @@ export default function EnergyStationsListTab({
               className="w-100 mt-3"
               variant="primary"
             >
-              Подробнее
+              Details
             </Button>
             <Button
               type="button"
@@ -141,7 +141,7 @@ export default function EnergyStationsListTab({
                 setPendingDelete(e);
               }}
             >
-              Удалить
+              Delete
             </Button>
           </Card.Body>
         </Card>
@@ -153,8 +153,8 @@ export default function EnergyStationsListTab({
     <>
       {showPowerAlert && (
         <AlertDismissible
-          title="Найден маршрут"
-          text="У этой ТЭС есть логистический маршрут. Удали его перед удалением станции."
+          title="Route still connected"
+          text="Remove all routes connected to this power plant before deleting it."
           show={showPowerAlert}
           setShow={setShowPowerAlert}
         />
@@ -165,14 +165,14 @@ export default function EnergyStationsListTab({
         centered
       >
         <Modal.Header closeButton>
-          <Modal.Title>Удалить ТЭС?</Modal.Title>
+          <Modal.Title>Delete power plant?</Modal.Title>
         </Modal.Header>
 
-        <Modal.Body>Удалить станцию «{pendingDelete?.name}»?</Modal.Body>
+        <Modal.Body>Delete power plant “{pendingDelete?.name}”?</Modal.Body>
 
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setPendingDelete(null)}>
-            Отмена
+            Cancel
           </Button>
           <Button
             variant="danger"
@@ -184,7 +184,7 @@ export default function EnergyStationsListTab({
               void deleteStation(id);
             }}
           >
-            Подтвердить удаление
+            Confirm deletion
           </Button>
         </Modal.Footer>
       </Modal>
@@ -198,7 +198,7 @@ export default function EnergyStationsListTab({
           }}
           className="mb-3 w-25"
         >
-          + Построить
+          + Build
         </Button>
         <div className="energy-stations-list">{energyStationsList}</div>
       </div>

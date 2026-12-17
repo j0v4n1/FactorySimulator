@@ -34,7 +34,7 @@ export default function AppModal({ children, confirmAction }: AppModalProps) {
       <Modal.Body>{children}</Modal.Body>
       <Modal.Footer>
         <Button variant="secondary" onClick={handleClose}>
-          Закрыть
+          Close
         </Button>
         {confirmAction && (
           <Button
@@ -42,7 +42,7 @@ export default function AppModal({ children, confirmAction }: AppModalProps) {
             variant="secondary"
             onClick={confirmAction}
           >
-            Подтвердить
+            Confirm
           </Button>
         )}
       </Modal.Footer>

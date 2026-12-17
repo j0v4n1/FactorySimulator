@@ -8,7 +8,7 @@ api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
     if (axios.isAxiosError<string>(error) && error.response) {
-      console.error("Ошибка с сервера:", error.response.data);
+      console.error("Server error:", error.response.data);
     }
     return Promise.reject(error);
   },

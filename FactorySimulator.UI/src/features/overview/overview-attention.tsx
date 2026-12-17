@@ -1,12 +1,12 @@
 const attention = [
   {
-    name: "Рудодобывающее предприятие №4",
-    status: "Нет ресурсов",
+    name: "Mine #4",
+    status: "Out of resources",
     badge: "text-bg-danger",
   },
   {
-    name: "Водозаборная станция №3",
-    status: "Ожидает подключения",
+    name: "Water pumping station #3",
+    status: "Awaiting connection",
     badge: "text-bg-warning",
   },
 ];
@@ -16,7 +16,7 @@ export default function OverviewAttention() {
     <section className="card" aria-labelledby="overview-attention">
       <div className="card-body">
         <h2 className="h5 mb-3" id="overview-attention">
-          Требуют внимания
+          Needs attention
         </h2>
         <ul className="list-group list-group-flush">
           {attention.map(({ name, status, badge }) => (

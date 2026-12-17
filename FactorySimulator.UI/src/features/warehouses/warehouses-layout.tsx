@@ -14,18 +14,8 @@ export default function WarehousesLayout() {
   const warehousesCount = useAppSelector(
     (state) => state.corporationSlice.warehouses.length,
   );
-  const convertWord = (count: number): string => {
-    const rules = new Intl.PluralRules("ru-RU");
-    const category = rules.select(Math.abs(count));
-    switch (category) {
-      case "one":
-        return "склад работает";
-      case "few":
-        return "склада работают";
-      default:
-        return "складов работает";
-    }
-  };
+  const convertWord = (count: number) =>
+    count === 1 ? "active warehouse" : "active warehouses";
   const warehouses = useAppSelector(
     (state) => state.corporationSlice.warehouses,
   );
@@ -45,34 +35,34 @@ export default function WarehousesLayout() {
   return (
     <div className="warehouse">
       <div className="warehouse__header d-flex justify-content-between align-items-center">
-        <h2>Складское хозяйство</h2>
+        <h2>Warehouse overview</h2>
         <Badge bg="success">
           {warehousesCount} {convertWord(warehousesCount)}
         </Badge>
       </div>
       <Container className="mt-3 warehouse__grid">
         <Row>
-          <Col>Общая вместимость</Col>
-          <Col>Занято</Col>
+          <Col>Total capacity</Col>
+          <Col>Used</Col>
         </Row>
         <Row>
-          <Col>{convertNumToLocale(totalCapacity)} ед.</Col>
-          <Col>{convertNumToLocale(totalOccupied)} ед.</Col>
+          <Col>{convertNumToLocale(totalCapacity)} units</Col>
+          <Col>{convertNumToLocale(totalOccupied)} units</Col>
         </Row>
         <Row className="mt-3">
-          <Col>Свободно</Col>
-          <Col>Общие расходы на аренду</Col>
+          <Col>Free</Col>
+          <Col>Total rent</Col>
         </Row>
         <Row>
           <Col>{convertNumToLocale(totalCapacity - totalOccupied)}</Col>
-          <Col>{convertNumToLocale(totalRent)} ₽ за игровой месяц</Col>
+          <Col>${convertNumToLocale(totalRent)} per game month</Col>
         </Row>
       </Container>
       <Outlet />
       {isAddPage ? null : (
         <NavLink to="add">
           <Button className="w-100 mb-3" size="lg" variant="dark">
-            Добавить склад
+            Add warehouse
           </Button>
         </NavLink>
       )}

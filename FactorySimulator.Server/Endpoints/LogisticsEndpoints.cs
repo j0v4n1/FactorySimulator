@@ -16,10 +16,10 @@ public class LogisticsEndpoints
           async (LogisticsRoutesRequest request, AppDbContext db, Game game) =>
           {
               if (request.ResourceIds.Count == 0)
-                  return Results.BadRequest("Выбери хотя бы один ресурс");
+                  return Results.BadRequest("Select at least one resource.");
 
               if (request.ResourceIds.Any(id => !game.GameData.Resources.Any(r => r.Id == id)))
-                  return Results.BadRequest("Один из ресурсов не найден");
+                  return Results.BadRequest("One of the resources could not be found.");
 
               var enterpriseSource = game.Corporation.Enterprises.FirstOrDefault(e => e.Id == request.SourceId);
               var warehouseSource = game.Corporation.Warehouses.FirstOrDefault(w => w.Id == request.SourceId);
@@ -55,7 +55,7 @@ public class LogisticsEndpoints
                             game.Corporation.Warehouses, game.GameData.Resources);
 
                               if (newLogisticsRouteGameObj is null)
-                                  return Results.BadRequest("Не удалось создать игровую сущность newLogisticsRouteGameObj");
+                                  return Results.BadRequest("Could not create the logistics route.");
 
                               game.Corporation.AddEnterpriseToWarehouseRoute(newLogisticsRouteGameObj);
 
@@ -95,7 +95,7 @@ public class LogisticsEndpoints
                            game.Corporation.Warehouses, game.GameData.Resources);
 
                               if (newLogisticsRouteGameObj is null)
-                                  return Results.BadRequest("Не удалось создать игровую сущность newLogisticsRouteGameObj");
+                                  return Results.BadRequest("Could not create the logistics route.");
 
                               game.Corporation.AddWarehouseToEnterpriseRoute(newLogisticsRouteGameObj);
 

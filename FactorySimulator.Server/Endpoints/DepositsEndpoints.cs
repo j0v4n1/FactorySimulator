@@ -17,14 +17,14 @@ public class DepositsEndpoints
             !body.TryGetProperty("id", out var idElement) ||
             idElement.ValueKind != JsonValueKind.String ||
             !idElement.TryGetGuid(out var depositId))
-            return Results.BadRequest("Укажи корректный ID месторождения");
+            return Results.BadRequest("Enter a valid deposit ID.");
 
         var deposits = game.GameData.Deposits;
         var depositObject = deposits.FirstOrDefault(d => d.Id == depositId);
         if (depositObject is null) return Results.BadRequest();
 
         var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == depositId);
-        if (depositModel is null) return Results.BadRequest("Не найдено месторождение в БД по ID");
+        if (depositModel is null) return Results.BadRequest("Deposit not found.");
 
         if (type == DepositOperationType.Rent)
         {
@@ -74,7 +74,7 @@ public class DepositsEndpoints
             return Results.Ok(new { isOwned = true });
         }
 
-        return Results.BadRequest("Ошибка обработчика");
+        return Results.BadRequest("Could not process the request.");
     }
 
     public static void MapEndpoints(WebApplication app)

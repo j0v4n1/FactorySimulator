@@ -36,26 +36,26 @@ export default function ConstructionCatalogPage() {
     const state = location.state as ConstructionLocationState | null;
 
     const tabs = [
-        { id: "all", label: "Все объекты", constructions: constructions },
+        { id: "all", label: "All facilities", constructions: constructions },
         {
             id: "extraction",
-            label: "Добыча",
+            label: "Extraction",
             constructions: extractingConstructions,
         },
         {
             id: "assembly",
-            label: "Производство",
+            label: "Production",
             constructions: assemblingConstructions,
         },
         {
             id: "melting",
-            label: "Переплавка",
+            label: "Smelting",
             constructions: meltingConstructions,
         },
 
         {
             id: "energy",
-            label: "Энергетика",
+            label: "Power",
             constructions: energyConstructions,
         },
     ];
@@ -98,13 +98,13 @@ export default function ConstructionCatalogPage() {
                             {card.name}
                         </h5>
                         <p className="card-text">
-                            {new Intl.NumberFormat("ru-RU").format(card.cost)} ₽
+                            ${new Intl.NumberFormat("en-US").format(card.cost)}
                         </p>
                         <NavLink
                             to={`/construction/${card.id}`}
                             className="btn btn-primary"
                         >
-                            Подробнее
+                            Details
                         </NavLink>
                     </div>
                 </div>
@@ -120,7 +120,7 @@ export default function ConstructionCatalogPage() {
                     id="floatingInput"
                     placeholder=" "
                 />
-                <label htmlFor="floatingInput">Поиск предприятия...</label>
+                <label htmlFor="floatingInput">Search facilities…</label>
             </div>
             <div className="buttons">{buttons}</div>
             <div className="cards">{cards(currentConstructions)}</div>

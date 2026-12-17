@@ -1,6 +1,6 @@
 import { resourceImages } from "../../data/resourcesImages.ts";
 import type { Recipe } from "../../types/types.ts";
-import { formatNumber } from "../../utils/common-fn.ts";
+import { formatUnits } from "../../utils/common-fn.ts";
 
 export default function RecipeCard({ recipe }: { recipe: Recipe }) {
   const { outputResource, inputs } = recipe;
@@ -19,17 +19,17 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
       </header>
       {inputs.length === 0 ? (
         <p className="card-body text-body-secondary mb-0">
-          Ингредиенты не требуются
+          No ingredients required
         </p>
       ) : (
         <table className="table table-borderless align-middle mb-0">
           <thead className="small">
             <tr>
               <th scope="col" className="px-3 text-body-secondary">
-                Ингредиент
+                Ingredient
               </th>
               <th scope="col" className="px-3 text-body-secondary text-end">
-                Количество
+                Quantity
               </th>
             </tr>
           </thead>
@@ -47,7 +47,7 @@ export default function RecipeCard({ recipe }: { recipe: Recipe }) {
                     </span>
                   </th>
                   <td className="px-3 text-end text-nowrap">
-                    {formatNumber(amount)} ед.
+                    {formatUnits(amount)}
                   </td>
                 </tr>
               );

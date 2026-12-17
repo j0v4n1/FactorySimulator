@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
-import { convertDistance, formatNumber } from "../../utils/common-fn.ts";
+import { convertDistance, formatNumber, formatUnits } from "../../utils/common-fn.ts";
 import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
 import type { AxiosResponse } from "axios";
@@ -44,7 +44,7 @@ export default function DepositDetailsPage() {
         }),
       );
     } catch (error) {
-      console.error("Ошибка при аренде месторождения:", error);
+      console.error("Could not lease the deposit:", error);
     } finally {
       dispatch(closeModal());
     }
@@ -66,7 +66,7 @@ export default function DepositDetailsPage() {
         }),
       );
     } catch (error) {
-      console.error("Ошибка при покупке месторождения:", error);
+      console.error("Could not buy the deposit:", error);
     } finally {
       dispatch(closeModal());
     }
@@ -84,37 +84,37 @@ export default function DepositDetailsPage() {
               bg={deposit.isOwned || deposit.isLeased ? "success" : "warning"}
             >
               {deposit.isOwned
-                ? "Куплено"
+                ? "Owned"
                 : deposit.isLeased
-                  ? "Арендовано"
-                  : "Доступно"}
+                  ? "Leased"
+                  : "Available"}
             </Badge>
           </Card.Header>
           <Card.Body>
             <Container className="mt-5">
               <Row className="text-muted">
-                <Col>Ресурс</Col>
-                <Col>Удалённость</Col>
+                <Col>Resource</Col>
+                <Col>Distance</Col>
               </Row>
               <Row className="mb-5 fs-4">
                 <Col>{deposit.resource.name}</Col>
                 <Col>{convertDistance(deposit.distance)}</Col>
               </Row>
               <Row className="text-muted">
-                <Col>Общие запасы</Col>
-                <Col>Остаток</Col>
+                <Col>Total reserves</Col>
+                <Col>Remaining</Col>
               </Row>
               <Row className="mb-5 fs-4">
-                <Col>{formatNumber(deposit.totalReserves)} ед.</Col>
-                <Col>{formatNumber(deposit.remainingReserves)} ед.</Col>
+                <Col>{formatUnits(deposit.totalReserves)}</Col>
+                <Col>{formatUnits(deposit.remainingReserves)}</Col>
               </Row>
               <Row className="text-muted">
-                <Col>Аренда в месяц</Col>
-                <Col>Стоимость выкупа</Col>
+                <Col>Monthly rent</Col>
+                <Col>Purchase price</Col>
               </Row>
               <Row className="mb-5 fs-4">
-                <Col>{formatNumber(deposit.rentPrice)} ₽</Col>
-                <Col>{formatNumber(deposit.purchasePrice)} ₽</Col>
+                <Col>${formatNumber(deposit.rentPrice)}</Col>
+                <Col>${formatNumber(deposit.purchasePrice)}</Col>
               </Row>
             </Container>
             <div className="d-flex w-100 ">
@@ -125,13 +125,13 @@ export default function DepositDetailsPage() {
                     dispatch(
                       openModal({
                         size: "sm",
-                        title: "Подтвердите данные",
+                        title: "Confirm details",
                       }),
                     );
                   }}
                   className="w-100 me-3"
                 >
-                  Арендовать
+                  Rent
                 </Button>
               )}
               {deposit.isOwned ? null : (
@@ -141,13 +141,13 @@ export default function DepositDetailsPage() {
                     dispatch(
                       openModal({
                         size: "sm",
-                        title: "Подтвердите данные",
+                        title: "Confirm details",
                       }),
                     );
                   }}
                   className="w-100 "
                 >
-                  Выкупить
+                  Buy
                 </Button>
               )}
             </div>

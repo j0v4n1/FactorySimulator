@@ -50,7 +50,7 @@ export default function EnterprisesPage() {
   const enterprisesList = (enterprises: Enterprise[]) =>
     enterprises
       .toSorted((a, b) => {
-        return a.name.localeCompare(b.name, "ru", { numeric: true });
+        return a.name.localeCompare(b.name, "en", { numeric: true });
       })
       .map((enterprise) => {
         return (
@@ -72,19 +72,19 @@ export default function EnterprisesPage() {
               </h6>
               <ul className="list-group list-group-flush">
                 <li className="list-group-item d-flex justify-content-between">
-                  <span>Оборудование</span>{" "}
+                  <span>Equipment</span>{" "}
                   <span className="fw-bold">
-                    {enterprise.equipmentCount} ед.
+                    {enterprise.equipmentCount}
                   </span>
                 </li>
                 <li className="list-group-item d-flex justify-content-between">
-                  <span>Сотрудники</span>{" "}
+                  <span>Employees</span>{" "}
                   <span className="fw-bold">{enterprise.employees}</span>
                 </li>
                 <li className="list-group-item d-flex justify-content-between">
-                  <span>Производство</span>{" "}
+                  <span>Production</span>{" "}
                   <span className="fw-bold">
-                    {enterprise.equipmentCount * 2} ед./сек.
+                    {enterprise.equipmentCount * 2} units/s
                   </span>
                 </li>
               </ul>
@@ -93,7 +93,7 @@ export default function EnterprisesPage() {
                   to={`/enterprises/${enterprise.id}`}
                   className="btn btn-primary"
                 >
-                  Подробнее
+                  Details
                 </NavLink>
                 <Button
                   type="button"
@@ -105,7 +105,7 @@ export default function EnterprisesPage() {
                     })
                   }
                 >
-                  Удалить
+                  Delete
                 </Button>
               </div>
             </div>
@@ -136,27 +136,27 @@ export default function EnterprisesPage() {
   );
 
   const tabs = [
-    { id: "all", label: "Все объекты", enterprises },
+    { id: "all", label: "All facilities", enterprises },
     {
       id: "operational",
-      label: "Работают",
+      label: "Running",
       enterprises: operationalEnterprises,
     },
     {
       id: "under_construction",
-      label: "Строятся",
+      label: "Under construction",
       enterprises: underConstructionEnterprises,
     },
 
-    { id: "paused", label: "Остановлено", enterprises: pausedEnterprises },
+    { id: "paused", label: "Paused", enterprises: pausedEnterprises },
     {
       id: "no_resources",
-      label: "Нет ресурсов",
+      label: "Out of resources",
       enterprises: noResourcesEnterprises,
     },
     {
       id: "awaitingPowerConnection",
-      label: "Ожидают подключения",
+      label: "Awaiting connection",
       enterprises: awaitingPowerConnectionEnterprises,
     },
   ];
@@ -189,17 +189,16 @@ export default function EnterprisesPage() {
         centered
       >
         <Modal.Header closeButton>
-          <Modal.Title>Удалить предприятие?</Modal.Title>
+          <Modal.Title>Delete facility?</Modal.Title>
         </Modal.Header>
 
         <Modal.Body>
-          Предприятие «{pendingDelete?.name}» будет удалено без возможности
-          восстановления.
+          “{pendingDelete?.name}” will be permanently deleted.
         </Modal.Body>
 
         <Modal.Footer>
           <Button variant="secondary" onClick={() => setPendingDelete(null)}>
-            Отмена
+            Cancel
           </Button>
 
           <Button
@@ -212,14 +211,14 @@ export default function EnterprisesPage() {
               void deleteEnterprise(id);
             }}
           >
-            Подтвердить удаление
+            Confirm deletion
           </Button>
         </Modal.Footer>
       </Modal>
       {showPowerAlert && (
         <AlertDismissible
-          title="Найден маршрут"
-          text="У этого предприятия есть логистический маршрут, удалите его прежде чем удалять само предприятие."
+          title="Route still connected"
+          text="Remove all routes connected to this facility before deleting it."
           show={showPowerAlert}
           setShow={setShowPowerAlert}
         />
@@ -232,7 +231,7 @@ export default function EnterprisesPage() {
             id="floatingInput"
             placeholder=" "
           />
-          <label htmlFor="floatingInput">Поиск предприятия...</label>
+          <label htmlFor="floatingInput">Search facilities…</label>
         </div>
         <div className="buttons">{buttons}</div>
         <div className="cards construction-cards">

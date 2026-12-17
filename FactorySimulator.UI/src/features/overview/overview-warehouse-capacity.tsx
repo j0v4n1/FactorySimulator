@@ -13,7 +13,7 @@ export default function OverviewWarehouseCapacity() {
       <div className="card h-100">
         <div className="card-body d-flex flex-column gap-4">
           <h2 className="h5 mb-0" id="overview-warehouses">
-            Заполненность складов
+            Warehouse usage
           </h2>
           {warehouses.map((warehouse) => {
             const used = warehouse.items.reduce((acc, el) => {
@@ -47,7 +47,7 @@ export default function OverviewWarehouseCapacity() {
             to="/warehouses"
             className="mt-auto align-self-start text-decoration-none"
           >
-            Все склады{" "}
+            All warehouses{" "}
             <i className="bi bi-arrow-right" aria-hidden="true" />
           </Link>
         </div>

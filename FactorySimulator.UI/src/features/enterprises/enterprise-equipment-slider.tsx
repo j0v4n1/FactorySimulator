@@ -24,7 +24,7 @@ export default function EnterpriseEquipmentSlider({
   return (
     <>
       <label htmlFor={id} className="form-label">
-        Количество оборудования: {count}
+        Machines: {count}
       </label>
       <input
         id={id}
@@ -52,13 +52,13 @@ export default function EnterpriseEquipmentSlider({
             ).unwrap();
             setDraftCount((draft) => (draft === count ? null : draft));
           } catch {
-            setSaveError("Не удалось сохранить количество оборудования.");
+            setSaveError("Could not save the machine count.");
           } finally {
             setIsSaving(false);
           }
         }}
       >
-        {isSaving ? "Сохранение…" : "Подтвердить"}
+        {isSaving ? "Saving…" : "Confirm"}
       </button>
       {saveError && (
         <p className="text-danger mt-2" role="alert">

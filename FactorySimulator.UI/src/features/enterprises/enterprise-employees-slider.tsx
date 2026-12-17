@@ -21,7 +21,7 @@ export default function EnterpriseEmployeesSlider({ enterprise }: Props) {
   return (
     <>
       <label htmlFor={id} className="form-label">
-        Количество сотрудников: {count}
+        Employees: {count}
       </label>
       <input
         id={id}
@@ -46,13 +46,13 @@ export default function EnterpriseEmployeesSlider({ enterprise }: Props) {
             ).unwrap();
             setDraftCount((draft) => (draft === count ? null : draft));
           } catch {
-            setSaveError("Не удалось сохранить количество сотрудников.");
+            setSaveError("Could not save the employee count.");
           } finally {
             setIsSaving(false);
           }
         }}
       >
-        {isSaving ? "Сохранение…" : "Подтвердить"}
+        {isSaving ? "Saving…" : "Confirm"}
       </button>
       {saveError && (
         <p className="text-danger mt-2" role="alert">

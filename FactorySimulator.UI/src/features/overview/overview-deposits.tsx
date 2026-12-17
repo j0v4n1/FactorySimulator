@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import Table from "react-bootstrap/Table";
-import { formatNumber } from "../../utils/common-fn.ts";
+import { formatNumber, formatUnits } from "../../utils/common-fn.ts";
 import OverviewResourceLabel from "./overview-resource-label.tsx";
 import { useAppSelector } from "../../store/hook.ts";
 
@@ -13,22 +13,22 @@ export default function OverviewDeposits() {
       <div className="card-body">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h2 className="h5 mb-0" id="overview-deposits">
-            Месторождения
+            Deposits
           </h2>
           <Link to="/deposits" className="text-decoration-none">
-            Все месторождения
+            All deposits
           </Link>
         </div>
         <Table responsive className="align-middle mb-0">
           <thead>
             <tr>
-              <th scope="col">Месторождение</th>
-              <th scope="col">Ресурс</th>
+              <th scope="col">Deposit</th>
+              <th scope="col">Resource</th>
               <th scope="col" className="text-end">
-                Добыча в сек.
+                Extraction per second
               </th>
               <th scope="col" className="text-end">
-                Остаток / всего
+                Remaining / total
               </th>
             </tr>
           </thead>
@@ -50,11 +50,11 @@ export default function OverviewDeposits() {
                     <OverviewResourceLabel {...deposit.resource} />
                   </td>
                   <td className="text-end text-nowrap">
-                    {formatNumber(totalExtractionPerSec)} ед.
+                    {formatUnits(totalExtractionPerSec)}
                   </td>
                   <td className="text-end text-nowrap">
                     {formatNumber(deposit.remainingReserves)} /{" "}
-                    {formatNumber(deposit.totalReserves)} ед.
+                    {formatUnits(deposit.totalReserves)}
                   </td>
                 </tr>
               );

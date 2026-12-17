@@ -1,12 +1,12 @@
 import { formatNumber } from "../../utils/common-fn.ts";
 
 const financeByMonth = [
-  { month: "Янв", income: 520_000, expenses: 380_000 },
-  { month: "Фев", income: 610_000, expenses: 420_000 },
-  { month: "Мар", income: 690_000, expenses: 530_000 },
-  { month: "Апр", income: 640_000, expenses: 710_000 },
-  { month: "Май", income: 815_000, expenses: 585_000 },
-  { month: "Июн", income: 920_000, expenses: 650_000 },
+  { month: "Jan", income: 520_000, expenses: 380_000 },
+  { month: "Feb", income: 610_000, expenses: 420_000 },
+  { month: "Mar", income: 690_000, expenses: 530_000 },
+  { month: "Apr", income: 640_000, expenses: 710_000 },
+  { month: "May", income: 815_000, expenses: 585_000 },
+  { month: "Jun", income: 920_000, expenses: 650_000 },
 ];
 
 const tickStep = 250_000;
@@ -21,15 +21,15 @@ export default function OverviewFinanceChart() {
     <section className="card mb-3" aria-labelledby="overview-finances">
       <div className="card-body">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-          <h2 className="h5 mb-0" id="overview-finances">Доходы и расходы</h2>
+          <h2 className="h5 mb-0" id="overview-finances">Income and expenses</h2>
           <ul className="list-unstyled d-flex gap-3 mb-0 small">
             <li className="d-flex align-items-center gap-2">
               <span className="overview-status-dot bg-success" aria-hidden="true" />
-              Доходы
+              Income
             </li>
             <li className="d-flex align-items-center gap-2">
               <span className="overview-status-dot bg-warning" aria-hidden="true" />
-              Расходы
+              Expenses
             </li>
           </ul>
         </div>
@@ -37,12 +37,12 @@ export default function OverviewFinanceChart() {
         <div className="overview-finance-chart">
           <div className="overview-finance-axis small text-body-secondary" aria-hidden="true">
             {axisTicks.map((value) => (
-              <span key={value}>{formatNumber(value / 1_000)} тыс. ₽</span>
+              <span key={value}>${formatNumber(value / 1_000)}k</span>
             ))}
           </div>
           <ul className="overview-finance-months list-unstyled mb-0">
             {financeByMonth.map(({ month, income, expenses }) => {
-              const amounts = `Доходы: ${formatNumber(income)} ₽, расходы: ${formatNumber(expenses)} ₽`;
+              const amounts = `Income: $${formatNumber(income)}, expenses: $${formatNumber(expenses)}`;
               return (
                 <li className="overview-finance-month" key={month} title={amounts}>
                   <div className="overview-finance-bars" aria-hidden="true">

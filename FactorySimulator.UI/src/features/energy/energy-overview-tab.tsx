@@ -17,14 +17,14 @@ export default function EnergyOverviewTab() {
     <Card>
       <Container>
         <Row>
-          <Col className="text-center">Всего электростанций</Col>
-          <Col className="text-center">Общая мощность</Col>
-          <Col className="text-center">Фактическая вырабокта</Col>
+          <Col className="text-center">Total power plants</Col>
+          <Col className="text-center">Total capacity</Col>
+          <Col className="text-center">Actual output</Col>
         </Row>
         <Row className="mt-3">
           <Col className="text-center fs-3">{energyStations.length}</Col>
-          <Col className="text-center fs-3">{totalPowerProduction} кВт</Col>
-          <Col className="text-center fs-3">120 000 кВт</Col>
+          <Col className="text-center fs-3">{totalPowerProduction} kW</Col>
+          <Col className="text-center fs-3">120,000 kW</Col>
         </Row>
       </Container>
     </Card>

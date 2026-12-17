@@ -18,7 +18,7 @@ export default function WarehouseCard({ warehouse }: WarehouseCardProps) {
       <Card.Body>
         <div className="d-flex justify-content-between align-items-center mb-3">
           <Card.Title>{warehouse.name}</Card.Title>
-          <Badge bg="success">работает</Badge>
+          <Badge bg="success">Running</Badge>
         </div>
         <Card.Subtitle as="div" className="mb-3 text-muted">
           {warehouseTypeLabels[warehouse.type]}{" "}
@@ -26,13 +26,13 @@ export default function WarehouseCard({ warehouse }: WarehouseCardProps) {
         </Card.Subtitle>
         <Card.Text as="div" className="w-100">
           <div className="d-flex justify-content-between align-items-center mb-3 mt-3">
-            <Card.Subtitle as="div">Занятость</Card.Subtitle>
+            <Card.Subtitle as="div">Storage used</Card.Subtitle>
             <Card.Subtitle as="div">
               {" "}
               {warehouse.items.reduce((acc, el) => {
                 return acc + el.amount;
               }, 0)}{" "}
-              / {warehouse.capacity.toLocaleString("ru-RU")} ед.
+              / {warehouse.capacity.toLocaleString("en-US")} units
             </Card.Subtitle>
           </div>
           <ProgressBar
@@ -47,9 +47,9 @@ export default function WarehouseCard({ warehouse }: WarehouseCardProps) {
           <div className="d-flex justify-content-between align-items-center mb-3 mt-3">
             {warehouse.type === WarehouseTypeEnum.Rent ? (
               <>
-                <Card.Subtitle as="div">Аренда</Card.Subtitle>
+                <Card.Subtitle as="div">Rent</Card.Subtitle>
                 <Card.Subtitle as="div">
-                  {warehouse.rentPrice?.toLocaleString("ru-RU") + " ₽ / месяц"}
+                  ${warehouse.rentPrice?.toLocaleString("en-US")}/month
                 </Card.Subtitle>
               </>
             ) : null}
@@ -57,7 +57,7 @@ export default function WarehouseCard({ warehouse }: WarehouseCardProps) {
         </Card.Text>
         <NavLink to={warehouse.id}>
           <Button className="w-100 mb-3" size="lg" variant="primary">
-            Подробнее
+            Details
           </Button>
         </NavLink>
       </Card.Body>

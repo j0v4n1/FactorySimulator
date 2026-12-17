@@ -22,64 +22,64 @@ public static class ConstructionEndpoints
               var recipes = game.GameData.Recipes;
               var equipments = game.GameData.Equipments;
               var deposits = game.GameData.Deposits;
-              var сonstructions = game.GameData.Constructions;
+              var selectedConstructions = game.GameData.Constructions;
               var warehouses = game.Corporation.Warehouses;
 
               var recipe = recipes.First(r => r.Id == buildEnterpriseRequest.RecipeId);
               var equipment = equipments.First(e => e.Id == buildEnterpriseRequest.EquipmentId);
               var deposit = deposits.FirstOrDefault(d => d.Id == buildEnterpriseRequest.DepositId);
-              var сonstruction = сonstructions.First(c => c.Id == buildEnterpriseRequest.ConstructionId);
+              var selectedConstruction = selectedConstructions.First(c => c.Id == buildEnterpriseRequest.ConstructionId);
               var warehouse = warehouses.FirstOrDefault(w => w.Id == buildEnterpriseRequest.WarehouseId);
 
               if (deposit == null && buildEnterpriseRequest.DepositId != null)
-                  return Results.BadRequest("Некорректный ID с клиента");
+                  return Results.BadRequest("Invalid ID.");
 
               var construction =
             game.GameData.Constructions.FirstOrDefault(c => c.Id == buildEnterpriseRequest.ConstructionId);
 
               if (construction is null)
-                  return Results.NotFound("Не найден документ на постройку, строка 21 в файле ConstructionEndpoints");
+                  return Results.NotFound("Construction type not found.");
 
               if (buildEnterpriseRequest.Employees < construction.MinEmployees ||
               buildEnterpriseRequest.Employees > construction.MaxEmployees)
                   return Results.BadRequest(
-                "Ошибка в количестве сотрудников, строка 26 в файле ConstructionEndpoints");
+                "Invalid employee count.");
 
               var equipmentObj =
             game.GameData.Equipments.FirstOrDefault(x => x.Id == construction.AllowedEquipment.Equipment.Id);
 
               if (equipmentObj is null)
                   return Results.NotFound(
-                "Не найден документ на оборудование, строка 33 в файле ConstructionEndpoints");
+                "Equipment not found.");
 
               if (buildEnterpriseRequest.EquipmentCount < construction.AllowedEquipment.MinCount ||
               buildEnterpriseRequest.EquipmentCount > construction.AllowedEquipment.MaxCount)
                   return Results.BadRequest(
-                "Ошибка в количестве оборудования, строка 38 в файле ConstructionEndpoints");
+                "Invalid machine count.");
 
               var isAllowedRecipe =
             construction.AllowedRecipes.Contains(recipe);
 
               if (!isAllowedRecipe)
-                  return Results.BadRequest("Ошибка рецепта, строка 43 в файле ConstructionEndpoints");
+                  return Results.BadRequest("Invalid recipe.");
 
               var totalCost = construction.Cost +
                           equipmentObj.UnitCost * buildEnterpriseRequest.EquipmentCount;
 
               if (buildEnterpriseRequest.DepositId == Guid.Empty)
-                  return Results.BadRequest("Некорректный ID пришёл с клиента");
+                  return Results.BadRequest("Invalid ID.");
 
               if (!game.ConstructionSystem.TryBuildEnterprise(buildEnterpriseRequest.EquipmentCount,
                 buildEnterpriseRequest.Employees, totalCost))
                   return Results.BadRequest(
-                "Не удалось создать предприятие, строка 50 в файле ConstructionEndpoints");
+                "Could not build the facility.");
 
               game.Corporation.Spend(totalCost);
 
               var enterprise = game.ConstructionSystem.BuildEnterprise(construction.Name,
             buildEnterpriseRequest.EquipmentCount,
             buildEnterpriseRequest.Employees, totalCost, construction.Category,
-            сonstruction, null, false,
+            selectedConstruction, null, false,
             recipe,
             equipment,
             deposit, warehouse);

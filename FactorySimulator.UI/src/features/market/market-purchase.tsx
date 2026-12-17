@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, useParams } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import { resourceImages } from "../../data/resourcesImages.ts";
-import { formatNumber } from "../../utils/common-fn.ts";
+import { formatNumber, formatUnits } from "../../utils/common-fn.ts";
 import api from "../../utils/api.ts";
 import { updateCurrentWarehouseStocks } from "../../store/slices/corporation-slice.ts";
 import axios from "axios";
@@ -50,7 +50,7 @@ export default function MarketPurchase() {
             style={{ minWidth: 0 }}
         >
             <div className="container-fluid px-0 pb-4">
-                <h1 className="h3 mb-4">Покупка ресурса</h1>
+                <h1 className="h3 mb-4">Buy a resource</h1>
 
                 <div className="card w-100">
                     <div className="card-body p-4">
@@ -77,16 +77,16 @@ export default function MarketPurchase() {
 
                         <div className="d-flex justify-content-between align-items-center mb-4">
                             <span className="text-body-secondary">
-                                Цена за единицу
+                                Unit price
                             </span>
                             <span className="fw-semibold fs-5">
-                                {formatNumber(resource.basePrice)} ₽
+                                ${formatNumber(resource.basePrice)}
                             </span>
                         </div>
 
                         <div className="mb-4">
                             <label htmlFor="warehouse" className="form-label">
-                                Склад назначения
+                                Destination warehouse
                             </label>
 
                             <select
@@ -96,7 +96,7 @@ export default function MarketPurchase() {
                                 onChange={(e) => setWarehouse(e.target.value)}
                             >
                                 <option value="" disabled>
-                                    Выберите склад
+                                    Select a warehouse
                                 </option>
 
                                 {warehouses.map((warehouse) => (
@@ -113,7 +113,7 @@ export default function MarketPurchase() {
                                     <div className="row g-3">
                                         <div className="col-md-4">
                                             <div className="text-body-secondary small mb-1">
-                                                Общая вместимость
+                                                Total capacity
                                             </div>
                                             <div className="fw-semibold">
                                                 {warehouse}
@@ -122,26 +122,26 @@ export default function MarketPurchase() {
 
                                         <div className="col-md-4">
                                             <div className="text-body-secondary small mb-1">
-                                                Занято
+                                                Used
                                             </div>
                                             <div className="fw-semibold">
-                                                6 500 ед.
+                                                6,500 units
                                             </div>
                                         </div>
 
                                         <div className="col-md-4">
                                             <div className="text-body-secondary small mb-1">
-                                                Свободно
+                                                Free
                                             </div>
                                             <div className="fw-semibold text-success-emphasis">
-                                                3 500 ед.
+                                                3,500 units
                                             </div>
                                         </div>
                                     </div>
 
                                     <div className="d-flex justify-content-between small mt-3 mb-2">
                                         <span className="text-body-secondary">
-                                            Заполненность склада
+                                            Warehouse usage
                                         </span>
                                         <span>65%</span>
                                     </div>
@@ -160,10 +160,10 @@ export default function MarketPurchase() {
 
                                     <div className="d-flex justify-content-between align-items-center">
                                         <span className="text-body-secondary">
-                                            Выбранного ресурса на складе
+                                            Selected resource in stock
                                         </span>
                                         <span className="fw-semibold">
-                                            1 250 ед.
+                                            1,250 units
                                         </span>
                                     </div>
                                 </div>
@@ -172,7 +172,7 @@ export default function MarketPurchase() {
 
                         <div className="mb-4">
                             <label htmlFor="amount" className="form-label">
-                                Количество
+                                Quantity
                             </label>
 
                             <div className="input-group">
@@ -226,27 +226,26 @@ export default function MarketPurchase() {
                         <div className="bg-body-secondary rounded p-3">
                             <div className="d-flex justify-content-between mb-2">
                                 <span className="text-body-secondary">
-                                    Количество
+                                    Quantity
                                 </span>
-                                <span>{formatNumber(amount)} ед.</span>
+                                <span>{formatUnits(amount)}</span>
                             </div>
 
                             <div className="d-flex justify-content-between mb-2">
                                 <span className="text-body-secondary">
-                                    Цена за единицу
+                                    Unit price
                                 </span>
                                 <span>
-                                    {formatNumber(resource.basePrice)} ₽
+                                    ${formatNumber(resource.basePrice)}
                                 </span>
                             </div>
 
                             <hr />
 
                             <div className="d-flex justify-content-between align-items-center">
-                                <span className="fw-semibold fs-5">Итого</span>
+                                <span className="fw-semibold fs-5">Total</span>
                                 <span className="fw-bold fs-4 text-success-emphasis">
-                                    {formatNumber(resource.basePrice * amount)}{" "}
-                                    ₽
+                                    ${formatNumber(resource.basePrice * amount)}
                                 </span>
                             </div>
                         </div>
@@ -257,7 +256,7 @@ export default function MarketPurchase() {
                             to="/market"
                             className="btn btn-outline-secondary"
                         >
-                            Отмена
+                            Cancel
                         </NavLink>
 
                         <button
@@ -282,8 +281,8 @@ export default function MarketPurchase() {
                                             setShowPowerAlert(true);
 
                                             setTextAndTitlePowerAlert({
-                                                title: "Не достаточно денег",
-                                                text: `Для покупки требуется ${formatNumber(amount * resource.basePrice)} ₽. У вас ${formatNumber(balance)} ₽.`,
+                                                title: "Insufficient funds",
+                                                text: `This purchase costs $${formatNumber(amount * resource.basePrice)}. Your balance is $${formatNumber(balance)}.`,
                                             });
                                         }
                                     });
@@ -292,7 +291,7 @@ export default function MarketPurchase() {
                             className="btn btn-success px-4"
                         >
                             <i className="bi bi-cart-plus me-2" />
-                            Купить
+                            Buy
                         </button>
                     </div>
                 </div>

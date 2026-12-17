@@ -90,7 +90,7 @@ export default function ConfirmConstructionModal({
                     }
                 })
                 .catch(() => {
-                    // Ошибка уже выведена в консоль глобальным интерцептором
+                    // The global interceptor already logged the error.
                 });
         }
     };
@@ -108,7 +108,7 @@ export default function ConfirmConstructionModal({
                 <div className="modal-content">
                     <div className="modal-header">
                         <h1 className="modal-title fs-5" id="exampleModalLabel">
-                            Подтверждение строительства
+                            Confirm construction
                         </h1>
                         <button
                             type="button"
@@ -118,17 +118,17 @@ export default function ConfirmConstructionModal({
                         ></button>
                     </div>
                     <div className="modal-body">
-                        <div>Рецепт: {recipe.name}</div>
-                        <div>Количество сотрудников: {employees}</div>
-                        <div>Количество оборудования: {equipmentCount}</div>
+                        <div>Recipe: {recipe.name}</div>
+                        <div>Employees: {employees}</div>
+                        <div>Machines: {equipmentCount}</div>
                         <div>
-                            Ежемесячное содержание предприятия:{" "}
-                            {formatNumber(maintenance)} ₽/месяц
+                            Monthly operating cost:{" "}
+                            ${formatNumber(maintenance)}/month
                         </div>
-                        <div>Энергопотребление: {powerConsumption} кВт</div>
-                        <div>Производительность: {production} шт/ч</div>
+                        <div>Power consumption: {powerConsumption} kW</div>
+                        <div>Output: {production} units/h</div>
                         <div>
-                            Итоговая стоимость: {formatNumber(totalCost)} ₽
+                            Total cost: ${formatNumber(totalCost)}
                         </div>
                     </div>
                     <div className="modal-footer">
@@ -137,14 +137,14 @@ export default function ConfirmConstructionModal({
                             className="btn btn-secondary"
                             data-bs-dismiss="modal"
                         >
-                            Отменить
+                            Cancel
                         </button>
                         <button
                             onClick={buildEnterprise}
                             type="submit"
                             className="btn btn-primary"
                         >
-                            Начать строительство
+                            Start construction
                         </button>
                     </div>
                 </div>

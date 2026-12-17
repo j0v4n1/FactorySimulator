@@ -8,7 +8,7 @@ export default function WarehousesListPage() {
   );
   const warehousesList = warehouses
     .toSorted((a, b) => {
-      return a.name.localeCompare(b.name, "ru", { numeric: true });
+      return a.name.localeCompare(b.name, "en", { numeric: true });
     })
     .map((warehouse) => {
       return <WarehouseCard key={warehouse.id} warehouse={warehouse} />;
@@ -16,7 +16,7 @@ export default function WarehousesListPage() {
 
   return (
     <div className="warehouse__warehouse-list mt-3 mb-3">
-      <h2>Мои склады</h2>
+      <h2>My warehouses</h2>
       {warehousesList}
     </div>
   );
