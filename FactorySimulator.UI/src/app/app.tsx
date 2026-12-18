@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createConnection } from "../services/signalR.ts";
-import { useAppDispatch } from "../store/hook.ts";
+import { useAppDispatch, useAppSelector } from "../store/hook.ts";
 import Header from "./layout/header.tsx";
 import Main from "./layout/main.tsx";
 import {
@@ -18,6 +18,9 @@ import {
   fetchLogisticsPositions,
   fetchLogisticsRoutes,
 } from "../store/slices/logistics-slice.ts";
+import AlertDismissible from "../shared/ui/alert-dismissible.tsx";
+import { closeAlert } from "../store/slices/ui-slice.ts";
+import AppModal from "../shared/ui/app-modal.tsx";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -25,6 +28,11 @@ function App() {
   const [startupStatus, setStartupStatus] = useState<
     "loading" | "ready" | "failed"
   >("loading");
+
+  const { textAndTitleAlert: textAndTitlePowerAlert, showAlert } =
+    useAppSelector((state) => state.uiSlice.alert);
+
+  const { showModal } = useAppSelector((state) => state.uiSlice.modal);
 
   useEffect(() => {
     let active = true;
@@ -121,6 +129,15 @@ function App() {
 
   return (
     <div>
+      {showAlert && (
+        <AlertDismissible
+          title={textAndTitlePowerAlert.title}
+          text={textAndTitlePowerAlert.text}
+          show={showAlert}
+          onClose={() => dispatch(closeAlert())}
+        />
+      )}
+      {showModal && <AppModal />}
       <Header />
       <Main />
     </div>

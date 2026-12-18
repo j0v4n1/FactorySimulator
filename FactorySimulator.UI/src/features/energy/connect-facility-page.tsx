@@ -12,7 +12,7 @@ import { setFacilityConnection } from "../../store/slices/corporation-slice.ts";
 import { FacilityStatus } from "../../types/types.ts";
 import AlertDismissible from "../../shared/ui/alert-dismissible.tsx";
 import { useState } from "react";
-import axios from "axios";
+import axios, { AxiosError } from "axios";
 
 export default function ConnectFacilityPage() {
   const { id } = useParams();
@@ -37,6 +37,10 @@ export default function ConnectFacilityPage() {
   );
 
   const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
+  const [textAndTitlePowerAlert, setTextAndTitlePowerAlert] = useState<{
+    text: string;
+    title: string;
+  }>({ text: "", title: "" });
 
   if (currentEnergyStation === undefined || currentConstruction === undefined) {
     return <p>No power plants available</p>;
@@ -51,6 +55,36 @@ export default function ConnectFacilityPage() {
       energyStationId,
     });
     return res.data;
+  };
+
+  const errorConnectionHandler = (err: AxiosError) => {
+    if (axios.isAxiosError(err) && err.response?.data === "already_connected") {
+      setShowPowerAlert(true);
+      setTextAndTitlePowerAlert({
+        title: "Facility is already connected",
+        text: "This facility is already connected to the power grid. Disconnect it before connecting it to another power plant.",
+      });
+    }
+    if (
+      axios.isAxiosError(err) &&
+      err.response?.data === "insufficient_power"
+    ) {
+      setShowPowerAlert(true);
+      setTextAndTitlePowerAlert({
+        title: "Insufficient power",
+        text: "This power plant does not have enough spare capacity to connect this facility.",
+      });
+    }
+    if (
+      axios.isAxiosError(err) &&
+      err.response?.data === "facility_is_under_construction"
+    ) {
+      setShowPowerAlert(true);
+      setTextAndTitlePowerAlert({
+        title: "Facility is under construction",
+        text: "This facility cannot be connected to the power plant until construction is complete.",
+      });
+    }
   };
 
   const totalFacilityPowerConsumption = facilities
@@ -103,18 +137,7 @@ export default function ConnectFacilityPage() {
                     );
                   })
                   .catch((err) => {
-                    if (
-                      axios.isAxiosError(err) &&
-                      err.response?.data === "already_connected"
-                    ) {
-                      setShowPowerAlert(true);
-                    }
-                    if (
-                      axios.isAxiosError(err) &&
-                      err.response?.data === "insufficient_power"
-                    ) {
-                      setShowPowerAlert(true);
-                    }
+                    errorConnectionHandler(err);
                   });
               }
             }}
@@ -130,10 +153,10 @@ export default function ConnectFacilityPage() {
     <>
       {showPowerAlert && (
         <AlertDismissible
-          title="Insufficient power"
-          text="This power plant does not have enough spare capacity to connect this facility."
+          title={textAndTitlePowerAlert.title}
+          text={textAndTitlePowerAlert.text}
           show={showPowerAlert}
-          setShow={setShowPowerAlert}
+          onClose={() => setShowPowerAlert(false)}
         />
       )}
       <Card className="w-100 me-3 mb-5">

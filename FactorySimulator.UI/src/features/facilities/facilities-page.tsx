@@ -84,9 +84,7 @@ export default function FacilitiesPage() {
               <ul className="list-group list-group-flush">
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Equipment</span>{" "}
-                  <span className="fw-bold">
-                    {facility.equipmentCount}
-                  </span>
+                  <span className="fw-bold">{facility.equipmentCount}</span>
                 </li>
                 <li className="list-group-item d-flex justify-content-between">
                   <span>Employees</span>{" "}
@@ -140,11 +138,9 @@ export default function FacilitiesPage() {
     return facility.status === FacilityStatus.NoResources;
   });
 
-  const awaitingPowerConnectionFacilities = facilities.filter(
-    (facility) => {
-      return facility.status === FacilityStatus.AwaitingPowerConnection;
-    },
-  );
+  const awaitingPowerConnectionFacilities = facilities.filter((facility) => {
+    return facility.status === FacilityStatus.AwaitingPowerConnection;
+  });
 
   const tabs = [
     { id: "all", label: "All facilities", facilities },
@@ -173,9 +169,7 @@ export default function FacilitiesPage() {
   ];
 
   const currentTab = tabs.find((tab) => tab.id === activeTab);
-  const displayedFacilities = currentTab
-    ? currentTab.facilities
-    : facilities;
+  const displayedFacilities = currentTab ? currentTab.facilities : facilities;
 
   const buttons = tabs.map((tab) => {
     return (
@@ -231,7 +225,7 @@ export default function FacilitiesPage() {
           title="Route still connected"
           text="Remove all routes connected to this facility before deleting it."
           show={showPowerAlert}
-          setShow={setShowPowerAlert}
+          onClose={() => setShowPowerAlert(false)}
         />
       )}
       <div className="wrapper">

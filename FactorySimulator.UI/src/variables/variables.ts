@@ -3,8 +3,8 @@ export const warehouseTypeLabels: Record<string, string> = {
   rent: "Rented",
 };
 
-export const warehouseSizeLabels: Record<string, string> = {
-  small: "small warehouse",
-  medium: "medium warehouse",
-  large: "large warehouse",
+export const warehouseSizeLabels: Record<number, string> = {
+  0: "Small warehouse",
+  1: "Medium warehouse",
+  2: "Large warehouse",
 };

@@ -19,15 +19,16 @@ import {
   closeModal,
   openModal,
 } from "../../store/slices/ui-slice.ts";
-import AppModal from "../../shared/ui/app-modal.tsx";
-import ConfirmAddWarehouse from "./confirm-add-warehouse.tsx";
 import { useSearchParams } from "react-router";
+import { warehouseSizeLabels } from "../../variables/variables.ts";
+import { formatNumber, formatUnits } from "../../utils/common-fn.ts";
 
 export default function AddWarehouseForm() {
   const [activeKey, setActiveKey] = useState<string | null>("0");
   const [currentWarehouse, setCurrentWarehouse] = useState<string | null>(null);
-  const [distanceFromFacility, setDistanceFromFacility] =
-    useState<Distance>(Distance.Near);
+  const [distanceFromFacility, setDistanceFromFacility] = useState<Distance>(
+    Distance.Near,
+  );
   const [currentWarehouseType, setCurrentWarehouseType] = useState<
     "rent" | "owned"
   >("rent");
@@ -91,6 +92,25 @@ export default function AddWarehouseForm() {
     } catch {
       // The global interceptor already logged the error.
     }
+  };
+
+  const openModalHandler = () => {
+    if (!selectedWarehouse) return;
+    dispatch(
+      openModal({
+        size: "sm",
+        title: "Confirm details",
+        text: `Warehouse type: ${currentWarehouseType === "rent" ? "Rented" : "Owned"}
+              Size: ${warehouseSizeLabels[selectedWarehouse.size]}
+              Capacity: ${formatUnits(selectedWarehouse.capacity)}
+              ${
+                currentWarehouseType === "rent"
+                  ? `Rent: $${formatNumber(calculatedRent)}/month`
+                  : `Cost: $${formatNumber(selectedWarehouse.buildPrice!)}`
+              }`,
+        confirmAction: buildOrRentWarehouse,
+      }),
+    );
   };
 
   const warehousesCards = (warehouses: WarehouseType[]) =>
@@ -170,14 +190,14 @@ export default function AddWarehouseForm() {
         <>
           <Form.Label className="mt-5 w-100">
             <div className="d-flex justify-content-between">
-              Distance from the facility:{" "}
-              {distanceLabels[distanceFromFacility]}
+              Distance from the facility: {distanceLabels[distanceFromFacility]}
               <div>
                 Total:{" "}
                 {selectedWarehouse?.type === WarehouseTypeEnum.Rent
                   ? "$" + calculatedRent.toLocaleString("en-US") + "/month"
                   : selectedWarehouse?.type === WarehouseTypeEnum.Owned
-                    ? "$" + selectedWarehouse?.buildPrice!.toLocaleString("en-US")
+                    ? "$" +
+                      selectedWarehouse?.buildPrice!.toLocaleString("en-US")
                     : ""}
               </div>
             </div>
@@ -196,36 +216,13 @@ export default function AddWarehouseForm() {
         </>
       ) : null}
       <Button
-        onClick={() => {
-          dispatch(
-            openModal({
-              size: "sm",
-              title: "Confirm details",
-            }),
-          );
-        }}
+        onClick={openModalHandler}
         className="w-100 mt-3"
         disabled={currentWarehouse === null}
         size="sm"
       >
         {currentWarehouseType === "rent" ? "Rent" : "Build"}
       </Button>
-      {selectedWarehouse && (
-        <AppModal confirmAction={buildOrRentWarehouse}>
-          <ConfirmAddWarehouse
-            type={selectedWarehouse.type}
-            size={selectedWarehouse.size}
-            capacity={selectedWarehouse.capacity}
-            rentPrice={
-              selectedWarehouse.type === WarehouseTypeEnum.Rent
-                ? selectedWarehouse.rentPrice *
-                  distancePrice[distanceFromFacility]
-                : null
-            }
-            buildPrice={selectedWarehouse.buildPrice}
-          />
-        </AppModal>
-      )}
     </div>
   );
 }

@@ -176,7 +176,7 @@ const corporationSlice = createSlice({
             amount: action.payload.amount,
           });
         } else {
-          item.amount = action.payload.amount;
+          item.amount += action.payload.amount;
         }
       }
     },

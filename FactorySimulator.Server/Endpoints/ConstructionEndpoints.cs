@@ -7,8 +7,6 @@ using FactorySimulator.Server.Hubs;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
-// using FactorySimulator.Core.Entities;
-
 namespace FactorySimulator.Server.Endpoints;
 
 public static class ConstructionEndpoints
@@ -122,53 +120,52 @@ public static class ConstructionEndpoints
 
               _ = Task.Run(async () =>
           {
-                try
-                {
-                    await Task.Delay(60000);
+              try
+              {
+                  await Task.Delay(60000);
 
-                    var facilityObject = game.Corporation.Facilities.FirstOrDefault(e => e.Id == facilityId);
+                  var facilityObject = game.Corporation.Facilities.FirstOrDefault(e => e.Id == facilityId);
 
-                    if (facilityObject == null) return;
+                  if (facilityObject == null) return;
 
-                    var facilityStatus = facilityObject.Category == ConstructionCategory.Energy ? FacilityStatus.Operational : FacilityStatus.AwaitingPowerConnection;
+                  var facilityStatus = facilityObject.Category == ConstructionCategory.Energy ? FacilityStatus.Operational : FacilityStatus.AwaitingPowerConnection;
 
-                    var canChangeStatus =
-                  game.Corporation.TryChangeFacilityStatus(facilityStatus, facilityId);
-                    if (!canChangeStatus) return;
+                  var canChangeStatus = game.Corporation.TryChangeFacilityStatus(facilityStatus, facilityId);
+                  if (!canChangeStatus) return;
 
-                    using var scope = scopeFactory.CreateScope();
+                  using var scope = scopeFactory.CreateScope();
 
-                    var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                  var scopedDb = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-                    var scopedFacilityModel = await scopedDb.Facilities.FirstOrDefaultAsync(e => e.Id == facilityId);
+                  var scopedFacilityModel = await scopedDb.Facilities.FirstOrDefaultAsync(e => e.Id == facilityId);
 
-                    if (scopedFacilityModel is null) return;
+                  if (scopedFacilityModel is null) return;
 
-                    if (scopedFacilityModel.Category == ConstructionCategory.Energy)
-                    {
-                        scopedFacilityModel.Status = FacilityStatus.Operational;
-                    }
-                    else
-                    {
-                        scopedFacilityModel.Status = FacilityStatus.AwaitingPowerConnection;
-                    }
+                  if (scopedFacilityModel.Category == ConstructionCategory.Energy)
+                  {
+                      scopedFacilityModel.Status = FacilityStatus.Operational;
+                  }
+                  else
+                  {
+                      scopedFacilityModel.Status = FacilityStatus.AwaitingPowerConnection;
+                  }
 
-                    await scopedDb.SaveChangesAsync();
+                  await scopedDb.SaveChangesAsync();
 
-                    await hubContext.Clients.All.SendAsync("FacilityStatusUpdated", new[]
-                {
+                  await hubContext.Clients.All.SendAsync("FacilityStatusUpdated", new[]
+              {
               new
             {
               id = facilityObject.Id,
               status = facilityObject.Status
             }
                 });
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[BackgroundTask Error]: {ex.Message}");
-                }
-            });
+              }
+              catch (Exception ex)
+              {
+                  Console.WriteLine($"[BackgroundTask Error]: {ex.Message}");
+              }
+          });
 
               return Results.Ok(facility);
           });

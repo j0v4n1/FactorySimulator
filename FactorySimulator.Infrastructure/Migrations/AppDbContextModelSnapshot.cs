@@ -18,10 +18,34 @@ namespace FactorySimulator.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.AutoSellOrderModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<int>("AmountPerSecond")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("ResourceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AutoSellOrder");
+                });
 
             modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.ConstructionModel", b =>
                 {
@@ -110,6 +134,38 @@ namespace FactorySimulator.Infrastructure.Migrations
                     b.ToTable("Deposits");
                 });
 
+            modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.EquipmentModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("PowerConsumption")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductionPerSecond")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ReducedProductionPerSecond")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasColumnType("numeric");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Equipments");
+                });
+
             modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.FacilityModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -163,38 +219,6 @@ namespace FactorySimulator.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Facilities");
-                });
-
-            modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.EquipmentModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasDefaultValueSql("gen_random_uuid()");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("PowerConsumption")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ProductionPerSecond")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ReducedProductionPerSecond")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("UnitCost")
-                        .HasColumnType("numeric");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Equipments");
                 });
 
             modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.LogisticsNodePositionModel", b =>

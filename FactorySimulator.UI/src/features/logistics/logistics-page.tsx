@@ -69,7 +69,12 @@ export default function LogisticsPage() {
         label: ReactNode;
         equipmentCount: number;
       }
-    | { nodeType: NodeType.Warehouse; name: string; label: ReactNode; capacity: number }
+    | {
+        nodeType: NodeType.Warehouse;
+        name: string;
+        label: ReactNode;
+        capacity: number;
+      }
   >;
 
   const makeRow = (row: LogisticsRow, y: number): LogisticsNode[] => {
@@ -262,7 +267,7 @@ export default function LogisticsPage() {
           title={textAndTitlePowerAlert.title}
           text={textAndTitlePowerAlert.text}
           show={showPowerAlert}
-          setShow={setShowPowerAlert}
+          onClose={() => setShowPowerAlert(false)}
         />
       )}
       <div style={{ height: "calc(100dvh - 70px)", width: "100%" }}>
@@ -400,9 +405,7 @@ export default function LogisticsPage() {
               >
                 Connect
               </Button>
-              <Button onClick={() => setPendingConnection(null)}>
-                Cancel
-              </Button>
+              <Button onClick={() => setPendingConnection(null)}>Cancel</Button>
             </div>
           </Modal.Body>
         </Modal>

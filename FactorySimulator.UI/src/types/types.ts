@@ -165,9 +165,19 @@ export type Equipment = {
 
 export type ModalState = {
   isLoading: boolean;
-  show: boolean;
+  showModal: boolean;
   size?: "sm" | "lg" | "xl";
   title: string;
+  text: string;
+  confirmAction?: (() => void | Promise<void>) | null;
+};
+
+export type AlertState = {
+  showAlert: boolean;
+  textAndTitleAlert: {
+    text: string;
+    title: string;
+  };
 };
 
 export type Deposit = {

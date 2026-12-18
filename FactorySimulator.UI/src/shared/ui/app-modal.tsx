@@ -1,20 +1,14 @@
-﻿import { Modal } from "react-bootstrap";
+import { Modal } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
 import { useAppDispatch, useAppSelector } from "../../store/hook.ts";
 import {
   changeStatusIsLoading,
   closeModal,
 } from "../../store/slices/ui-slice.ts";
-import type { ReactNode } from "react";
 
-interface AppModalProps {
-  children: ReactNode;
-  confirmAction?: () => void;
-}
-export default function AppModal({ children, confirmAction }: AppModalProps) {
-  const { title, show, size, isLoading } = useAppSelector(
-    (state) => state.uiSlice.modal,
-  );
+export default function AppModal() {
+  const { title, showModal, size, isLoading, text, confirmAction } =
+    useAppSelector((state) => state.uiSlice.modal);
   const dispatch = useAppDispatch();
   const handleClose = () => {
     dispatch(closeModal());
@@ -23,7 +17,7 @@ export default function AppModal({ children, confirmAction }: AppModalProps) {
   return (
     <Modal
       onExited={() => dispatch(changeStatusIsLoading(false))}
-      show={show}
+      show={showModal}
       onHide={handleClose}
       size={size}
       centered
@@ -31,7 +25,7 @@ export default function AppModal({ children, confirmAction }: AppModalProps) {
       <Modal.Header closeButton>
         <Modal.Title>{title}</Modal.Title>
       </Modal.Header>
-      <Modal.Body>{children}</Modal.Body>
+      <Modal.Body style={{ whiteSpace: "pre-line" }}>{text}</Modal.Body>
       <Modal.Footer>
         <Button variant="secondary" onClick={handleClose}>
           Close
@@ -40,7 +34,9 @@ export default function AppModal({ children, confirmAction }: AppModalProps) {
           <Button
             disabled={isLoading}
             variant="secondary"
-            onClick={confirmAction}
+            onClick={() => {
+              dispatch(confirmAction);
+            }}
           >
             Confirm
           </Button>

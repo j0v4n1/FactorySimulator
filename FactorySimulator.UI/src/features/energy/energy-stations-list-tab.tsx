@@ -156,7 +156,7 @@ export default function EnergyStationsListTab({
           title="Route still connected"
           text="Remove all routes connected to this power plant before deleting it."
           show={showPowerAlert}
-          setShow={setShowPowerAlert}
+          onClose={() => setShowPowerAlert(false)}
         />
       )}
       <Modal

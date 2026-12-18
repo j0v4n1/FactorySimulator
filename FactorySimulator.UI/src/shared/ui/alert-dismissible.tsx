@@ -1,25 +1,19 @@
 import Modal from "react-bootstrap/Modal";
-import type { Dispatch, SetStateAction } from "react";
-
 type AlertDismissibleProps = {
   show: boolean;
-  setShow: Dispatch<SetStateAction<boolean>>;
+  onClose: () => void;
   title: string;
   text: string;
 };
 
 export default function AlertDismissible({
   show,
-  setShow,
+  onClose,
   title,
   text,
 }: AlertDismissibleProps) {
   return (
-    <Modal
-      show={show}
-      onHide={() => setShow(false)}
-      aria-label="Insufficient power"
-    >
+    <Modal show={show} onHide={onClose} aria-label="Insufficient power">
       <Modal.Header closeButton>
         <Modal.Title className="text-danger">{title}</Modal.Title>
       </Modal.Header>
