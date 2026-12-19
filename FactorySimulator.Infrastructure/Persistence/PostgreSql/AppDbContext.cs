@@ -15,7 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   public DbSet<DepositModel> Deposits { get; set; }
   public DbSet<LogisticsRouteModel> LogisticsRoutes { get; set; }
   public DbSet<LogisticsNodePositionModel> LogisticsNodePositions { get; set; }
-  public DbSet<AutoSellOrderModel> AutoSellOrder { get; set; }
+  public DbSet<AutoSellOrderModel> AutoSellOrders { get; set; }
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {

@@ -1,4 +1,4 @@
-using FactorySimulator.Core.Entities;
+﻿using FactorySimulator.Core.Entities;
 using FactorySimulator.Core.Enum;
 
 namespace FactorySimulator.Core.Systems;
@@ -9,8 +9,6 @@ public class LogisticsSystem(Corporation corporation)
 
   public void Tick()
   {
-    // Power is resolved first. A stable order also keeps shared stock allocation
-    // independent of the order in which PostgreSQL returned the rows.
     foreach (var facility in corporation.Facilities
       .OrderByDescending(f => f.Category == ConstructionCategory.Energy)
       .ThenBy(f => f.Id))
@@ -97,8 +95,6 @@ public class LogisticsSystem(Corporation corporation)
     var targets = isPowerPlant ? [] : OutputWarehouses(facility, recipe.OutputResource);
     if (!isPowerPlant && targets.Count == 0) return FacilityStatus.NoRoutes;
 
-    // Reserve each resource at most once per source, even with repeated recipe
-    // lines or legacy duplicate routes. No inventory is changed during planning.
     var inputs = recipe.Inputs.GroupBy(i => i.Resource.Id)
       .Select(group => new ResourceAmount(group.First().Resource, group.Sum(i => i.Amount)))
       .ToList();
@@ -120,7 +116,7 @@ public class LogisticsSystem(Corporation corporation)
       if (total <= 0 || (isPowerPlant && total < input.Amount * facility.EquipmentCount))
         return FacilityStatus.NoResources;
       totals[input.Resource.Id] = total;
-      // Multiply before dividing to avoid rounding an intermediate cycle count.
+
       if (!isPowerPlant && total < input.Amount * facility.EquipmentCount)
         production = Math.Min(production, total * rate / input.Amount);
     }
@@ -159,7 +155,7 @@ public class LogisticsSystem(Corporation corporation)
   private static List<Transfer> PlanDeliveries(List<Warehouse> targets, Resource output, decimal production)
   {
     targets.RemoveAll(w => w.TotalRemainingCapacity() <= 0);
-    // Preserve the existing rule: redistribute whole shares if a target cannot fit its share.
+
     while (targets.Count > 0)
     {
       var share = production / targets.Count;
@@ -174,8 +170,6 @@ public class LogisticsSystem(Corporation corporation)
 
   private static FacilityStatus ApplyTransfers(List<Transfer> deductions, List<Transfer> deliveries)
   {
-    // The game loop owns the state for this entire tick. Save the original values
-    // so a rejected transfer also rolls back the flow counters and any new item.
     var before = deductions.Concat(deliveries).Select(t =>
     {
       var item = t.Warehouse.Items.Find(i => i.Resource.Id == t.Resource.Id);

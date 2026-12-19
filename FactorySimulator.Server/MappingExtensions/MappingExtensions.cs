@@ -222,4 +222,13 @@ public static class MappingExtensions
 
     return new WarehouseToFacilityRoute(routeId, warehouse, facility, routeResources);
   }
+
+  public static AutoSellOrder ToDomainAutoSellOrder(this AutoSellOrderModel autoSellOrderModel, IEnumerable<Warehouse> warehouses, IEnumerable<Resource> resources)
+  {
+    var warehouse = warehouses.First(w => w.Id == autoSellOrderModel.WarehouseId);
+
+    var resource = resources.First(r => r.Id == autoSellOrderModel.ResourceId);
+
+    return new AutoSellOrder(warehouse, resource, autoSellOrderModel.AmountPerSecond, autoSellOrderModel.IsActive);
+  }
 }

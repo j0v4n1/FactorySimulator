@@ -78,7 +78,7 @@ public class MarketEndpoints
         IsActive = true
       };
 
-      await db.AutoSellOrder.AddAsync(autoSellOrderModel);
+      await db.AutoSellOrders.AddAsync(autoSellOrderModel);
       await db.SaveChangesAsync();
 
       return Results.Ok(new

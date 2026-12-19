@@ -44,7 +44,7 @@ namespace FactorySimulator.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("AutoSellOrder");
+                    b.ToTable("AutoSellOrders");
                 });
 
             modelBuilder.Entity("FactorySimulator.Infrastructure.Persistence.PostgreSql.Models.ConstructionModel", b =>
