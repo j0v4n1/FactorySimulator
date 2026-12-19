@@ -83,7 +83,7 @@ public class GameInitializer(
             var route = routeModel.ToFacilityToWarehouseRoute(facilities, warehouses, resources);
             if (route is null)
             {
-                Console.WriteLine(routeModel);
+                Console.WriteLine($"Inactive logistics route {routeModel.Id}: missing endpoint or incompatible resources.");
                 continue;
             }
 
@@ -98,7 +98,7 @@ public class GameInitializer(
             var route = routeModel.ToWarehouseToFacilityRoute(facilities, warehouses, resources);
             if (route is null)
             {
-                Console.WriteLine(routeModel);
+                Console.WriteLine($"Inactive logistics route {routeModel.Id}: missing endpoint or incompatible resources.");
                 continue;
             }
 

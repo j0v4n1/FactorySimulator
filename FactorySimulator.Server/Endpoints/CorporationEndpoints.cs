@@ -27,7 +27,7 @@ public static class CorporationEndpoints
     return energyStation.EquipmentCount * energyStation.Equipment.ProductionPerSecond * 1000;
   }
 
-  public static void MapEndpoints(WebApplication app)
+  public static void MapEndpoints(IEndpointRouteBuilder app)
   {
     app.MapGet("/api/corporation", (Game game) =>
     {
@@ -61,7 +61,7 @@ public static class CorporationEndpoints
         w.Distance,
         w.RentPrice,
         w.BuildPrice,
-        w.Items
+        Items = w.Items.Select(i => new { i.Resource, i.Amount }).ToArray()
       }).ToList();
 
       return Results.Ok(new

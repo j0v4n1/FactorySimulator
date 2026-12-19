@@ -4,7 +4,7 @@ namespace FactorySimulator.Server.Endpoints;
 
 public class GameEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
+    public static void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapGet("/api/game", (Game game) =>
         {
@@ -33,7 +33,7 @@ public class GameEndpoints
                   d.IsLeased,
                   FacilityId = d.Facility?.Id
               };
-          });
+          }).ToArray();
             return Results.Ok(new
             {
                 recipes,

@@ -9,9 +9,12 @@ public class GameLoop : BackgroundService
   private readonly Game _game;
   private readonly IHubContext<GameHub> _hubContext;
 
-  public GameLoop(Game game, IHubContext<GameHub> hubContext)
+  private readonly GameAccess _access;
+
+  public GameLoop(Game game, IHubContext<GameHub> hubContext, GameAccess access)
   {
     _game = game;
+    _access = access;
     _hubContext = hubContext;
   }
 
@@ -21,30 +24,29 @@ public class GameLoop : BackgroundService
 
     while (await timer.WaitForNextTickAsync(stoppingToken))
     {
-      if (!_game.IsStarted) continue;
-      _game.Tick();
+      object warehouseStocks, facilityStatuses, depositRemainingReserves;
+      using (await _access.EnterAsync(stoppingToken))
+      {
+        if (!_game.IsStarted) continue;
+        _game.Tick();
 
-      var warehouseStocks = _game.Corporation.Warehouses
-          .Select(warehouse => new
+        var corporation = _game.Corporation;
+        warehouseStocks = corporation.Warehouses.Select(warehouse => new
+        {
+          warehouse.Id,
+          Items = warehouse.Items.Select(item => new
           {
-            warehouse.Id,
-            Items = warehouse.Items
-                  .Select(item => new { item.Resource, item.Amount })
-                  .ToArray()
-          })
-          .ToArray();
+            item.Resource, item.Amount, item.Incoming, item.Outgoing
+          }).ToArray()
+        }).ToArray();
 
-      var facilityStatuses = _game.Corporation.Facilities.Select(facility => new
-      {
-        facility.Id,
-        facility.Status
-      });
+        // Capture first so purchases made between ticks are counted exactly once.
+        foreach (var warehouse in corporation.Warehouses)
+          warehouse.ResetWarehouseCounters();
 
-      var depositRemainingReserves = _game.Corporation.Deposits.Select(deposit => new
-      {
-        deposit.Id,
-        deposit.RemainingReserves
-      });
+        facilityStatuses = corporation.Facilities.Select(f => new { f.Id, f.Status }).ToArray();
+        depositRemainingReserves = corporation.Deposits.Select(d => new { d.Id, d.RemainingReserves }).ToArray();
+      }
 
       await _hubContext.Clients.All.SendAsync("FacilityStatusUpdated", facilityStatuses, stoppingToken);
 

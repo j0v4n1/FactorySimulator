@@ -10,7 +10,7 @@ namespace FactorySimulator.Server.Endpoints;
 
 public static class WarehouseEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
+    public static void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapPost("api/warehouses/build", async (AppDbContext db, BuildWarehouseRequest buildWarehouseRequest,
           Game game,
@@ -20,7 +20,7 @@ public static class WarehouseEndpoints
 
             var warehouse = warehouseTypes.FirstOrDefault(wm => wm.Id == buildWarehouseRequest.Id);
 
-            if (warehouse is null) return Results.BadRequest();
+            if (warehouse is null || !Enum.IsDefined(buildWarehouseRequest.Distance)) return Results.BadRequest();
 
             var multiplier = buildWarehouseRequest.Distance switch
             {

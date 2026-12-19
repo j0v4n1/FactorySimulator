@@ -124,6 +124,8 @@ export interface OwnedWarehouseType extends BaseWarehouseType {
 export type WarehouseType = RentWarehouseType | OwnedWarehouseType;
 
 export type Item = {
+  incoming?: number;
+  outgoing?: number;
   resource: Resource;
   amount: number;
 };
@@ -206,6 +208,7 @@ export type GameData = {
 };
 
 export type LogisticsRoute = {
+  isActive?: boolean;
   id: string;
   sourceId: string;
   sourceType: NodeType;

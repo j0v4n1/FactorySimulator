@@ -17,6 +17,7 @@ import { Form, Modal } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
 import api from "../../utils/api.ts";
 import {
+  ConstructionCategory,
   type Facility,
   type LogisticsRoute,
   NodeType,
@@ -56,6 +57,7 @@ export default function LogisticsPage() {
       id: lr.id,
       source: lr.sourceId,
       target: lr.targetId,
+      label: lr.isActive === false ? "Inactive" : undefined,
     };
   });
 
@@ -165,6 +167,7 @@ export default function LogisticsPage() {
   const [pendingConnection, setPendingConnection] = useState<Connection | null>(
     null,
   );
+  const [connecting, setConnecting] = useState(false);
   const [selectedResourceIds, setSelectedResourceIds] = useState<string[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null);
   const [showPowerAlert, setShowPowerAlert] = useState<boolean>(false);
@@ -204,13 +207,25 @@ export default function LogisticsPage() {
     (facility) => facility.id === sourceId,
   );
 
-  const availableResources = sourceWarehouse
-    ? sourceWarehouse.items
-        .filter((item) => item.amount > 0)
-        .map((item) => item.resource)
-    : sourceFacility
-      ? [sourceFacility.recipe.outputResource]
-      : [];
+  const targetFacility = [...facilities, ...energyStations].find(
+    (facility) => facility.id === pendingConnection?.target,
+  );
+  const availableResources =
+    sourceWarehouse &&
+    targetFacility &&
+    targetFacility.category !== ConstructionCategory.Extraction
+      ? sourceWarehouse.items
+          .filter(
+            (item) =>
+              item.amount > 0 &&
+              targetFacility.recipe.inputs.some(
+                (input) => input.resource.id === item.resource.id,
+              ),
+          )
+          .map((item) => item.resource)
+      : sourceFacility && !targetFacility
+        ? [sourceFacility.recipe.outputResource]
+        : [];
 
   const targetNode = nodes.find(
     (node) => node.id === pendingConnection?.target,
@@ -340,7 +355,9 @@ export default function LogisticsPage() {
           size="sm"
           centered
           show
-          onHide={() => setPendingConnection(null)}
+          onHide={() => {
+            if (!connecting) setPendingConnection(null);
+          }}
         >
           <Modal.Header closeButton>Confirm connection</Modal.Header>
           <Modal.Body className={"text-center"}>
@@ -351,6 +368,11 @@ export default function LogisticsPage() {
             <Form.Group className="mt-3 text-start">
               <Form.Label>Resources to transport</Form.Label>
 
+              {availableResources.length === 0 && (
+                <p className="text-body-secondary">
+                  No compatible resources are available for this connection.
+                </p>
+              )}
               {availableResources.map((resource) => (
                 <Form.Check
                   key={resource.id}
@@ -372,40 +394,63 @@ export default function LogisticsPage() {
             </Form.Group>
             <div className={"d-flex justify-content-around mt-3"}>
               <Button
+                disabled={connecting || selectedResourceIds.length === 0}
                 onClick={async () => {
-                  const { data } = await api.post<{
-                    newLogisticsRoute: LogisticsRoute;
-                  }>("/api/logistics/routes", {
-                    sourceId: pendingConnection.source,
-                    sourceType: sourceWarehouse
-                      ? NodeType.Warehouse
-                      : NodeType.Facility,
-                    targetId: pendingConnection.target,
-                    targetType: targetNode?.data.nodeType,
-                    resourceIds: selectedResourceIds,
-                  });
-                  setEdges((currentEdges) =>
-                    addEdge(
-                      { ...pendingConnection, id: data.newLogisticsRoute.id },
-                      currentEdges,
-                    ),
-                  );
-                  dispatch(
-                    addRoute({
-                      id: data.newLogisticsRoute.id,
-                      sourceId: data.newLogisticsRoute.sourceId,
-                      sourceType: data.newLogisticsRoute.sourceType,
-                      targetId: data.newLogisticsRoute.targetId,
-                      targetType: data.newLogisticsRoute.targetType,
-                      resourceIds: data.newLogisticsRoute.resourceIds,
-                    }),
-                  );
-                  setPendingConnection(null);
+                  setConnecting(true);
+                  try {
+                    const { data } = await api.post<{
+                      newLogisticsRoute: LogisticsRoute;
+                    }>("/api/logistics/routes", {
+                      sourceId: pendingConnection.source,
+                      sourceType: sourceWarehouse
+                        ? NodeType.Warehouse
+                        : NodeType.Facility,
+                      targetId: pendingConnection.target,
+                      targetType: targetNode?.data.nodeType,
+                      resourceIds: selectedResourceIds,
+                    });
+                    setEdges((currentEdges) =>
+                      addEdge(
+                        { ...pendingConnection, id: data.newLogisticsRoute.id },
+                        currentEdges,
+                      ),
+                    );
+                    dispatch(
+                      addRoute({
+                        id: data.newLogisticsRoute.id,
+                        sourceId: data.newLogisticsRoute.sourceId,
+                        sourceType: data.newLogisticsRoute.sourceType,
+                        targetId: data.newLogisticsRoute.targetId,
+                        targetType: data.newLogisticsRoute.targetType,
+                        resourceIds: data.newLogisticsRoute.resourceIds,
+                      }),
+                    );
+                    setPendingConnection(null);
+                  } catch (error) {
+                    setPendingConnection(null);
+                    setTextAndTitlePowerAlert({
+                      title: "Could not create route",
+                      text:
+                        axios.isAxiosError(error) &&
+                        [400, 409].includes(error.response?.status ?? 0) &&
+                        typeof error.response?.data === "string"
+                          ? error.response.data
+                          : "Check the connection and try again.",
+                    });
+                    setShowPowerAlert(true);
+                  } finally {
+                    setConnecting(false);
+                  }
                 }}
               >
                 Connect
               </Button>
-              <Button onClick={() => setPendingConnection(null)}>Cancel</Button>
+              <Button
+                disabled={connecting}
+                onClick={() => setPendingConnection(null)}
+              >
+                Cancel
+              </Button>
             </div>
           </Modal.Body>
         </Modal>

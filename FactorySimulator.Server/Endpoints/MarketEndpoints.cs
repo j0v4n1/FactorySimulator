@@ -11,7 +11,7 @@ namespace FactorySimulator.Server.Endpoints;
 
 public class MarketEndpoints
 {
-  public static void MapEndpoints(WebApplication app)
+  public static void MapEndpoints(IEndpointRouteBuilder app)
   {
     app.MapPost("api/market/purchase", async (AppDbContext db, PurchaseResourceRequest request,
         Game game,
@@ -34,9 +34,7 @@ public class MarketEndpoints
 
       if (!game.Corporation.TrySpend(totalPrice)) return Results.Conflict("not_enough_money");
 
-      warehouseObject.AddResource(resourceObject, resourceAmount);
-
-      if (!warehouseObject.IsAvailableAdding) return Results.Conflict("not_enough_space");
+      if (!warehouseObject.TryAddResource(resourceObject, resourceAmount)) return Results.Conflict("not_enough_space");
 
       game.Corporation.Spend(totalPrice);
 

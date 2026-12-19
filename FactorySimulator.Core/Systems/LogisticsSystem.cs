@@ -1,341 +1,226 @@
-﻿using FactorySimulator.Core.Entities;
+using FactorySimulator.Core.Entities;
 using FactorySimulator.Core.Enum;
 
 namespace FactorySimulator.Core.Systems;
 
 public class LogisticsSystem(Corporation corporation)
 {
-    private Corporation Corporation { get; } = corporation;
+  private readonly record struct Transfer(Warehouse Warehouse, Resource Resource, decimal Amount);
 
-    public void Tick()
+  public void Tick()
+  {
+    // Power is resolved first. A stable order also keeps shared stock allocation
+    // independent of the order in which PostgreSQL returned the rows.
+    foreach (var facility in corporation.Facilities
+      .OrderByDescending(f => f.Category == ConstructionCategory.Energy)
+      .ThenBy(f => f.Id))
     {
-        foreach (var facility in Corporation.Facilities.Where(e => e.Category == ConstructionCategory.Energy))
+      if (facility.Status is FacilityStatus.Paused or FacilityStatus.UnderConstruction) continue;
+
+      if (facility.Category != ConstructionCategory.Energy)
+      {
+        if (!facility.IsConnect || facility.PowerSupplyStation is null)
         {
-            ProcessEnergyRoutes(facility);
+          facility.Status = FacilityStatus.AwaitingPowerConnection;
+          continue;
         }
 
-        foreach (var facility in Corporation.Facilities.Where(e => e.Category != ConstructionCategory.Energy))
+        if (facility.PowerSupplyStation.Category != ConstructionCategory.Energy ||
+            !corporation.Facilities.Contains(facility.PowerSupplyStation) ||
+            facility.PowerSupplyStation.Status != FacilityStatus.Operational)
         {
-            switch (facility.Category)
-            {
-                case ConstructionCategory.Extraction:
-                    ProcessExtractionRoutes(facility);
-                    break;
-                case ConstructionCategory.Melting or ConstructionCategory.Production:
-                    ProcessProductionRoutes(facility);
-                    break;
-            }
+          facility.Status = FacilityStatus.NoPower;
+          continue;
         }
+      }
+
+      facility.Status = facility.Category switch
+      {
+        ConstructionCategory.Extraction => ProcessExtractionRoutes(facility),
+        ConstructionCategory.Energy => ProcessRecipe(facility, isPowerPlant: true),
+        ConstructionCategory.Melting or ConstructionCategory.Production =>
+          ProcessRecipe(facility, isPowerPlant: false),
+        _ => facility.Status
+      };
+    }
+  }
+
+  private List<Warehouse> OutputWarehouses(Facility facility, Resource output) =>
+    corporation.FacilityToWarehouseRoutes
+      .Where(route => route.Source.Id == facility.Id && System.Enum.IsDefined(route.Target.Distance) &&
+                      route.Resources.Any(r => r.Id == output.Id))
+      .Select(route => route.Target)
+      .DistinctBy(w => w.Id)
+      .OrderBy(w => w.Id)
+      .ToList();
+
+  private FacilityStatus ProcessExtractionRoutes(Facility facility)
+  {
+    var deposit = facility.Deposit;
+    if (deposit is null || !deposit.IsAvailableExtraction) return FacilityStatus.NoResources;
+
+    var targets = OutputWarehouses(facility, deposit.Resource);
+    if (targets.Count == 0) return FacilityStatus.NoRoutes;
+    targets.RemoveAll(w => w.TotalRemainingCapacity() <= 0);
+    if (targets.Count == 0) return FacilityStatus.NoWarehouseSpace;
+
+    var share = (decimal)facility.Equipment.ProductionPerSecond * facility.EquipmentCount / targets.Count;
+    if (share <= 0) return FacilityStatus.NoResources;
+
+    foreach (var target in targets)
+    {
+      var available = deposit.GetExtractableAmount(share * CalculateMultiplierByDistance(target.Distance));
+      var amount = Math.Min(available, target.TotalRemainingCapacity());
+      if (amount <= 0) continue;
+      if (!target.TryAddResource(deposit.Resource, amount)) return FacilityStatus.NoWarehouseSpace;
+      deposit.Extract(amount);
+      if (!deposit.IsAvailableExtraction) return FacilityStatus.NoResources;
     }
 
-    private void ProcessExtractionRoutes(Facility facility)
+    return FacilityStatus.Operational;
+  }
+
+  private FacilityStatus ProcessRecipe(Facility facility, bool isPowerPlant)
+  {
+    var recipe = facility.Recipe;
+    var rate = facility.Equipment.ProductionPerSecond;
+    if (facility.EquipmentCount <= 0 || (!isPowerPlant && rate <= 0) ||
+        recipe.Inputs.Count == 0 || recipe.Inputs.Any(input => input.Amount <= 0))
+      return FacilityStatus.NoResources;
+
+    var routes = corporation.WarehouseToFacilityRoutes
+      .Where(r => r.Target.Id == facility.Id)
+      .OrderBy(r => r.Source.Id)
+      .ToList();
+    if (routes.Count == 0) return FacilityStatus.NoRoutes;
+
+    var targets = isPowerPlant ? [] : OutputWarehouses(facility, recipe.OutputResource);
+    if (!isPowerPlant && targets.Count == 0) return FacilityStatus.NoRoutes;
+
+    // Reserve each resource at most once per source, even with repeated recipe
+    // lines or legacy duplicate routes. No inventory is changed during planning.
+    var inputs = recipe.Inputs.GroupBy(i => i.Resource.Id)
+      .Select(group => new ResourceAmount(group.First().Resource, group.Sum(i => i.Amount)))
+      .ToList();
+    var available = new List<Transfer>();
+    var totals = new Dictionary<Guid, decimal>();
+    decimal production = (decimal)rate * facility.EquipmentCount;
+    foreach (var input in inputs)
     {
-        if (facility.Status is not (FacilityStatus.Operational or FacilityStatus.NoResources or FacilityStatus.NoWarehouseSpace or FacilityStatus.NoRoutes or FacilityStatus.NoPower)) return;
+      decimal total = 0;
+      foreach (var source in routes.Where(r => r.Resources.Any(res => res.Id == input.Resource.Id))
+                 .Select(r => r.Source).DistinctBy(w => w.Id))
+      {
+        var stock = source.Items.Find(i => i.Resource.Id == input.Resource.Id);
+        if (stock is null || stock.Amount <= 0) continue;
+        available.Add(new Transfer(source, input.Resource, stock.Amount));
+        total += stock.Amount;
+      }
 
-        if (!facility.IsConnect) return;
-
-        var energyStation = facility.PowerSupplyStation;
-
-        if (energyStation is null) return;
-
-        if (energyStation.Status != FacilityStatus.Operational)
-        {
-            facility.Status = FacilityStatus.NoPower;
-            return;
-        }
-
-        facility.Status = FacilityStatus.Operational;
-
-        var outgoingRoutes = Corporation.FacilityToWarehouseRoutes.Where(outgoingRoute => facility.Id == outgoingRoute.Source.Id).ToList();
-
-        if (outgoingRoutes.Count == 0)
-        {
-            facility.Status = FacilityStatus.NoRoutes;
-            return;
-        }
-
-        outgoingRoutes.RemoveAll(r => r.Target.TotalRemainingCapacity() <= 0);
-
-        if (outgoingRoutes.Count == 0)
-        {
-            facility.Status = FacilityStatus.NoWarehouseSpace;
-            return;
-        }
-
-        var amountPerRoute = (decimal)facility.Equipment.ProductionPerSecond * facility.EquipmentCount / outgoingRoutes.Count;
-
-        var deposit = facility.Deposit;
-
-        if (deposit is null || !deposit.IsAvailableExtraction)
-        {
-            facility.Status = FacilityStatus.NoResources;
-            return;
-        }
-
-        facility.Status = FacilityStatus.Operational;
-
-        foreach (var outgoingRoute in outgoingRoutes)
-        {
-            var warehouseTarget = outgoingRoute.Target;
-
-            var multiplier = CalculateMultiplierByDistance(warehouseTarget.Distance);
-
-            var resource = deposit.Resource;
-
-            if (!outgoingRoute.Resources.Contains(resource))
-                throw new Exception("The route does not carry the resource produced by this facility.");
-
-            decimal productionAmount = amountPerRoute * multiplier;
-
-            var extractableAmount = deposit.GetExtractableAmount(productionAmount);
-
-            var freeSpace = warehouseTarget.TotalRemainingCapacity();
-
-            var amountToAdd = Math.Min(freeSpace, extractableAmount);
-
-            var extractedAmount = facility.Extract(deposit, amountToAdd);
-
-            if (extractedAmount > 0)
-            {
-                warehouseTarget.AddResource(resource, extractedAmount);
-            }
-        }
+      if (total <= 0 || (isPowerPlant && total < input.Amount * facility.EquipmentCount))
+        return FacilityStatus.NoResources;
+      totals[input.Resource.Id] = total;
+      // Multiply before dividing to avoid rounding an intermediate cycle count.
+      if (!isPowerPlant && total < input.Amount * facility.EquipmentCount)
+        production = Math.Min(production, total * rate / input.Amount);
     }
 
-    private void ProcessProductionRoutes(Facility facility)
+    var deliveries = new List<Transfer>();
+    if (!isPowerPlant)
     {
-        if (facility.Status is not (FacilityStatus.Operational or FacilityStatus.NoResources or FacilityStatus.NoWarehouseSpace or FacilityStatus.NoRoutes or FacilityStatus.NoPower)) return;
-
-        if (!facility.IsConnect) return;
-
-        var energyStation = facility.PowerSupplyStation;
-
-        if (energyStation is null) return;
-
-        if (energyStation.Status != FacilityStatus.Operational)
-        {
-            facility.Status = FacilityStatus.NoPower;
-            return;
-        }
-
-        facility.Status = FacilityStatus.Operational;
-
-        var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
-
-        var deliveryPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
-
-        var incomingRoutes = Corporation.WarehouseToFacilityRoutes.Where(el => el.Target == facility).ToList();
-
-        if (incomingRoutes.Count == 0)
-        {
-            facility.Status = FacilityStatus.NoRoutes;
-            return;
-        }
-
-        var outgoingRoutes = Corporation.FacilityToWarehouseRoutes.Where(outgoingRoute => facility.Id == outgoingRoute.
-        Source.Id).ToList();
-
-        if (outgoingRoutes.Count == 0)
-        {
-            facility.Status = FacilityStatus.NoRoutes;
-            return;
-        }
-
-        outgoingRoutes.RemoveAll(r => r.Target.TotalRemainingCapacity() <= 0);
-
-        var requiredResources = CreateRequiredRecipeResourcesList(facility, facility.EquipmentCount);
-
-        FillDeductionPlan(incomingRoutes, requiredResources, deductionPlan);
-
-        var equipmentCountByResources = CalculateEquipmentCountByResources(facility.Recipe, deductionPlan);
-
-        if (equipmentCountByResources == 0)
-        {
-            facility.Status = FacilityStatus.NoResources;
-            return;
-        }
-
-        var availableEquipmentCount = Math.Min(equipmentCountByResources, facility.EquipmentCount);
-
-        var rawProduction = facility.Equipment.ProductionPerSecond * availableEquipmentCount;
-
-        FillDeliveryPlan(outgoingRoutes, rawProduction, facility, deliveryPlan);
-
-        if (deliveryPlan.Count == 0 && rawProduction > 0)
-        {
-            facility.Status = FacilityStatus.NoWarehouseSpace;
-            return;
-        }
-
-        var availableProductionSum = deliveryPlan.Sum(i => i.Amount);
-
-        var productionCycles = availableProductionSum / facility.Equipment.ProductionPerSecond;
-
-        var newRecipeResourceList = CreateRequiredRecipeResourcesList(facility, productionCycles);
-
-        deductionPlan.Clear();
-
-        FillDeductionPlan(incomingRoutes, newRecipeResourceList, deductionPlan);
-
-        DeductResources(deductionPlan);
-
-        DeliverResources(deliveryPlan);
-
-        facility.Status = FacilityStatus.Operational;
-
+      deliveries = PlanDeliveries(targets, recipe.OutputResource, production);
+      if (deliveries.Count == 0) return FacilityStatus.NoWarehouseSpace;
+      production = Math.Min(production, deliveries.Sum(d => d.Amount));
     }
 
-    private void ProcessEnergyRoutes(Facility facility)
+    var deductions = new List<Transfer>();
+    foreach (var input in inputs)
     {
-        if (facility.Status is not (FacilityStatus.Operational or FacilityStatus.NoResources or FacilityStatus.NoRoutes)) return;
+      var total = totals[input.Resource.Id];
+      var remaining = isPowerPlant
+        ? input.Amount * facility.EquipmentCount
+        : input.Amount * production / rate;
+      if (!isPowerPlant && total * rate / input.Amount == production)
+        remaining = total;
+      if (remaining <= 0) return FacilityStatus.NoResources;
+      foreach (var stock in available.Where(s => s.Resource.Id == input.Resource.Id))
+      {
+        var amount = Math.Min(stock.Amount, remaining);
+        deductions.Add(stock with { Amount = amount });
+        remaining -= amount;
+        if (remaining == 0) break;
+      }
+      if (remaining > 0) return FacilityStatus.NoResources;
+    }
 
-        var incomingRoutes = Corporation.WarehouseToFacilityRoutes.Where(el => el.Target == facility).ToList();
+    return ApplyTransfers(deductions, deliveries);
+  }
 
-        if (incomingRoutes.Count == 0)
+  private static List<Transfer> PlanDeliveries(List<Warehouse> targets, Resource output, decimal production)
+  {
+    targets.RemoveAll(w => w.TotalRemainingCapacity() <= 0);
+    // Preserve the existing rule: redistribute whole shares if a target cannot fit its share.
+    while (targets.Count > 0)
+    {
+      var share = production / targets.Count;
+      if (targets.RemoveAll(w => share * CalculateMultiplierByDistance(w.Distance) >
+                                 w.TotalRemainingCapacity()) > 0) continue;
+
+      return targets.Select(w => new Transfer(w, output, share * CalculateMultiplierByDistance(w.Distance)))
+        .Where(d => d.Amount > 0).ToList();
+    }
+    return [];
+  }
+
+  private static FacilityStatus ApplyTransfers(List<Transfer> deductions, List<Transfer> deliveries)
+  {
+    // The game loop owns the state for this entire tick. Save the original values
+    // so a rejected transfer also rolls back the flow counters and any new item.
+    var before = deductions.Concat(deliveries).Select(t =>
+    {
+      var item = t.Warehouse.Items.Find(i => i.Resource.Id == t.Resource.Id);
+      return (t.Warehouse, t.Resource, Item: item, Amount: item?.Amount ?? 0,
+        Incoming: item?.Incoming ?? 0, Outgoing: item?.Outgoing ?? 0);
+    }).ToList();
+
+    var committed = false;
+    try
+    {
+      foreach (var transfer in deductions)
+        if (!transfer.Warehouse.TryRemoveResource(transfer.Resource.Id, transfer.Amount))
+          return FacilityStatus.NoResources;
+
+      foreach (var transfer in deliveries)
+        if (!transfer.Warehouse.TryAddResource(transfer.Resource, transfer.Amount))
+          return FacilityStatus.NoWarehouseSpace;
+
+      committed = true;
+      return FacilityStatus.Operational;
+    }
+    finally
+    {
+      if (!committed)
+      {
+        foreach (var entry in before)
         {
-            facility.Status = FacilityStatus.NoRoutes;
-            return;
+          if (entry.Item is null)
+            entry.Warehouse.Items.RemoveAll(i => i.Resource.Id == entry.Resource.Id);
+          else
+          {
+            entry.Item.Amount = entry.Amount;
+            entry.Item.Incoming = entry.Incoming;
+            entry.Item.Outgoing = entry.Outgoing;
+          }
         }
-
-        var deductionPlan = new List<(Warehouse Warehouse, Resource Resource, decimal Amount)>();
-
-        var requiredResources = CreateRequiredRecipeResourcesList(facility, facility.EquipmentCount);
-
-        FillDeductionPlan(incomingRoutes, requiredResources, deductionPlan);
-
-        var equipmentCountByResources = CalculateEquipmentCountByResources(facility.Recipe, deductionPlan);
-
-        if (equipmentCountByResources < facility.EquipmentCount)
-        {
-            facility.Status = FacilityStatus.NoResources;
-            return;
-        }
-
-        DeductResources(deductionPlan);
-
-        facility.Status = FacilityStatus.Operational;
+      }
     }
+  }
 
-    private void TryCollectResources(List<Resource> routeResources, Warehouse warehouseSource, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan, List<ResourceAmount> requiredRecipeResources)
-    {
-        foreach (var itemInStock in warehouseSource.Items)
-        {
-            foreach (var requiredResource in requiredRecipeResources)
-            {
-                if (itemInStock.Resource.Id == requiredResource.Resource.Id)
-                {
-                    if (!routeResources.Any(i => i.Id == requiredResource.Resource.Id)) continue;
-                    var required = requiredResource.Amount;
-                    var plannedAmount = deductionPlan.Where(i => i.Resource.Id == requiredResource.Resource.Id).Sum(i => i.Amount);
-                    var remainingToFind = required - plannedAmount;
-                    var amount = Math.Min(itemInStock.Amount, remainingToFind);
-                    if (amount == 0) continue;
-                    deductionPlan.Add((warehouseSource, requiredResource.Resource, amount));
-                }
-            }
-        }
-    }
-
-    private void DeductResources(List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan)
-    {
-        foreach (var item in deductionPlan)
-        {
-            var resource = item.Warehouse.Items.Find(i => i.Resource.Id == item.Resource.Id);
-            if (resource is null) continue;
-            resource.Amount -= item.Amount;
-        }
-    }
-
-    private void DeliverResources(List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deliveryPlan)
-    {
-        foreach (var item in deliveryPlan) item.Warehouse.AddResource(item.Resource, item.Amount);
-    }
-
-    private decimal CalculateEquipmentCountByResources(Recipe recipe, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan)
-    {
-        List<decimal> list = [];
-
-        foreach (var input in recipe.Inputs)
-        {
-            var totalAmount = deductionPlan.Where(i => i.Resource.Id == input.Resource.Id).Sum(i => i.Amount);
-            list.Add(totalAmount / input.Amount);
-        }
-
-        return list.Min();
-    }
-
-    private List<ResourceAmount> CreateRequiredRecipeResourcesList(Facility facility, decimal productionCycles)
-    {
-        var requiredRecipeResourcesList = new List<ResourceAmount>();
-        foreach (var item in facility.Recipe.Inputs)
-        {
-            requiredRecipeResourcesList.Add(
-              new ResourceAmount(item.Resource, item.Amount * productionCycles));
-        }
-        return requiredRecipeResourcesList;
-    }
-
-    private void FillDeductionPlan(IEnumerable<WarehouseToFacilityRoute> incomingRoutes, List<ResourceAmount> requiredRecipeResources, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deductionPlan)
-    {
-        foreach (var incomingRoute in incomingRoutes)
-        {
-            TryCollectResources(incomingRoute.Resources, incomingRoute.Source, deductionPlan, requiredRecipeResources);
-        }
-    }
-
-    private void FillDeliveryPlan(List<FacilityToWarehouseRoute> outgoingRoutes, decimal rawProduction, Facility facility, List<(Warehouse Warehouse, Resource Resource, decimal Amount)> deliveryPlan)
-    {
-        if (outgoingRoutes.Count == 0) return;
-
-        List<FacilityToWarehouseRoute> unsuitableRoutes = [];
-
-        while (outgoingRoutes.Count > 0)
-        {
-            deliveryPlan.Clear();
-
-            unsuitableRoutes.Clear();
-
-            decimal amountPerRoute = rawProduction / outgoingRoutes.Count;
-
-            foreach (var outgoingRoute in outgoingRoutes)
-            {
-                var warehouse = outgoingRoute.Target;
-                var multiplier = CalculateMultiplierByDistance(warehouse.Distance);
-                var deliveryAmount = amountPerRoute * multiplier;
-
-                var freeSpace = warehouse.TotalRemainingCapacity();
-
-                if (deliveryAmount > freeSpace)
-                {
-                    unsuitableRoutes.Add(outgoingRoute);
-                    continue;
-                }
-
-                if (deliveryAmount > 0)
-                {
-                    deliveryPlan.Add((warehouse, facility.Recipe.OutputResource, deliveryAmount));
-                }
-            }
-
-            if (unsuitableRoutes.Count == 0)
-            {
-                break;
-            }
-            else
-            {
-                outgoingRoutes.RemoveAll(unsuitableRoutes.Contains);
-            }
-        }
-    }
-
-    private decimal CalculateMultiplierByDistance(Distance distance)
-    {
-        return distance switch
-        {
-            Distance.Near => 1m,
-            Distance.Medium => 0.5m,
-            Distance.Far => 0.25m,
-            _ => throw new ArgumentOutOfRangeException(nameof(distance))
-        };
-    }
+  private static decimal CalculateMultiplierByDistance(Distance distance) => distance switch
+  {
+    Distance.Near => 1m,
+    Distance.Medium => 0.5m,
+    Distance.Far => 0.25m,
+    _ => throw new ArgumentOutOfRangeException(nameof(distance))
+  };
 }

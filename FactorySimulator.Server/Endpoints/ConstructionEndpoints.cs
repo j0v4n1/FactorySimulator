@@ -11,22 +11,19 @@ namespace FactorySimulator.Server.Endpoints;
 
 public static class ConstructionEndpoints
 {
-    public static void MapEndpoints(WebApplication app)
+    public static void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/constructions/build",
           async (AppDbContext db, BuildFacilityRequest buildFacilityRequest, Game game,
-            IHubContext<GameHub> hubContext, IServiceScopeFactory scopeFactory) =>
+            IHubContext<GameHub> hubContext, IServiceScopeFactory scopeFactory, GameAccess access) =>
           {
               var recipes = game.GameData.Recipes;
               var equipments = game.GameData.Equipments;
               var deposits = game.GameData.Deposits;
-              var selectedConstructions = game.GameData.Constructions;
               var warehouses = game.Corporation.Warehouses;
 
-              var recipe = recipes.First(r => r.Id == buildFacilityRequest.RecipeId);
-              var equipment = equipments.First(e => e.Id == buildFacilityRequest.EquipmentId);
+              var recipe = recipes.FirstOrDefault(r => r.Id == buildFacilityRequest.RecipeId);
               var deposit = deposits.FirstOrDefault(d => d.Id == buildFacilityRequest.DepositId);
-              var selectedConstruction = selectedConstructions.First(c => c.Id == buildFacilityRequest.ConstructionId);
               var warehouse = warehouses.FirstOrDefault(w => w.Id == buildFacilityRequest.WarehouseId);
 
               if (deposit == null && buildFacilityRequest.DepositId != null)
@@ -55,10 +52,14 @@ public static class ConstructionEndpoints
                   return Results.BadRequest(
                 "Invalid machine count.");
 
-              var isAllowedRecipe =
-            construction.AllowedRecipes.Contains(recipe);
+              if (equipmentObj.Id != buildFacilityRequest.EquipmentId)
+                  return Results.BadRequest("Invalid equipment.");
 
-              if (!isAllowedRecipe)
+              if (construction.Category == ConstructionCategory.Extraction &&
+                  (deposit is null || deposit.Resource.Id != recipe?.OutputResource.Id))
+                  return Results.BadRequest("The deposit must match the extraction recipe.");
+
+              if (recipe is null || !construction.AllowedRecipes.Contains(recipe))
                   return Results.BadRequest("Invalid recipe.");
 
               var totalCost = construction.Cost +
@@ -77,9 +78,9 @@ public static class ConstructionEndpoints
               var facility = game.ConstructionSystem.BuildFacility(construction.Name,
             buildFacilityRequest.EquipmentCount,
             buildFacilityRequest.Employees, totalCost, construction.Category,
-            selectedConstruction, null, false,
+            construction, null, false,
             recipe,
-            equipment,
+            equipmentObj,
             deposit, warehouse);
 
               var depositModel = await db.Deposits.FirstOrDefaultAsync(d => d.Id == buildFacilityRequest.DepositId);
@@ -123,6 +124,7 @@ public static class ConstructionEndpoints
               try
               {
                   await Task.Delay(60000);
+                  using var lease = await access.EnterAsync();
 
                   var facilityObject = game.Corporation.Facilities.FirstOrDefault(e => e.Id == facilityId);
 

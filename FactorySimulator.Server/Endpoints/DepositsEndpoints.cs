@@ -77,7 +77,7 @@ public class DepositsEndpoints
         return Results.BadRequest("Could not process the request.");
     }
 
-    public static void MapEndpoints(WebApplication app)
+    public static void MapEndpoints(IEndpointRouteBuilder app)
     {
         app.MapPost("/api/deposits/rent", async (AppDbContext db, JsonElement body, Game game,
           IHubContext<GameHub> hubContext) =>

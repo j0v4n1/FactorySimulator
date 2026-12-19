@@ -27,6 +27,7 @@ builder.Services.AddCors(options =>
 builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<Game>();
+builder.Services.AddSingleton<GameAccess>();
 builder.Services.AddScoped<GameInitializer>();
 builder.Services.AddHostedService<GameLoop>();
 
@@ -47,18 +48,26 @@ app.UseCors("ReactApp");
 
 EquipmentEndpoints.MapEndpoints(app);
 
-ConstructionEndpoints.MapEndpoints(app);
+var gameApi = app.MapGroup("");
+var access = app.Services.GetRequiredService<GameAccess>();
+gameApi.AddEndpointFilter(async (context, next) =>
+{
+  using var lease = await access.EnterAsync(context.HttpContext.RequestAborted);
+  return await next(context);
+});
 
-CorporationEndpoints.MapEndpoints(app);
+ConstructionEndpoints.MapEndpoints(gameApi);
 
-GameEndpoints.MapEndpoints(app);
+CorporationEndpoints.MapEndpoints(gameApi);
 
-WarehouseEndpoints.MapEndpoints(app);
+GameEndpoints.MapEndpoints(gameApi);
 
-DepositsEndpoints.MapEndpoints(app);
+WarehouseEndpoints.MapEndpoints(gameApi);
 
-LogisticsEndpoints.MapEndpoints(app);
+DepositsEndpoints.MapEndpoints(gameApi);
 
-MarketEndpoints.MapEndpoints(app);
+LogisticsEndpoints.MapEndpoints(gameApi);
+
+MarketEndpoints.MapEndpoints(gameApi);
 
 app.Run();
